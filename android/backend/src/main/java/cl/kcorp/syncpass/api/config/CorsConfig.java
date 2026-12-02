@@ -25,7 +25,9 @@ public class CorsConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/api/**")
+        // El context-path es /api; los patrones de CORS son relativos al
+        // servlet, por eso se usa /** y no /api/**.
+        registry.addMapping("/**")
             .allowedOriginPatterns(origenes)
             .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
             .allowedHeaders("*")
