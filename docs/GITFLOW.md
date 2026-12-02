@@ -59,9 +59,9 @@ git push origin main develop --tags
 | --- | --- |
 | Base estable | `main` (respaldo `v1.9.0-pre-login`) |
 | Integración | `develop` creada desde `main` |
-| Feature en curso | `feature/login-mvvm-aab` |
+| Feature integrada | `feature/login-mvvm-aab` |
 | Respaldo | rama `respaldo/pre-login-mvvm` + tag `v1.9.0-pre-login` |
-| Release | `v1.9.0` (Login MVVM + firma AAB + docs) |
+| Release en cierre | `v1.9.0` (Login MVVM + firma AAB + docs) |
 
 ## 6. Recuperación si algo falla
 
