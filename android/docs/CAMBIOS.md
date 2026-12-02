@@ -1,8 +1,8 @@
 # Registro de cambios
 
 > **Formato:** basado en *Keep a Changelog* y versionado semántico adaptado a un entregable académico.
-> **Versión actual del MVP:** `1.9.0` — 2026-12-02.
-> **Última revisión documental:** 2026-12-02 (Login MVVM, firma AAB, backend Spring Boot, mockups en la raíz).
+> **Versión actual del MVP:** `1.10.0` — 2026-12-02.
+> **Última revisión documental:** 2026-12-02 (notificaciones de sincronización, WorkManager y backend).
 > **Registro rápido de sesiones:** [`REGISTRO.md`](REGISTRO.md).
 > **Objetivo del registro:** explicar qué cambió, por qué, qué archivos se vieron afectados y cómo impacta la compatibilidad.
 
@@ -12,6 +12,7 @@
 
 | Versión | Fecha | Tipo | Resumen |
 | --- | --- | --- | --- |
+| `1.10.0` | 2026-12-02 | Menor | Notificaciones locales de sincronización y reintento de WorkManager con API. |
 | `1.9.0` | 2026-12-02 | Menor | Login MVVM (`AuthRepository`, `UiState`, `ViewModel`), pruebas y AAB firmado. |
 | `1.8.1` | 2026-11-30 | Menor | Flow en DAO/ViewModels, Retrofit tipado, capa remota separada y primeros tests de ViewModel. |
 | `1.8.0` | 2026-11-30 | Menor | Hilt, repositorio como interfaz, red inyectable y logging HTTP solo en debug. |
@@ -35,6 +36,26 @@
 | `v3.1` | `v3.1` | `1.8.1` | Flow en Room, Retrofit, capa remota separada y tests de ViewModel. |
 
 > `master` se mantiene en `v2.0`; las versiones 3.x viven en ramas separadas para no alterar la entrega anterior.
+
+---
+
+## 1.10.0 — 2026-12-02 (notificaciones y background)
+
+### Agregado
+
+| Cambio | Archivos | Motivo |
+| --- | --- | --- |
+| Canal y notificaciones de sincronización | `data/sync/SyncNotifications.kt` | Avisar pendiente, éxito o error sin abrir la app. |
+| Permiso Android 13+ | `AndroidManifest.xml`, `MainActivity.kt` | Publicar notificaciones en versiones nuevas. |
+| Reglas puras de reintento | `SyncPolicy`, `SyncPolicyTest` | Probar el reintento sin Android. |
+
+### Cambiado
+
+| Cambio | Antes | Ahora | Impacto |
+| --- | --- | --- | --- |
+| Reintento WorkManager | Solo si Supabase estaba configurado. | Si hay API Spring Boot **o** Supabase. | La cola reintenta con el backend propio. |
+| Programación | Se agendaba al abrir `MainActivity`. | Se agenda en `SyncPassApplication`. | Sincronización desde el arranque de la app. |
+| Mensaje del Dashboard | “Configura Supabase”. | “Configura la API o Supabase”. | Coherente con el backend compartido. |
 
 ---
 

@@ -3,6 +3,7 @@ package cl.kcorp.syncpass.ui.dashboard
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.kcorp.syncpass.data.remote.BackendConfig
 import cl.kcorp.syncpass.data.remote.SupabaseConfig
 import cl.kcorp.syncpass.data.sync.SyncScheduler
 import cl.kcorp.syncpass.domain.repository.SyncPassRepository
@@ -50,9 +51,10 @@ class DashboardViewModel @Inject constructor(
             val sincronizados = runCatching { repository.syncPending() }.getOrDefault(0)
             val pendientes = runCatching { repository.pendingCount() }
                 .getOrDefault(_state.value.pendingSync)
+            val remotoConfigurado = BackendConfig.isConfigured || SupabaseConfig.isConfigured
             val mensaje = when {
-                !SupabaseConfig.isConfigured ->
-                    "Modo local: los datos quedan en el dispositivo hasta configurar Supabase."
+                !remotoConfigurado ->
+                    "Modo local: los datos quedan en el dispositivo hasta configurar la API o Supabase."
 
                 sincronizados > 0 -> "$sincronizados registro(s) sincronizado(s)."
                 pendientes > 0 -> "No se pudo sincronizar. Revisa la conexión."

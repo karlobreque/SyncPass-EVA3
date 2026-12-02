@@ -21,6 +21,7 @@ Entregar una aplicación Android nativa que permita gestionar el ciclo básico d
 | Encuestas | Calificación, utilidad y comentarios. |
 | Informes | Asistencias, faltantes, porcentajes, encuestas, promedio y comentarios. |
 | Offline-first | Room, cola `pending_action`, WorkManager y botón de sincronización. |
+| Notificaciones locales | Aviso de sincronización pendiente, completada o con error desde WorkManager. |
 | Demo local | Seed ficticio y acceso rápido sin Supabase/EC2. |
 
 ### 2.2 Vistas incluidas
@@ -41,7 +42,7 @@ Ver wireframes y trazabilidad en [MOCKUPS.md](../../mockups/MOCKUPS.md).
 | --- | --- |
 | API Spring Boot desplegada en EC2 | Implementada en `backend/`; el despliegue en EC2 depende de la instancia y las credenciales. |
 | API Gateway | Opcional según la rúbrica; la web ya usa un gateway para el backend desplegado. |
-| Notificaciones push | No es parte del flujo crítico del MVP. |
+| Notificaciones push/recordatorios | Las notificaciones locales de sincronización sí están implementadas; el push queda fuera del MVP. |
 | Exportación PDF/CSV | Mejora posterior; hoy el informe es textual en pantalla. |
 | Portal web administrativo | El alcance de la app Android es móvil. La web React/Vite comparte backend y Supabase en `../../web`; no forma parte del APK, pero sí del monorepositorio y de la entrega EVA3. |
 | Integración con calendario o mapas externos | Mejora futura. |
@@ -72,10 +73,11 @@ Ver wireframes y trazabilidad en [MOCKUPS.md](../../mockups/MOCKUPS.md).
 | AAB firmado | **Implementado** | `signingConfigs` condicional y `app-release.aab` verificado con `jarsigner`. |
 | Persistencia local y offline-first | **Implementado** | Room 2.8.5, seed local y caché de proyectos/eventos/inscripciones/usuarios. |
 | Mecanismo explícito de sincronización | **Implementado** | Botón “Sincronizar ahora” en dashboard + contador de pendientes + WorkManager. |
+| Notificaciones locales | **Implementado** | Canal `syncpass_sync`, permiso `POST_NOTIFICATIONS` y avisos de pendiente/éxito/error. |
 | `/docs/ARQUITECTURA.md` con C4 (C1, C2, C3) | **Implementado** | Diagramas Mermaid y explicación de contenedores/componentes. |
 | `/docs/ALCANCE.md` con RF, RNF, casos de uso y flujos | **Implementado** | Este documento + `REQUISITOS.md`. |
 | Mockups de todas las vistas y trazabilidad | **Implementado** | `../../mockups/MOCKUPS.md` con wireframes y estado por vista. |
-| Unit tests | **Implementado** | 78 pruebas JUnit Android + pruebas de integración y permisos del backend Spring Boot. |
+| Unit tests | **Implementado** | 82 pruebas JUnit Android + pruebas de integración y permisos del backend Spring Boot. |
 | Cobertura JaCoCo ≥ 30% | **Implementado** | 82,6% instrucciones y 94,1% líneas en el perímetro JVM declarado. La UI Compose requiere pruebas instrumentadas; ver `METODOLOGIA.md`. |
 | Defensa individual | **Pendiente** | Preparar explicación de MVVM, offline-first, GPS, Cognito y C4. |
 
@@ -116,7 +118,7 @@ El MVP se considera aceptado cuando:
 | Alta | Aplicar la migración a Supabase con credenciales reales y validar el flujo completo. | Sincronización real verificada. |
 | Alta | Pruebas instrumentadas de GPS/cámara y sincronización. | Cobertura end-to-end. |
 | Media | Exportación de informes PDF/CSV. | Evidencia entregable a coordinación. |
-| Media | Notificaciones y recordatorios. | Mayor participación. |
+| Media | Recordatorios push de eventos. | Mayor participación (las notificaciones locales de sync ya están). |
 | Media | Panel de auditoría de asistencias. | Trazabilidad reforzada. |
 | Media | Sincronizar las coordenadas GPS configuradas desde la tarjeta con el esquema remoto. | Validación consistente entre dispositivos. |
 | Media | Consolidar la web React (`../../web`) con el backend compartido. | Una sola fuente de datos para móvil y web. |
