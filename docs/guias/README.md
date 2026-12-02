@@ -39,10 +39,10 @@ sirven para la defensa y para ordenar el código.
 | Guía | Estado | Evidencia principal |
 | --- | --- | --- |
 | 00a Documentación | **Adaptado** | `android/docs/ALCANCE.md`, `REQUISITOS.md`, `ARQUITECTURA.md`, `MOCKUPS.md` (ahora `mockups/`) |
-| 01 Login | **Parcial / adaptado** | `ui/login/LoginScreen.kt` + `data/auth/CognitoAuthManager.kt` |
+| 01 Login | **Hecho / adaptado** | `LoginScreen` + `LoginViewModel` + `LoginUiState` + `AuthRepository` (Cognito) |
 | 02 Home JWT | **Hecho / adaptado** | `data/auth/JwtUtils.kt` + `ui/dashboard/DashboardViewModel.kt` |
 | 03 Room | **Hecho** | Room 2.8.5, KSP, `data/local/*`, cola `pending_action` |
-| 04 AAB firmado | **Pendiente** | No hay `signingConfigs` ni keystore; solo APK debug |
+| 04 AAB firmado | **Hecho (keystore demo)** | `signingConfigs` condicional y `app-release.aab` firmado; clave real pendiente |
 | 00b Arquitectura AI-ready | **Parcial** | MVVM/Hilt sí; multi-módulo, ADTs y ADR no |
 | 00c Tech stack genérico | **Adaptado** | Cognito en vez de `/api/auth/login`; Gson y Retrofit 2.9 |
 

@@ -46,3 +46,8 @@ syncpass_demo.mp4
 segmento_a.mp4
 segmento_b.mp4
 concat_demo.txt
+
+# Firma de entrega
+*.jks
+keystore.properties
+app/keystore/

@@ -33,11 +33,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +48,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -55,9 +57,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.kcorp.syncpass.data.auth.AuthTokens
-import cl.kcorp.syncpass.data.auth.CognitoAuthManager
 import cl.kcorp.syncpass.data.auth.DemoAuth
-import cl.kcorp.syncpass.data.auth.NewPasswordRequiredException
 import cl.kcorp.syncpass.data.auth.Role
 import cl.kcorp.syncpass.data.remote.SupabaseConfig
 import cl.kcorp.syncpass.ui.components.ThemeModeSelector
@@ -74,27 +74,18 @@ fun LoginScreen(
     onDemoAccess: (DemoAuth.DemoAccount) -> Unit = {},
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     onThemeModeChange: (ThemeMode) -> Unit = {},
+    viewModel: LoginViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
-    val authManager = remember { CognitoAuthManager(context) }
     val clipboard = LocalClipboard.current
 
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var newPassword by remember { mutableStateOf("") }
-    var fullName by remember { mutableStateOf("") }
-    var phoneNumber by remember { mutableStateOf("+56912345678") }
-    var passwordVisible by remember { mutableStateOf(false) }
-    var newPasswordVisible by remember { mutableStateOf(false) }
-
-    var isNewPasswordRequired by remember { mutableStateOf(false) }
-    var wasPasswordChangedSuccessfully by remember { mutableStateOf(false) }
-    var isNameRequired by remember { mutableStateOf(false) }
-    var isPhoneRequired by remember { mutableStateOf(false) }
-    var isLoading by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var authTokens by remember { mutableStateOf<AuthTokens?>(null) }
+    LaunchedEffect(state.authTokens) {
+        state.authTokens?.let { tokens ->
+            viewModel.consumeAuthTokens()
+            onLoginSuccess(tokens)
+        }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -158,52 +149,43 @@ fun LoginScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.8f)),
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    if (authTokens != null) {
+                    val tokens = state.authTokens
+                    if (tokens != null) {
                         AuthSuccessContent(
-                            tokens = authTokens!!,
-                            wasPasswordChangedSuccessfully = wasPasswordChangedSuccessfully,
+                            tokens = tokens,
+                            wasPasswordChangedSuccessfully = state.wasPasswordChangedSuccessfully,
                             onCopyAccessToken = {
-                                authTokens?.accessToken?.let { token ->
-                                    coroutineScope.launch {
-                                        clipboard.setClipEntry(
-                                            ClipEntry(ClipData.newPlainText("Access Token", token)),
-                                        )
-                                    }
+                                coroutineScope.launch {
+                                    clipboard.setClipEntry(
+                                        ClipEntry(ClipData.newPlainText("Access Token", tokens.accessToken)),
+                                    )
                                 }
                             },
-                            onContinue = { authTokens?.let { onLoginSuccess(it) } },
-                            onLogout = {
-                                authTokens = null
-                                errorMessage = null
-                                isNewPasswordRequired = false
-                                wasPasswordChangedSuccessfully = false
-                                password = ""
-                                newPassword = ""
+                            onContinue = {
+                                viewModel.consumeAuthTokens()
+                                onLoginSuccess(tokens)
                             },
+                            onLogout = viewModel::reset,
                         )
                     } else {
                         Text(
-                            text = if (isNewPasswordRequired) "Actualiza tu contraseña" else "Bienvenido de nuevo",
+                            text = state.titulo,
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = if (isNewPasswordRequired) {
-                                "Tu cuenta requiere una contraseña permanente para continuar."
-                            } else {
-                                "Ingresa con tu cuenta institucional para continuar."
-                            },
+                            text = state.subtitulo,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 4.dp, bottom = 18.dp),
                         )
 
                         OutlinedTextField(
-                            value = username,
-                            onValueChange = { username = it },
+                            value = state.username,
+                            onValueChange = viewModel::onUsernameChange,
                             label = { Text("Usuario o email") },
                             singleLine = true,
-                            enabled = !isNewPasswordRequired,
+                            enabled = !state.isNewPasswordRequired && !state.isLoading,
                             shape = RoundedCornerShape(12.dp),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Email,
@@ -215,88 +197,95 @@ fun LoginScreen(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         OutlinedTextField(
-                            value = password,
-                            onValueChange = { password = it },
+                            value = state.password,
+                            onValueChange = viewModel::onPasswordChange,
                             label = {
                                 Text(
-                                    if (isNewPasswordRequired) "Contraseña actual (temporal)" else "Contraseña",
+                                    if (state.isNewPasswordRequired) {
+                                        "Contraseña actual (temporal)"
+                                    } else {
+                                        "Contraseña"
+                                    },
                                 )
                             },
                             singleLine = true,
-                            enabled = !isNewPasswordRequired,
+                            enabled = !state.isNewPasswordRequired && !state.isLoading,
                             shape = RoundedCornerShape(12.dp),
-                            visualTransformation = if (passwordVisible) {
+                            visualTransformation = if (state.passwordVisible) {
                                 VisualTransformation.None
                             } else {
                                 PasswordVisualTransformation()
                             },
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Password,
-                                imeAction = if (isNewPasswordRequired) ImeAction.Next else ImeAction.Done,
+                                imeAction = if (state.isNewPasswordRequired) ImeAction.Next else ImeAction.Done,
                             ),
                             trailingIcon = {
-                                IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                    Text(if (passwordVisible) "Ocultar" else "Ver", fontSize = 10.sp)
+                                IconButton(onClick = viewModel::togglePasswordVisibility) {
+                                    Text(if (state.passwordVisible) "Ocultar" else "Ver", fontSize = 10.sp)
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
                         )
 
-                        if (isNewPasswordRequired) {
+                        if (state.isNewPasswordRequired) {
                             Spacer(modifier = Modifier.height(12.dp))
 
                             OutlinedTextField(
-                                value = newPassword,
-                                onValueChange = { newPassword = it },
+                                value = state.newPassword,
+                                onValueChange = viewModel::onNewPasswordChange,
                                 label = { Text("Nueva contraseña permanente") },
                                 singleLine = true,
+                                enabled = !state.isLoading,
                                 shape = RoundedCornerShape(12.dp),
-                                visualTransformation = if (newPasswordVisible) {
+                                visualTransformation = if (state.newPasswordVisible) {
                                     VisualTransformation.None
                                 } else {
                                     PasswordVisualTransformation()
                                 },
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = KeyboardType.Password,
-                                    imeAction = if (isNameRequired || isPhoneRequired) {
+                                    imeAction = if (state.isNameRequired || state.isPhoneRequired) {
                                         ImeAction.Next
                                     } else {
                                         ImeAction.Done
                                     },
                                 ),
                                 trailingIcon = {
-                                    IconButton(onClick = { newPasswordVisible = !newPasswordVisible }) {
-                                        Text(if (newPasswordVisible) "Ocultar" else "Ver", fontSize = 10.sp)
+                                    IconButton(onClick = viewModel::toggleNewPasswordVisibility) {
+                                        Text(if (state.newPasswordVisible) "Ocultar" else "Ver", fontSize = 10.sp)
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             )
 
-                            if (isNameRequired) {
+                            if (state.isNameRequired) {
                                 Spacer(modifier = Modifier.height(12.dp))
 
                                 OutlinedTextField(
-                                    value = fullName,
-                                    onValueChange = { fullName = it },
+                                    value = state.fullName,
+                                    onValueChange = viewModel::onFullNameChange,
                                     label = { Text("Nombre completo") },
                                     singleLine = true,
+                                    enabled = !state.isLoading,
                                     shape = RoundedCornerShape(12.dp),
                                     keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Text,
-                                        imeAction = if (isPhoneRequired) ImeAction.Next else ImeAction.Done,
+                                        imeAction = if (state.isPhoneRequired) ImeAction.Next else ImeAction.Done,
                                     ),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
 
-                            if (isPhoneRequired) {
+                            if (state.isPhoneRequired) {
                                 Spacer(modifier = Modifier.height(12.dp))
 
                                 OutlinedTextField(
-                                    value = phoneNumber,
-                                    onValueChange = { phoneNumber = it },
+                                    value = state.phoneNumber,
+                                    onValueChange = viewModel::onPhoneNumberChange,
                                     label = { Text("Teléfono (+569...)") },
                                     singleLine = true,
+                                    enabled = !state.isLoading,
                                     shape = RoundedCornerShape(12.dp),
                                     keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Phone,
@@ -307,17 +296,17 @@ fun LoginScreen(
                             }
                         }
 
-                        if (errorMessage != null) {
+                        state.errorMessage?.let { mensaje ->
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(top = 14.dp),
-                                color = if (isNewPasswordRequired) {
+                                color = if (state.isNewPasswordRequired) {
                                     MaterialTheme.colorScheme.tertiaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.errorContainer
                                 },
-                                contentColor = if (isNewPasswordRequired) {
+                                contentColor = if (state.isNewPasswordRequired) {
                                     MaterialTheme.colorScheme.onTertiaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.onErrorContainer
@@ -325,7 +314,7 @@ fun LoginScreen(
                                 shape = RoundedCornerShape(11.dp),
                             ) {
                                 Text(
-                                    text = errorMessage ?: "",
+                                    text = mensaje,
                                     style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                                 )
@@ -335,56 +324,14 @@ fun LoginScreen(
                         Spacer(modifier = Modifier.height(18.dp))
 
                         Button(
-                            onClick = {
-                                if (username.isBlank() || password.isBlank()) {
-                                    errorMessage = "Por favor ingresa usuario y contraseña"
-                                    return@Button
-                                }
-
-                                if (isNewPasswordRequired && newPassword.isBlank()) {
-                                    errorMessage = "Ingresa tu nueva contraseña para actualizar la cuenta"
-                                    return@Button
-                                }
-
-                                isLoading = true
-                                errorMessage = null
-
-                                coroutineScope.launch {
-                                    val result = authManager.login(
-                                        username = username.trim(),
-                                        password = password.trim(),
-                                        newPassword = if (isNewPasswordRequired) newPassword.trim() else null,
-                                        fullName = if (isNameRequired) fullName.trim() else null,
-                                        phoneNumber = if (isPhoneRequired) phoneNumber.trim() else null,
-                                    )
-                                    isLoading = false
-                                    result.onSuccess { tokens ->
-                                        authTokens = tokens
-                                        wasPasswordChangedSuccessfully = isNewPasswordRequired
-                                        isNewPasswordRequired = false
-                                        isNameRequired = false
-                                        isPhoneRequired = false
-                                        onLoginSuccess(tokens)
-                                    }.onFailure { ex ->
-                                        if (ex is NewPasswordRequiredException) {
-                                            isNewPasswordRequired = true
-                                            isNameRequired = ex.requiredAttributes.contains("name")
-                                            isPhoneRequired = ex.requiredAttributes.contains("phone_number")
-                                            errorMessage = ex.message
-                                        } else {
-                                            errorMessage = ex.localizedMessage
-                                                ?: "Error al iniciar sesión en Cognito"
-                                        }
-                                    }
-                                }
-                            },
-                            enabled = !isLoading,
+                            onClick = viewModel::submit,
+                            enabled = !state.isLoading,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            if (isLoading) {
+                            if (state.isLoading) {
                                 CircularProgressIndicator(
                                     color = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(22.dp),
@@ -392,11 +339,7 @@ fun LoginScreen(
                                 )
                             } else {
                                 Text(
-                                    if (isNewPasswordRequired) {
-                                        "Establecer nueva contraseña"
-                                    } else {
-                                        "Iniciar sesión"
-                                    },
+                                    text = state.textoBoton,
                                     style = MaterialTheme.typography.labelLarge,
                                 )
                             }
