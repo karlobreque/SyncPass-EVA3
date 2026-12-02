@@ -23,8 +23,9 @@ flowchart LR
     app["SyncPass Móvil<br/>Android nativo (Kotlin)"]
 
     cognito["AWS Cognito<br/>Identidad y grupos"]
+    gateway["API Gateway<br/>HTTPS + Cognito Authorizer"]
     supabase[("Supabase<br/>PostgreSQL + PostgREST")]
-    ec2["API Spring Boot<br/>AWS EC2 / API Gateway"]
+    ec2["API Spring Boot<br/>AWS EC2"]
     sensors["Sensores del dispositivo<br/>GPS y cámara"]
 
     admin -->|Gestiona usuarios| app
@@ -33,7 +34,9 @@ flowchart LR
     beneficiario -->|Se inscribe y responde encuestas| app
 
     app -->|Login, tokens y grupos| cognito
-    app -->|CRUD REST/HTTPS| ec2
+    app -->|CRUD REST/HTTPS + Bearer| gateway
+    gateway -->|Valida JWT| cognito
+    gateway -->|/api/{proxy+}| ec2
     app -.->|PostgREST (respaldo)| supabase
     ec2 -->|JDBC/HTTPS| supabase
     app -->|Ubicación y QR| sensors
@@ -66,6 +69,7 @@ flowchart TB
     end
 
     cognito["AWS Cognito"]
+    gateway["API Gateway<br/>Cognito Authorizer"]
     supabase[("Supabase PostgreSQL<br/>PostgREST")]
     ec2["API Spring Boot / EC2<br/>/api/supabase/..."]
 
@@ -79,7 +83,9 @@ flowchart TB
     scan -->|"QR leído"| vm
     worker --> repo
     auth -->|"HTTPS"| cognito
-    remote -->|"HTTPS/JSON"| ec2
+    remote -->|"HTTPS/JSON + Bearer"| gateway
+    gateway -->|"Valida JWT"| cognito
+    gateway -->|"/api/{proxy+}"| ec2
     remote -.->|"PostgREST (respaldo)"| supabase
     ec2 -->|"JDBC"| supabase
 ```
@@ -92,6 +98,7 @@ flowchart TB
 | ViewModels | Orquestar casos de uso, validar y exponer `StateFlow`. | Kotlin, coroutines. |
 | SyncPassRepository | Única puerta de acceso a datos; remoto con fallback local. | Interfaz + `DefaultSyncPassRepository` `@Singleton` inyectado por Hilt. |
 | Room | Caché offline, seed y cola de pendientes. | Room 2.8.5. |
+| API Gateway | Recibe HTTPS, valida el JWT de Cognito y enruta `/api/{proxy+}` a EC2. | API Gateway + Cognito Authorizer. |
 | Remote DataSource | Escrituras y sincronización contra la API Spring Boot; Supabase/PostgREST como respaldo. | Retrofit + OkHttp + Gson. |
 | Auth | Login Cognito, decodificación JWT y sesión. | AWS SDK 2.77.0. |
 | LocationProvider | Lectura GPS con precisión y antigüedad. | `LocationManager`. |
