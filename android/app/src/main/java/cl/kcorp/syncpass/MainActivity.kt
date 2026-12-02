@@ -1,9 +1,13 @@
 package cl.kcorp.syncpass
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,13 +19,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import cl.kcorp.syncpass.data.auth.AuthRepository
 import cl.kcorp.syncpass.data.auth.DemoAuth
 import cl.kcorp.syncpass.data.auth.JwtUtils
 import cl.kcorp.syncpass.data.auth.SessionTokenStore
 import cl.kcorp.syncpass.data.auth.UserSession
-import cl.kcorp.syncpass.data.sync.SyncScheduler
 import cl.kcorp.syncpass.ui.dashboard.DashboardScreen
 import cl.kcorp.syncpass.ui.login.LoginScreen
 import cl.kcorp.syncpass.ui.theme.SyncPassTheme
@@ -37,9 +41,13 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var authRepository: AuthRepository
 
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { /* Si se rechaza, la app sigue funcionando sin notificaciones. */ }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        SyncScheduler.schedule(applicationContext)
+        solicitarPermisoNotificaciones()
         enableEdgeToEdge()
         setContent {
             var themeMode by remember { mutableStateOf(ThemePreferences.read(this@MainActivity)) }
@@ -111,6 +119,17 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    private fun solicitarPermisoNotificaciones() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val concedido = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.POST_NOTIFICATIONS,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!concedido) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

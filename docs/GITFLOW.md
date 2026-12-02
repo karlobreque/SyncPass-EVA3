@@ -62,7 +62,7 @@ git push origin main develop --tags
 | Feature en curso | `feature/web-theme-dark-responsive` |
 | Respaldo | rama `respaldo/pre-login-mvvm` + tag `v1.9.0-pre-login` |
 | Release anterior | `v1.9.0` (Login MVVM + firma AAB + docs) |
-| Release actual | `v1.9.4` (C4 renderizable y documentación validada) |
+| Release actual | `v1.10.0` (notificaciones y sincronización en segundo plano) |
 
 ## 6. Recuperación si algo falla
 

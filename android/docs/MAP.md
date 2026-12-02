@@ -50,7 +50,10 @@
 | `di/NetworkModule.kt` | Provee `OkHttpClient` con timeouts y logging solo en debug. | 🟡 | Cambios de timeouts, interceptores o logging. |
 | `di/RepositoryModule.kt` | Vincula `SyncPassRepository` con `DefaultSyncPassRepository`. | 🟡 | Cambios de implementación del repositorio. |
 | `data/sync/SyncScheduler.kt` | Programación de WorkManager. | 🟡 | Cambios en la sincronización en segundo plano. |
-| `data/sync/SyncWorker.kt` | Worker que drena la cola `pending_action`; obtiene el repositorio con un `@EntryPoint` de Hilt. | 🟡 | Reintentos, errores de sync. |
+| `data/sync/SyncWorker.kt` | Worker que drena la cola `pending_action`; obtiene el repositorio con un `@EntryPoint` de Hilt y notifica el resultado. | 🟡 | Reintentos, errores de sync. |
+| `data/sync/SyncNotifications.kt` | Canal y notificaciones locales de sincronización. | 🟢 | Cambiar textos, canal o permiso. |
+| `data/sync/SyncPolicy.kt` (en `SyncWorker.kt`) | Regla pura de reintento. | 🟢 | Cambiar máximo de intentos o condición. |
+| `app/src/test/.../SyncPolicyTest.kt` | Pruebas de la regla de reintento. | 🟢 | Cambios en `SyncPolicy`. |
 | `data/api/AuthInterceptor.kt` | Interceptor OkHttp para adjuntar el token de Cognito. | 🔴 | **Sin uso actual.** Candidato a eliminar cuando se defina la API Spring Boot/EC2. |
 
 ### 2.2 UI y presentación Android
