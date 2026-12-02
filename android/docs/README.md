@@ -9,23 +9,38 @@ Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculaci�
 
 ## 1. Índice de documentación
 
+### 1.1 Documentos de la entrega
+
 | Documento | Contenido |
 | --- | --- |
-| [REGISTRO.md](REGISTRO.md) | **Registro de trabajo:** qué se hizo en cada sesión, archivos tocados y verificación. |
-| [PROBLEMATICA.md](PROBLEMATICA.md) | Contexto, problema, actores y propuesta de valor. |
-| [REQUISITOS.md](REQUISITOS.md) | Requerimientos funcionales y no funcionales, reglas de negocio y criterios de aceptación. |
-| [ALCANCE.md](ALCANCE.md) | Alcance del MVP, entregables, estado frente a la rúbrica y backlog. |
+| [REGISTRO.md](REGISTRO.md) | **Registro de trabajo:** sesiones, cambios, verificación y pendientes. |
+| [ARQUITECTURA.md](ARQUITECTURA.md) | Modelo C4 (C1, C2, C3), offline-first, seguridad y datos. |
+| [ALCANCE.md](ALCANCE.md) | Alcance del MVP, RF/RNF, casos de uso y estado frente a la rúbrica. |
+| [REQUISITOS.md](REQUISITOS.md) | Requerimientos funcionales/no funcionales, reglas y criterios de aceptación. |
 | [TECNOLOGIAS.md](TECNOLOGIAS.md) | Stack, versiones, APIs nativas y justificación técnica. |
-| [ARQUITECTURA.md](ARQUITECTURA.md) | Modelo C4 (C1, C2, C3), modelo de datos, offline-first y algoritmo GPS. |
-| [METODOLOGIA.md](METODOLOGIA.md) | Forma de trabajo, iteraciones, Definition of Done, testing y uso de IA. |
-| [AVANCES.md](AVANCES.md) | Bitácora de avances, métricas de calidad y estado actual. |
-| [CAMBIOS.md](CAMBIOS.md) | Registro de cambios significativos y compatibilidad. |
-| [MAP.md](MAP.md) | **Mapa del proyecto:** qué contiene cada archivo y si debe modificarse. |
-| [MOCKUPS.md](../../mockups/MOCKUPS.md) | Wireframes en texto y trazabilidad visual. |
-| [mockups/index.html](../../mockups/index.html) | **Presentación visual interactiva** (15 pantallas Android + 5 Web). |
-| [users.md](users.md) | Credenciales y cuentas de demostración (datos ficticios). |
-| [Guías del curso](../../docs/guias/README.md) | Transcripciones de las guías Android/Kotlin y estado de cada actividad. |
-| [DEMO_AUTOMATICA.md](DEMO_AUTOMATICA.md) | Grabación automática del video demo (~90 s, vertical, sin acceso demo). |
+| [METODOLOGIA.md](METODOLOGIA.md) | Forma de trabajo, Definition of Done, testing y uso de IA. |
+| [CAMBIOS.md](CAMBIOS.md) | Resumen de versiones y compatibilidad. |
+| [MAP.md](MAP.md) | **Mapa del proyecto:** archivo, responsabilidad y cuándo tocarlo. |
+| [users.md](users.md) | Cuentas ficticias y credenciales de demostración. |
+
+### 1.2 Diseño y material compartido
+
+| Documento | Contenido |
+| --- | --- |
+| [MOCKUPS.md](../../mockups/MOCKUPS.md) | Wireframes y trazabilidad visual. |
+| [mockups/index.html](../../mockups/index.html) | Presentación interactiva **22 pantallas Android + 11 Web**. |
+| [Guías del curso](../../docs/guias/README.md) | Transcripciones y estado de actividades de las guías. |
+
+### 1.3 Archivo histórico
+
+Documentos conservados por trazabilidad, no necesarios para la entrega:
+
+| Documento | Motivo |
+| --- | --- |
+| [AVANCES.md](archivo/AVANCES.md) | Bitácora antigua; reemplazada por `REGISTRO.md` y `CAMBIOS.md`. |
+| [PROBLEMATICA.md](archivo/PROBLEMATICA.md) | Contexto inicial; resumido en `ALCANCE.md`. |
+| [DEMO_AUTOMATICA.md](archivo/DEMO_AUTOMATICA.md) | Guía opcional de grabación del video. |
+| [GITFLOW.md](archivo/GITFLOW.md) | Flujo anterior; el vigente es `../../../docs/GITFLOW.md`. |
 
 ---
 
@@ -166,7 +181,7 @@ Las cuentas institucionales de Cognito siguen disponibles desde el formulario no
 - **Web y mockups:** la web React está en [`../../web`](../../web) y los mockups
   compartidos en [`../../mockups`](../../mockups), fuera del proyecto Android.
 
-El detalle y el plan de cierre están en [ALCANCE.md](ALCANCE.md) y [AVANCES.md](AVANCES.md).
+El detalle y el plan de cierre están en [ALCANCE.md](ALCANCE.md) y [archivo/AVANCES.md](archivo/AVANCES.md).
 
 ---
 

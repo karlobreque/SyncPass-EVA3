@@ -16,6 +16,41 @@
 
 ---
 
+## Sesión 2026-12-02 — Auditoría documental y mockups (`1.9.2`)
+
+### Objetivo
+
+Reducir el exceso de documentos Android, archivar los históricos y dejar los
+wireframes de `mockups/MOCKUPS.md` alineados en cualquier visor.
+
+### Cambios realizados
+
+- Documentos activos: **10** (índice, arquitectura, alcance, requisitos,
+  tecnologías, metodología, registro, cambios, mapa y usuarios).
+- Archivados en `docs/archivo/`: `AVANCES.md`, `PROBLEMATICA.md`,
+  `DEMO_AUTOMATICA.md` y `GITFLOW.md`.
+- `docs/README.md` ahora separa entrega, material compartido y archivo histórico.
+- `mockups/MOCKUPS.md`: wireframes de una sola columna, sin cajas anidadas y con
+  ancho normalizado; se conserva todo el texto y las acciones.
+- Mockups ampliados a **22 pantallas Android + 11 Web**, con un panel por perfil.
+- Corregido el contraste oscuro de QR y sincronización.
+
+### Verificación
+
+| Prueba | Resultado |
+| --- | --- |
+| Enlaces Markdown activos | ✅ 0 rotos |
+| `npm run build` (web) | ✅ |
+| Sintaxis JS de mockups | ✅ |
+| Conteo de documentos Android | ✅ 10 activos + 5 de archivo |
+
+### Versión
+
+Tag de documentación/mockups: **`v1.9.2`**. Android permanece en `1.9.0` y la web
+en `1.9.1`; no cambiaron los binarios.
+
+---
+
 ## Sesión 2026-12-02 — Login MVVM y firma AAB (`1.9.0`)
 
 ### Objetivo
