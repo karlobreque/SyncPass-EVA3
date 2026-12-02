@@ -53,7 +53,7 @@ Luego compila de nuevo (`Build > Rebuild Project` o `./gradlew assembleDebug`).
 
 - `../web`: frontend **React + TypeScript + Vite** con login Cognito y los paneles por rol. Comparte la API Spring Boot (`backend/`) y la base Supabase con esta app.
 - `../mockups`: presentación visual interactiva y trazabilidad de vistas Android/Web, fuera de los dos proyectos.
-- El video demo no se versiona en el repositorio: se regenera con `python3 tools/demo_80s.py` cuando se necesite (~90 s, vertical, sin audio). Instrucciones en `docs/DEMO_AUTOMATICA.md`.
+- El video demo no se versiona en el repositorio: se regenera con `python3 tools/demo_80s.py` cuando se necesite (~90 s, vertical, sin audio). Instrucciones en `docs/archivo/DEMO_AUTOMATICA.md`.
 
 ## Responsables de proyectos y eventos
 

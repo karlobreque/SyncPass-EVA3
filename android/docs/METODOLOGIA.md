@@ -17,7 +17,7 @@ Levantamiento → Diseño → Implementación → Validación → Documentación
 3. **Documentación viva:** cada decisión relevante se registra en `/docs`.
 4. **Datos ficticios:** ninguna prueba usa información personal real.
 5. **Degradación controlada:** si la nube falla, la demo debe seguir funcionando.
-6. **Trazabilidad:** todo cambio significativo se anota en [CAMBIOS.md](CAMBIOS.md) y [AVANCES.md](AVANCES.md).
+6. **Trazabilidad:** todo cambio significativo se anota en [CAMBIOS.md](CAMBIOS.md) y [archivo/AVANCES.md](archivo/AVANCES.md).
 
 ## 3. Iteraciones
 
@@ -32,7 +32,7 @@ Levantamiento → Diseño → Implementación → Validación → Documentación
 | 6 | Configuración de eventos sin GPS. | Región/comuna, radio cerrado y retiro de latitud/longitud del formulario. |
 | 7 | Perfiles demo y responsables. | Selector de perfil por rol, responsables docentes/voluntarios e historial. |
 
-El detalle de cada sesión está en [AVANCES.md](AVANCES.md).
+El detalle de cada sesión está en [archivo/AVANCES.md](archivo/AVANCES.md).
 
 ## 4. Organización del trabajo
 
@@ -188,7 +188,7 @@ La IA se usó como **asistente de apoyo**, no como sustituto del criterio técni
 
 | Artefacto | Propósito |
 | --- | --- |
-| `AVANCES.md` | Qué se hizo y en qué estado está. |
+| `archivo/AVANCES.md` | Qué se hizo y en qué estado está. |
 | `CAMBIOS.md` | Qué cambió, por qué y cómo impacta. |
 | `ALCANCE.md` | Qué está dentro/fuera y estado frente a la rúbrica. |
 | `../../mockups/MOCKUPS.md` | Cómo se ven las vistas y qué está implementado. |

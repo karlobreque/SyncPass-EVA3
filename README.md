@@ -3,7 +3,8 @@
 Monorepositorio de trabajo para la Prueba 3. Reúne las dos aplicaciones que
 comparten el mismo backend y la misma base Supabase.
 
-> **Versiones:** Android `1.9.0` (APK/AAB) · Web `1.9.1` (tema, dark y responsive).
+> **Versiones:** Android `1.9.0` (APK/AAB) · Web `1.9.1` (tema, dark y responsive)
+> · repositorio/documentación `1.9.2`.
 
 ```text
 SyncPass-EVA3/
