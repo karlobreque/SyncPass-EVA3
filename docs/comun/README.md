@@ -8,7 +8,15 @@ siguen dentro de `android/docs/` y `web/docs/`.
 | --- | --- |
 | [PROBLEMATICA.md](PROBLEMATICA.md) | Contexto, problema, actores y propuesta de valor. |
 | [RUBRICA_EVA3.md](RUBRICA_EVA3.md) | Rúbrica de la Prueba 3. |
-| [CUENTAS_DEMO.md](CUENTAS_DEMO.md) | Cuentas Cognito vigentes y contraseña de demostración. |
+
+
+## Credenciales
+
+Por seguridad, las cuentas y contraseñas **no se versionan**. El responsable
+las entrega por canal privado.
+
+En el entorno local existe `docs/comun/CREDENCIALES.md`, incluido en
+`.gitignore`; no debe subirse al repositorio.
 
 ## Otros recursos compartidos
 
