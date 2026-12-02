@@ -1,0 +1,133 @@
+# SyncPass Móvil
+
+Cliente Android en Kotlin + Jetpack Compose conectado a AWS Cognito (login) y Supabase
+(mismos datos que usa SyncPass-Web).
+
+> **Versión actual:** `1.8.1` · rama `v3.1` · tag `v3.1`.
+
+## Requisitos
+
+- JDK 11 o superior (probado con JDK 25).
+- Android SDK con `compileSdk 37` y la imagen del emulador instalada (el AVD `Pixel_4` usa API 33 x86_64).
+- KVM habilitado en Linux (`/dev/kvm`) para aceleración del emulador.
+
+## Configuración de Supabase
+
+La app necesita `SUPABASE_URL` y `SUPABASE_ANON_KEY`. Puedes definirlas de cualquiera de estas formas:
+
+1. En `SyncPass-Movil/local.properties`:
+
+```properties
+SUPABASE_URL=https://tu-proyecto.supabase.co
+SUPABASE_ANON_KEY=tu_anon_key
+```
+
+2. O en `SyncPass-Web/.env` (la app móvil lo lee automáticamente):
+
+```properties
+SUPABASE_URL=https://tu-proyecto.supabase.co
+SUPABASE_ANON_KEY=tu_anon_key
+```
+
+Luego compila de nuevo (`Build > Rebuild Project` o `./gradlew assembleDebug`).
+`local.properties` está incluido en `.gitignore`, así que las credenciales no se suben al repositorio.
+
+## Modo offline
+
+- Proyectos, eventos, inscripciones, inscritos y usuarios se guardan en Room.
+- Las asistencias y encuestas registradas sin conexión quedan en una cola local.
+- Al recuperar la conexión, el Dashboard intenta sincronizar automáticamente cada 30 segundos.
+- WorkManager reintenta la cola en segundo plano cada 15 minutos y al encolar un registro nuevo.
+- El Dashboard muestra cuántos registros quedan pendientes.
+
+## Modo de pruebas local
+
+- La etapa actual trabaja con **Room** para validar reglas de negocio y CRUD.
+- **Supabase está offline** por ahora; la app opera con datos ficticios locales.
+- Cuando el modelo de Supabase esté disponible se agregará la sincronización de proyectos, eventos, responsables e historial.
+
+## Proyecto hermano y demo
+
+- `../SyncPass-Web`: prototipo HTML estático y aplicación local **Django + Tailwind** (`syncpass_web`) con el mismo dataset ficticio. Tiene documentación propia en su carpeta `docs/`.
+- El video demo no se versiona en el repositorio: se regenera con `python3 tools/demo_80s.py` cuando se necesite (~90 s, vertical, sin audio). Instrucciones en `docs/DEMO_AUTOMATICA.md`.
+
+## Responsables de proyectos y eventos
+
+- Cada proyecto y evento puede tener varios **docentes y voluntarios responsables**.
+- Los responsables se agregan o quitan al editar; cada cambio queda en el **Historial de responsables** con fecha y actor.
+- La gestión de perfiles de docentes y voluntarios se realiza en **Administrador → Usuarios**.
+- En el **acceso rápido de demostración** se puede elegir el rol y uno de los perfiles ficticios disponibles.
+
+## Fechas de los eventos
+
+- Cada evento debe quedar dentro del período del proyecto: no puede empezar antes de su fecha de inicio ni terminar después de su fecha de término.
+- El último día del proyecto se admite completo, a cualquier hora.
+- La validación se muestra en el formulario y también se aplica al guardar.
+
+## Ubicación y radio de asistencia
+
+- El evento se ubica con **región** y **comuna**, elegidas desde listas cerradas en el panel Docente.
+- El **radio de validación** solo admite **20, 40, 60, 80 o 100 metros**.
+- El formulario de evento **no pide latitud, longitud ni “Usar mi ubicación actual”**: crear un evento no exige estar en el recinto.
+- Los eventos nuevos quedan sin coordenadas y registran la asistencia como `SIN_VALIDACION` hasta configurar GPS más adelante.
+- Los eventos que ya tienen coordenadas conservan la validación GPS y el bloqueo fuera del radio.
+
+## Arquitectura
+
+- Los paneles usan ViewModels (`DocenteViewModel`, `VoluntarioViewModel`, `BeneficiarioViewModel`, `AdminViewModel`) y `StateFlow`.
+- **Hilt** inyecta el repositorio, Room y el cliente HTTP; los ViewModels se obtienen con `hiltViewModel()`.
+- `SyncPassRepository` es una interfaz (`domain/repository`) con implementación en `data/repository`.
+- La implementación centraliza la caché Room y la capa remota `SupabaseDataSource` (Retrofit).
+- Room expone `Flow` para que proyectos, eventos, inscripciones e inscritos se actualicen sin recargar manualmente.
+- `SyncWorker` + `SyncScheduler` se encargan de la sincronización en segundo plano.
+
+## Perfiles
+
+Después del login con Cognito, la app lee `cognito:groups` y muestra el panel correspondiente:
+
+- **Administrador:** usuarios + acceso a las vistas Docente, Voluntario y Beneficiario.
+- **Docente:** proyectos (crear/editar/eliminar), eventos (crear/editar/eliminar, QR y métricas) e informes.
+- **Voluntario:** eventos, lista de inscritos y escáner QR de asistencia.
+- **Beneficiario:** información personal, inscripción a eventos, pase QR y encuesta de satisfacción.
+
+## Compilar y ejecutar
+
+```bash
+./gradlew assembleDebug   # genera el APK
+./gradlew installDebug    # lo instala en el dispositivo/emulador conectado
+~/Android/Sdk/emulator/emulator -avd Pixel_4   # arrancar el emulador (si no está corriendo)
+~/Android/Sdk/platform-tools/adb shell am start -n cl.kcorp.syncpass/.MainActivity
+```
+
+## Solución de problemas del emulador
+
+**El emulador aparece como `offline` en adb y Android Studio da error al lanzar MainActivity:**
+
+Ocurre cuando el snapshot de arranque rápido (Quick Boot) se corrompe y el proceso
+`qemu-system-x86_64` queda colgado (CPU alta, `sys.boot_completed` nunca llega a 1).
+
+1. Verificar el estado: `~/Android/Sdk/platform-tools/adb devices` (si dice `offline`, es este problema).
+2. Matar el proceso colgado: `pkill -f qemu-system-x86_64`.
+3. Reiniciar con cold boot:
+   ```bash
+   ~/Android/Sdk/emulator/emulator -avd Pixel_4 -no-snapshot-load -no-boot-anim
+   ```
+4. Esperar a que arranque: `~/Android/Sdk/platform-tools/adb wait-for-device shell getprop sys.boot_completed` debe devolver `1`.
+
+En Android Studio equivale a: Device Manager → menú del AVD → **Cold Boot Now**
+(o **Wipe Data** si persiste). Para evitar que se repita, desactivar *Quick Boot*
+en la configuración del AVD.
+
+**El emulador Pixel 4 quedó funcionando con API 37.** El bucle inicial no era un
+fallo general de la imagen: el AVD tenía estado mezclado (`target=android-33` en el
+`.ini` y `android-37.0` en `config.ini`) y un snapshot de Quick Boot corrupto.
+La configuración estable es:
+
+- Imagen `system-images/android-37.0/default/x86_64`.
+- `hw.gpu.mode=software` para evitar el crash de QEMU con la GPU AMD.
+- `fastboot.forceColdBoot=yes` y `fastboot.forceFastBoot=no`.
+- `hw.ramSize=3072` (el emulador asigna ~4 GB para API 37).
+- Arranque limpio: `-wipe-data -no-snapshot`.
+
+Verificado: arranca en ~25-30 s, `sys.boot_completed=1` y la app se instala y ejecuta.
+Si se necesita una alternativa más liviana, la imagen API 33 también está instalada.

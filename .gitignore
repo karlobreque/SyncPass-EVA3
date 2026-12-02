@@ -1,0 +1,31 @@
+# Artefactos de build
+android/.gradle/
+android/**/build/
+android/.kotlin/
+android/backend/.gradle/
+android/backend/build/
+web/node_modules/
+web/dist/
+web/dist-ssr/
+
+# Configuración local y credenciales
+android/local.properties
+android/.env
+android/**/.env
+web/.env
+web/.env.local
+*.jks
+*.keystore
+keystore.properties
+
+# IDE y sistema
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# Empaquetados
+*.apk
+*.aab
+*.ap_
