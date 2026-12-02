@@ -68,7 +68,7 @@ Docente revisa métricas e informes
 
 ### 4.2 Diferenciador técnico
 
-La validación GPS no se limita a comparar dos puntos. Considera el **radio configurado del evento**, la **precisión informada por el GPS** y un **margen acotado** para evitar falsos rechazos sin permitir validaciones desde lejos. El detalle está en [ARQUITECTURA.md](ARQUITECTURA.md#7-validación-gps).
+La validación GPS no se limita a comparar dos puntos. Considera el **radio configurado del evento**, la **precisión informada por el GPS** y un **margen acotado** para evitar falsos rechazos sin permitir validaciones desde lejos. El detalle está en [ARQUITECTURA.md](../../android/docs/ARQUITECTURA.md#7-validación-gps).
 
 ## 5. Indicadores de éxito
 

@@ -137,7 +137,7 @@ Comandos:
 | `docs/README.md` | Índice, inicio rápido, demo y estado. | 🟢 | Cada entrega o cambio de alcance. |
 | `docs/REGISTRO.md` | **Registro de trabajo por sesión:** objetivo, cambios, archivos y verificación. | 🟢 | **Siempre al cerrar una sesión.** |
 | `docs/MAP.md` | Este mapa. | 🟢 | Si se agrega/elimina un archivo relevante. |
-| `docs/archivo/PROBLEMATICA.md` | Contexto y problema. | 🟡 | Si cambia el caso o los requisitos de fondo. |
+| `../../docs/comun/PROBLEMATICA.md` | Contexto y problema compartido. | 🟡 | Si cambia el caso o los requisitos de fondo. |
 | `docs/REQUISITOS.md` | RF, RNF, reglas y casos de uso. | 🟢 | Cada cambio funcional. |
 | `docs/ALCANCE.md` | MVP, fuera de alcance, rúbrica, roadmap. | 🟢 | Cambios de alcance o estado de la rúbrica. |
 | `docs/TECNOLOGIAS.md` | Stack y versiones. | 🟡 | Subir versiones o cambiar stack. |
@@ -148,7 +148,7 @@ Comandos:
 | `../../mockups/MOCKUPS.md` | Wireframes en texto y trazabilidad. | 🟡 | Si cambian las vistas. |
 | `docs/archivo/DEMO_AUTOMATICA.md` | Guion y comandos para regenerar el video demo. | 🟡 | Si cambia la grabación o el flujo automatizado. |
 | `docs/users.md` | Cuentas demo y avisos de seguridad. | 🟡 | Si cambian cuentas o credenciales. |
-| `../../mockups/index.html` | **Presentación visual interactiva** (15 Android + 5 Web). | 🟡 | Si cambian las pantallas o la propuesta web. |
+| `../../mockups/index.html` | **Presentación visual interactiva** (22 Android + 11 Web). | 🟡 | Si cambian las pantallas o la propuesta web. |
 
 ---
 
@@ -247,7 +247,7 @@ Reglas:
 
 | Recurso | Ubicación | Uso |
 | --- | --- | --- |
-| Rúbrica | `../SyncPass/EVA3/prueba3Android.md` | Criterios de evaluación. |
+| Rúbrica | `../../docs/comun/RUBRICA_EVA3.md` | Criterios de evaluación. |
 | Caso | `../SyncPass/Caso/caso.md` | Problema y requisitos de fondo. |
 | Ejemplo de mockups | `~/Downloads/ej-mockup/index.html` | Referencia visual. |
 | APK | `app/build/outputs/apk/debug/app-debug.apk` | Entregable demo. |

@@ -3,7 +3,10 @@
 > **Documento interno de evaluación.**
 > Todas las cuentas, nombres, correos y datos asociados son **ficticios**. No corresponden a personas reales ni deben usarse fuera del contexto académico.
 >
-> **Última actualización:** 2026-11-30
+> **Última actualización:** 2026-12-02
+>
+> **Cuentas Cognito vigentes:** [docs/comun/CUENTAS_DEMO.md](../../docs/comun/CUENTAS_DEMO.md).
+> Los correos `@syncpass.cl` de este documento son perfiles del **acceso rápido local**, no cuentas Cognito.
 
 ---
 
@@ -76,6 +79,9 @@ Este acceso:
 - No reemplaza el login institucional; solo se muestra cuando Supabase no está configurado.
 
 ### 3.2 Login institucional con Cognito
+
+Usar las cuentas vigentes de
+[`docs/comun/CUENTAS_DEMO.md`](../../docs/comun/CUENTAS_DEMO.md).
 
 1. Escribir el correo y la contraseña de la sección 1.
 2. Si es el primer ingreso, Cognito puede pedir cambio de contraseña y datos adicionales.
