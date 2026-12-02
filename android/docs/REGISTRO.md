@@ -16,6 +16,21 @@
 
 ---
 
+## Sesión 2026-12-02 — Fix de render Mermaid (`1.9.4`)
+
+### Problema
+
+GitHub mostraba “Unable to render rich display” en `ARQUITECTURA.md` C4.
+
+### Causa y corrección
+
+- Mermaid interpretaba `{` de `/api/{proxy+}` como inicio de rombo en una etiqueta de flecha.
+- También fallaba `PostgREST (respaldo)` por los paréntesis sin comillas.
+- Se reemplazó por `/api/*` y `"PostgREST (respaldo)"`.
+- Se validaron los **11 bloques Mermaid** de Android y Web contra un renderizador real: **11/11 OK**.
+
+---
+
 ## Sesión 2026-12-02 — Auditoría documental y mockups (`1.9.2`)
 
 ### Objetivo
