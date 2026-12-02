@@ -76,8 +76,8 @@ Ver wireframes y trazabilidad en [MOCKUPS.md](../../mockups/MOCKUPS.md).
 | `/docs/ALCANCE.md` con RF, RNF, casos de uso y flujos | **Implementado** | Este documento + `REQUISITOS.md`. |
 | Mockups de todas las vistas y trazabilidad | **Implementado** | `../../mockups/MOCKUPS.md` con wireframes y estado por vista. |
 | Unit tests | **Implementado** | 78 pruebas JUnit Android + pruebas de integración y permisos del backend Spring Boot. |
-| Cobertura JaCoCo ≥ 30% | **Implementado** | 82,6% instrucciones y 94,1% líneas en el perímetro de dominio medido. |
-| Defensa individual | **Pendiente** | Preparar explicación de MVVM, offline-first, GPS y autenticación. |
+| Cobertura JaCoCo ≥ 30% | **Implementado** | 82,6% instrucciones y 94,1% líneas en el perímetro JVM declarado. La UI Compose requiere pruebas instrumentadas; ver `METODOLOGIA.md`. |
+| Defensa individual | **Pendiente** | Preparar explicación de MVVM, offline-first, GPS, Cognito y C4. |
 
 ## 6. Criterios de aceptación del MVP
 
@@ -131,3 +131,56 @@ Todo cambio debe:
 2. Actualizar los requisitos afectados en [REQUISITOS.md](REQUISITOS.md).
 3. Indicar si modifica el MVP, el modelo de datos o la compatibilidad offline.
 4. Añadir o ajustar pruebas cuando corresponda.
+
+---
+
+## 10. Anexo — Requerimientos, casos de uso y flujos
+
+> El detalle normativo completo está en [`REQUISITOS.md`](REQUISITOS.md). Este
+> anexo deja explícitos en `ALCANCE.md` los elementos que pide la rúbrica.
+
+### 10.1 Requerimientos funcionales
+
+| ID | Requerimiento |
+| --- | --- |
+| RF-01 | Iniciar sesión con Cognito o acceso demo local por rol. |
+| RF-02 | Gestionar usuarios y roles (administrador). |
+| RF-03 | Crear, editar y eliminar proyectos. |
+| RF-04 | Crear, editar y eliminar eventos dentro del período del proyecto. |
+| RF-05 | Asignar docentes y voluntarios responsables con historial. |
+| RF-06 | Inscribir, cancelar y reactivar beneficiarios; generar pase QR. |
+| RF-07 | Acreditar asistencia con QR y validación GPS por radio. |
+| RF-08 | Responder encuestas de satisfacción y utilidad. |
+| RF-09 | Consultar informes de asistencia, faltantes y encuestas. |
+| RF-10 | Encolar operaciones offline y sincronizarlas explícitamente. |
+
+### 10.2 Requerimientos no funcionales
+
+| ID | Requerimiento |
+| --- | --- |
+| RNF-01 | App 100% Kotlin sobre Android 7.0+ (API 24). |
+| RNF-02 | MVVM + Hilt: la UI no accede a Room, HTTP ni GPS directamente. |
+| RNF-03 | Offline-first: Room como fuente local y cola `pending_action`. |
+| RNF-04 | Seguridad: Cognito, HTTPS y tokens fuera del código. |
+| RNF-05 | Rendimiento: consultas Room y listas con `Flow`. |
+| RNF-06 | Calidad: pruebas unitarias, JaCoCo ≥ 30% y documentación C4. |
+
+### 10.3 Casos de uso
+
+| ID | Caso de uso | Actor |
+| --- | --- | --- |
+| CU-01 | Iniciar sesión / acceso demo | Todos |
+| CU-02 | Gestionar usuarios y roles | Administrador |
+| CU-03 | Gestionar proyectos, eventos y responsables | Docente |
+| CU-04 | Acreditar asistencia con QR + GPS | Voluntario |
+| CU-05 | Inscribirse, mostrar QR y responder encuesta | Beneficiario |
+
+### 10.4 Flujos principales
+
+```text
+Login → Cognito/demo → Dashboard por rol
+Docente → Proyecto → Evento → QR + GPS → Informe
+Voluntario → Evento → Inscritos → Escanear QR → Asistencia
+Beneficiario → Evento → Inscripción → Pase QR → Encuesta
+Offline → Room + pending_action → Sincronizar → API/Supabase
+```
