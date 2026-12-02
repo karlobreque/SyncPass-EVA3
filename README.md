@@ -12,6 +12,7 @@ SyncPass-EVA3/
 │   └── backend/   # API REST Spring Boot (contrato /api/supabase/...)
 ├── web/       # Frontend React + TypeScript + Vite (Cognito + API REST)
 ├── docs/
+│   ├── comun/ # Problemática, rúbrica y cuentas Cognito compartidas
 │   └── guias/ # Transcripciones de las guías Android/Kotlin y estado de actividades
 └── mockups/   # Mockups y trazabilidad visual compartidos (Android + Web)
 ```
@@ -28,6 +29,7 @@ SyncPass-EVA3/
 | `android/backend/` | API Spring Boot, seguridad Cognito y esquema Supabase. | `android/backend/README.md` |
 | `web/` | Paneles por rol, login Cognito, tema claro/oscuro y consumo de la API. | `web/README.md`, `web/docs/README.md` |
 | `mockups/` | Presentación visual interactiva y trazabilidad de vistas Android/Web. | `mockups/README.md`, `mockups/MOCKUPS.md` |
+| `docs/comun/` | Problemática, rúbrica EVA3 y cuentas Cognito compartidas. | `docs/comun/README.md` |
 | `docs/guias/` | Transcripciones del PDF/capturas de las guías y estado de actividades. | `docs/guias/README.md`, `docs/guias/ESTADO_ACTIVIDADES.md` |
 
 ## 2. Ejecutar la API

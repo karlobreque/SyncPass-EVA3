@@ -769,7 +769,7 @@ app/src/test/java/cl/kcorp/syncpass/data/location/LocationValidatorTest.kt (nuev
 
 ```text
 docs/README.md
-docs/PROBLEMATICA.md
+docs/comun/PROBLEMATICA.md
 docs/REQUISITOS.md
 docs/ALCANCE.md
 docs/TECNOLOGIAS.md

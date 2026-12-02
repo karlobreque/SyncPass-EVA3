@@ -18,6 +18,8 @@
 - App Android y backend: [`../../android/`](../../android/)
 - Documentación Android: [`../../android/docs/README.md`](../../android/docs/README.md)
 - Guías del curso: [`../../docs/guias/README.md`](../../docs/guias/README.md)
+- Documentación compartida: [`../../docs/comun/README.md`](../../docs/comun/README.md)
+- Cuentas Cognito: [`../../docs/comun/CUENTAS_DEMO.md`](../../docs/comun/CUENTAS_DEMO.md)
 
 ## Estado
 
