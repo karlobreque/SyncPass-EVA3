@@ -130,21 +130,21 @@ export function BeneficiarioPanel() {
 
   return (
     <div className="w-full max-w-4xl mx-auto mt-6">
-      <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur rounded-2xl shadow-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800">
-          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">Panel Beneficiario</h2>
-          <p className="text-xs text-zinc-500 mt-1">Tu información y eventos disponibles.</p>
+      <div className="app-card overflow-hidden">
+        <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-[var(--border)]">
+          <h2 className="text-xl font-semibold text-[var(--text)]">Panel Beneficiario</h2>
+          <p className="text-xs text-[var(--muted)] mt-1">Tu información y eventos disponibles.</p>
         </div>
 
-        <div className="flex border-b border-zinc-200 dark:border-zinc-800">
+        <div className="pill-tabs mb-4">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
               className={`px-4 py-3 text-sm font-medium transition-colors ${
                 tab === t.id
-                  ? 'border-b-2 border-zinc-900 dark:border-zinc-50 text-zinc-900 dark:text-zinc-50'
-                  : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+                  ? 'pill-tab pill-tab-active'
+                  : 'pill-tab'
               }`}
             >
               {t.label}
@@ -152,27 +152,27 @@ export function BeneficiarioPanel() {
           ))}
         </div>
 
-        <div className="px-6 py-5">
-          {loading && <p className="text-zinc-500 text-sm">Cargando...</p>}
-          {error && <p className="text-red-500 text-sm">Error al cargar datos: {error}</p>}
+        <div className="px-4 py-4 sm:px-6 sm:py-5">
+          {loading && <p className="text-[var(--muted)] text-sm">Cargando...</p>}
+          {error && <p className="text-[var(--danger)] text-sm">Error al cargar datos: {error}</p>}
 
           {!loading && tab === 'info' && (
-            <div className="space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
-              <div><span className="text-zinc-500">Nombre:</span> {name}</div>
-              <div><span className="text-zinc-500">Correo:</span> {usuario?.correo ?? email}</div>
-              <div><span className="text-zinc-500">Estado:</span> {usuario?.estado ?? '-'}</div>
+            <div className="space-y-2 text-sm text-[var(--text-soft)]">
+              <div><span className="text-[var(--muted)]">Nombre:</span> {name}</div>
+              <div><span className="text-[var(--muted)]">Correo:</span> {usuario?.correo ?? email}</div>
+              <div><span className="text-[var(--muted)]">Estado:</span> {usuario?.estado ?? '-'}</div>
             </div>
           )}
 
           {!loading && tab === 'eventos' && (
             <div className="space-y-3">
-              {eventos.length === 0 && <p className="text-zinc-500 text-sm">No hay eventos disponibles.</p>}
+              {eventos.length === 0 && <p className="text-[var(--muted)] text-sm">No hay eventos disponibles.</p>}
               {(encuestaEvento ? eventos.filter((e) => e.id_evento === encuestaEvento) : eventos).map((e) => (
-                <div key={e.id_evento} className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
+                <div key={e.id_evento} className="app-card-flat p-4">
                   <div>
                     <div>
-                      <div className="font-medium text-zinc-900 dark:text-zinc-50">{e.nombre}</div>
-                      <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                      <div className="font-medium text-[var(--text)]">{e.nombre}</div>
+                      <div className="text-sm text-[var(--muted)]">
                         {new Date(e.fecha_inicio).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · {e.recinto ?? 'Sin sala'}
                       </div>
                       <div className={`text-xs mt-1 ${estaInscrito(e.id_evento) ? 'text-green-600' : 'text-amber-600'}`}>
@@ -183,7 +183,7 @@ export function BeneficiarioPanel() {
                       {!estaInscrito(e.id_evento) && (
                         <button
                           onClick={() => handleInscribir(e.id_evento)}
-                          className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900"
+                          className="btn-primary text-sm"
                         >
                           Inscribirme
                         </button>
@@ -192,13 +192,13 @@ export function BeneficiarioPanel() {
                         <>
                           <button
                             onClick={() => handleDesinscribir(e.id_evento)}
-                            className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-sm hover:bg-red-700"
+                            className="btn-danger text-sm"
                           >
                             Desuscribirme
                           </button>
                           <button
                             onClick={() => { setQrEvento(e.id_evento); setTab('qr') }}
-                            className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 text-sm"
+                            className="btn-secondary text-sm"
                           >
                             Mostrar QR
                           </button>
@@ -213,20 +213,20 @@ export function BeneficiarioPanel() {
                             <>
                               <button
                                 onClick={() => setEncuestaEvento(encuestaEvento === e.id_evento ? null : e.id_evento)}
-                                className={`px-3 py-1.5 rounded-lg text-white text-sm ${encuestaEvento === e.id_evento ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'}`}
+                                className={`btn-primary text-sm ${encuestaEvento === e.id_evento ? 'btn-danger' : ''}`}
                               >
                                 {encuestaEvento === e.id_evento ? 'Cerrar encuesta' : 'Encuesta'}
                               </button>
                               {encuestaEvento === e.id_evento && (
-                                <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 space-y-3 mt-2">
+                                <div className="app-card-flat p-3 space-y-3 mt-2">
                                   <div>
-                                    <label className="text-sm text-zinc-500">Satisfacción (1 = pésimo, 4 = excelente)</label>
-                                    <div className="flex gap-2 mt-1">
+                                    <label className="text-sm text-[var(--muted)]">Satisfacción (1 = pésimo, 4 = excelente)</label>
+                                    <div className="flex flex-wrap gap-2 mt-1">
                                       {[1, 2, 3, 4].map((n) => (
                                         <button
                                           key={n}
                                           onClick={() => setCalificacion(n)}
-                                          className={`w-10 h-10 rounded-lg text-sm font-medium ${calificacion === n ? 'bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900' : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200'}`}
+                                          className={`w-10 h-10 rounded-lg text-sm font-medium ${calificacion === n ? 'bg-[var(--brand)] text-white' : 'bg-[var(--surface-alt)] text-[var(--text-soft)] border border-[var(--border)]'}`}
                                         >
                                           {n}
                                         </button>
@@ -237,11 +237,11 @@ export function BeneficiarioPanel() {
                                     value={comentarios}
                                     onChange={(ev) => setComentarios(ev.target.value)}
                                     placeholder="Comentarios (opcional)"
-                                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50 text-sm"
+                                    className="app-input text-sm"
                                   />
                                   <button
                                     onClick={() => handleEnviarEncuesta(e.id_evento)}
-                                    className="px-4 py-2 rounded-lg bg-zinc-900 text-white text-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900"
+                                    className="btn-primary text-sm"
                                   >
                                     Enviar encuesta
                                   </button>
@@ -263,16 +263,16 @@ export function BeneficiarioPanel() {
               {(() => {
                 const inscritos = inscripciones.filter((i) => i.estado !== 'CANCELADO')
                 if (inscritos.length === 0) {
-                  return <p className="text-zinc-500 text-sm">No tienes inscripciones activas. Inscríbete en un evento.</p>
+                  return <p className="text-[var(--muted)] text-sm">No tienes inscripciones activas. Inscríbete en un evento.</p>
                 }
                 const mostrar = qrEvento ? inscritos.filter((i) => i.id_evento === qrEvento) : inscritos
                 const lista = mostrar.length ? mostrar : inscritos
                 return lista.map((ins) => {
                   const ev = eventos.find((e) => e.id_evento === ins.id_evento)
                   return (
-                    <div key={ins.id_inscripcion} className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 text-center">
-                      <p className="text-zinc-900 dark:text-zinc-50 font-medium mb-1">{ev?.nombre ?? `Evento #${ins.id_evento}`}</p>
-                      <p className="text-xs text-zinc-500 mb-4">{ev ? new Date(ev.fecha_inicio).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''} · {ev?.recinto ?? ''}</p>
+                    <div key={ins.id_inscripcion} className="app-card-flat p-6 text-center">
+                      <p className="text-[var(--text)] font-medium mb-1">{ev?.nombre ?? `Evento #${ins.id_evento}`}</p>
+                      <p className="text-xs text-[var(--muted)] mb-4">{ev ? new Date(ev.fecha_inicio).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''} · {ev?.recinto ?? ''}</p>
                       {tieneAsistencia(ins.id_evento) ? (
                         <AsistenciaConfirmada />
                       ) : (
@@ -282,7 +282,7 @@ export function BeneficiarioPanel() {
                               <QRCodeSVG value={`syncpass:asistencia:${usuario.id_usuario}:${ins.id_evento}`} size={160} level="M" />
                             </div>
                           ) : (
-                            <p className="text-zinc-500 text-sm">Cargando usuario...</p>
+                            <p className="text-[var(--muted)] text-sm">Cargando usuario...</p>
                           )}
                           <p className="text-xs text-zinc-400 mt-3">Muestra este código al ingresar al evento.</p>
                         </>

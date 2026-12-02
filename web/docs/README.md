@@ -1,0 +1,28 @@
+# Documentación de la web
+
+| Documento | Contenido |
+| --- | --- |
+| [ARQUITECTURA.md](ARQUITECTURA.md) | C4: contexto, contenedores, componentes y flujos. |
+| [TECNOLOGIAS.md](TECNOLOGIAS.md) | Stack, versiones, decisiones y entorno. |
+| [ALCANCE.md](ALCANCE.md) | Alcance, RF, RNF, casos de uso y criterios de aceptación. |
+| [MODELO_DATOS.md](MODELO_DATOS.md) | Tipos, contrato JSON, endpoints y relaciones. |
+| [DISENO.md](DISENO.md) | Tema visual compartido con Android y mockups. |
+| [SEGURIDAD.md](SEGURIDAD.md) | Cognito, tokens, autorización y hallazgos. |
+| [PRUEBAS.md](PRUEBAS.md) | Build, autenticación real, contrato API y responsive. |
+| [INTEGRACION_BACKEND.md](INTEGRACION_BACKEND.md) | API Spring Boot compartida y despliegue. |
+| [CAMBIOS.md](CAMBIOS.md) | Historial de cambios de la web. |
+
+## Enlaces del monorepositorio
+
+- Mockups compartidos: [`../../mockups/index.html`](../../mockups/index.html)
+- App Android y backend: [`../../android/`](../../android/)
+- Documentación Android: [`../../android/docs/README.md`](../../android/docs/README.md)
+- Guías del curso: [`../../docs/guias/README.md`](../../docs/guias/README.md)
+
+## Estado
+
+- Login Cognito con `react-oidc-context`.
+- Paneles por rol: Administrador, Docente, Voluntario y Beneficiario.
+- Consumo de la API `/api/supabase/...` con Bearer token.
+- Tema claro/oscuro alineado a Android (`1.9.0`).
+- Responsive para móvil, tablet y escritorio.

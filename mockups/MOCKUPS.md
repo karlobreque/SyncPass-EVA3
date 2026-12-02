@@ -2,7 +2,9 @@
 
 > **Ubicación:** carpeta `mockups/` en la raíz del monorepositorio, fuera de
 > `android/` y `web/`, para que ambas aplicaciones compartan el mismo material.
-> **Propósito:** documentar la estructura de todas las vistas del MVP y su correspondencia con el código Compose.
+> **Actualización:** 2026-12-02 · Android `1.9.0` · web React implementada.
+> **Modo oscuro:** la presentación incluye toggle ☾/☀ con la paleta oscura de Android y es responsiva.
+> **Propósito:** documentar la estructura de todas las vistas del MVP y su correspondencia con el código Compose (Android) y React (web).
 > **Naturaleza:** wireframes de baja fidelidad que representan la interfaz **implementada**, no un diseño gráfico separado.
 > **Convención:** `[ ]` botón, `( )` campo, `▣` tarjeta, `●` estado, `…` contenido variable.
 > **Datos:** los valores numéricos y algunas fechas de los wireframes son ilustrativos; la estructura, los textos de acción y los estados sí corresponden a la implementación.
@@ -13,7 +15,8 @@
 
 | Elemento | Decisión |
 | --- | --- |
-| Framework | Jetpack Compose + Material 3 |
+| Framework Android | Jetpack Compose + Material 3 |
+| Framework Web | React 19 + TypeScript + Vite + Tailwind |
 | Color principal | Coral institucional (`BrandPrimary`) con degradado coral→rojo. |
 | Fondo | Claro, con tarjetas blancas y bordes suaves. |
 | Superficies | `surface` para tarjetas, `surfaceVariant` para bloques informativos. |
@@ -698,7 +701,7 @@ Componentes reutilizables principales:
 
 | # | Vista | Archivo / composable | Estado | Evidencia |
 | --- | --- | --- | --- | --- |
-| 1 | Login institucional | `ui/login/LoginScreen.kt` | Implementado | Compila; Cognito manual. |
+| 1 | Login institucional | `ui/login/LoginScreen.kt` + `LoginViewModel.kt` + `AuthRepository.kt` | Implementado | `LoginViewModelTest`; Cognito real verificado. |
 | 2 | Acceso demo | `LoginScreen` → `DemoAccessCard` | Implementado | `DemoAuthTest`. |
 | 3 | Shell del dashboard | `ui/dashboard/DashboardScreen.kt` | Implementado | Reloj en vivo; manual. |
 | 4 | Sincronización manual | `DashboardScreen` + `DashboardViewModel` | Implementado | Manual. |
@@ -717,6 +720,32 @@ Componentes reutilizables principales:
 | 17 | Beneficiario — QR | `BeneficiarioPanel` → `QrTab` + `QrCodeImage` | Implementado | QR ZXing. |
 | 18 | Diálogos de confirmación | `ConfirmDialog` | Implementado | Manual. |
 | 19 | Diálogo de ubicación GPS | `ui/components/UbicacionEventoDialog.kt` | Implementado | `UbicacionEventoTest` (22 casos) + manual. |
+| 20 | Docente — Nuevo evento | `DocentePanel` → `EventoForm` | Implementado | Validaciones + manual. |
+| 21 | Docente — QR del evento | `DocentePanel` → QR del evento | Implementado | QR ZXing. |
+| 22 | Docente — Responsables | `DocentePanel` → responsables/historial | Implementado | `ResponsablesTest`. |
+| 23 | Beneficiario — Mi información | `BeneficiarioPanel` → `InfoTab` | Implementado | Manual. |
+| 24 | Voluntario — Asistencia registrada | `VoluntarioPanel` → resultado del escaneo | Implementado | `LocationValidatorTest`. |
+| 25 | Administrador — Roles | `AdminPanel` → catálogo de roles | Implementado | CRUD local + API. |
+| 26 | Docente — Ubicación del evento | `UbicacionEventoDialog` | Implementado | `UbicacionEventoTest`. |
+
+### 16.1 Trazabilidad de la web
+
+| # | Vista del mockup | Archivo React | Estado | Evidencia |
+| --- | --- | --- | --- | --- |
+| W1 | Acceso institucional | `web/src/pages/Home.tsx` + `src/auth/` | Implementado | Login Cognito (OIDC) |
+| W2 | Resumen docente | `web/src/components/panels/DocentePanel.tsx` | Implementado | Métricas y proyectos |
+| W3 | Proyectos | `DocentePanel` → tab de proyectos | Implementado | CRUD contra la API |
+| W4 | Evento + QR | `DocentePanel` / `VoluntarioPanel` | Implementado | QR y asistencias |
+| W5 | Informe de impacto | `DocentePanel` → informes | Implementado | Encuestas y métricas |
+| W6 | Administrador · Usuarios | `web/src/components/panels/AdminPanel.tsx` | Implementado | CRUD de usuarios |
+| W7 | Administrador · Roles | `AdminPanel` → catálogo de roles | Implementado | Roles y permisos |
+| W8 | Voluntario · Eventos | `web/src/components/panels/VoluntarioPanel.tsx` | Implementado | Eventos asignados |
+| W9 | Voluntario · Asistencia | `VoluntarioPanel` → inscritos/QR | Implementado | Registro de asistencia |
+| W10 | Beneficiario · Eventos | `web/src/components/panels/BeneficiarioPanel.tsx` | Implementado | Inscripción y QR |
+| W11 | Beneficiario · Encuesta | `BeneficiarioPanel` → encuesta | Implementado | Calificación y comentarios |
+
+La web comparte backend Spring Boot y base Supabase con Android. Ver
+`../../web/docs/INTEGRACION_BACKEND.md`.
 
 ---
 
@@ -728,8 +757,8 @@ Componentes reutilizables principales:
 | Vista de mapas | Pendiente | Mejora futura para elegir recinto. |
 | Exportación de informes | Pendiente | El botón guarda solo en sesión. |
 | Notificaciones | Pendiente | Requiere canal y permisos. |
-| Modo oscuro | No verificado | El tema existe, pero no se probó en todos los paneles. |
-| Tabletas y horizontal | No verificado | Diseño optimizado para teléfono vertical. |
+| Modo oscuro | Implementado | Toggle ☾/☀ en el mockup y toggle persistente en la web; pendiente captura visual. |
+| Tabletas y horizontal | Implementado | Reglas responsive en web y mockups; pendiente captura en 320/768 px. |
 
 ---
 

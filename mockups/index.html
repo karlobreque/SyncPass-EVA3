@@ -20,6 +20,18 @@
     --warning: #d97706;
     --blue: #4a90d9;
   }
+  [data-theme="dark"] {
+    --ink: #f4f5f8;
+    --muted: #a5aab8;
+    --line: #333743;
+    --bg: #12141a;
+    --card: #1b1d25;
+    --accent: #ff8a80;
+    --accent-ink: #ff8a80;
+    --success: #6ee7b7;
+    --warning: #d97706;
+    --blue: #4a90d9;
+  }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
@@ -53,7 +65,13 @@
     display: block; font-size: 10px; color: var(--muted);
     letter-spacing: .08em; text-transform: uppercase;
   }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
   .toggle { display: flex; background: #e9ebef; padding: 4px; border-radius: 12px; gap: 2px; }
+  .theme-btn {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 12px;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
   .toggle button {
     border: 0; background: transparent; padding: 8px 20px; border-radius: 9px;
     font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
@@ -546,6 +564,151 @@
 
   .page-foot { max-width: 1480px; margin: 0 auto; padding: 0 28px 48px; color: #9aa1ad; font-size: 10.5px; letter-spacing: .02em; }
 
+  /* ---------- Tema oscuro (espejo de DarkColorScheme Android) ---------- */
+  html[data-theme="dark"] body {
+    background: #12141a;
+    color: #f4f5f8;
+  }
+  html[data-theme="dark"] .topbar {
+    background: rgba(27, 29, 37, .94);
+  }
+  html[data-theme="dark"] .toggle {
+    background: #232630;
+  }
+  html[data-theme="dark"] .toggle button.active {
+    background: #2a2d38;
+    color: #f4f5f8;
+  }
+  html[data-theme="dark"] .theme-btn {
+    background: #1b1d25;
+    color: #f4f5f8;
+    border-color: #333743;
+  }
+  html[data-theme="dark"] .hero-tags span,
+  html[data-theme="dark"] .count,
+  html[data-theme="dark"] .phone,
+  html[data-theme="dark"] .role-item,
+  html[data-theme="dark"] .sync-hero,
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .btn-outline,
+  html[data-theme="dark"] .list-item,
+  html[data-theme="dark"] .chip,
+  html[data-theme="dark"] .pill-tabs span,
+  html[data-theme="dark"] .sync-row,
+  html[data-theme="dark"] .metric-box,
+  html[data-theme="dark"] .event-card,
+  html[data-theme="dark"] .qr-card,
+  html[data-theme="dark"] .scale,
+  html[data-theme="dark"] .gps-card,
+  html[data-theme="dark"] .browser,
+  html[data-theme="dark"] .browser-top,
+  html[data-theme="dark"] .wsb,
+  html[data-theme="dark"] .wtop,
+  html[data-theme="dark"] .wcard,
+  html[data-theme="dark"] .login-card,
+  html[data-theme="dark"] .qr-pass,
+  html[data-theme="dark"] .queue-item,
+  html[data-theme="dark"] .textarea,
+  html[data-theme="dark"] .filter-tabs button,
+  html[data-theme="dark"] .icon-btn,
+  html[data-theme="dark"] .wsearch,
+  html[data-theme="dark"] .input,
+  html[data-theme="dark"] .date-block {
+    background: #1b1d25;
+    border-color: #333743;
+    color: #f4f5f8;
+  }
+  html[data-theme="dark"] .login-app {
+    background: linear-gradient(180deg, #1b1d25 0%, #12141a 100%);
+  }
+  html[data-theme="dark"] .browser-body,
+  html[data-theme="dark"] .web-login-right,
+  html[data-theme="dark"] .wcontent,
+  html[data-theme="dark"] .web-login-left {
+    background: #12141a;
+  }
+  html[data-theme="dark"] .web-login-left {
+    background: radial-gradient(circle at 20% 20%, #232630, #0d0f14 70%);
+  }
+  html[data-theme="dark"] .sync-hero {
+    background: linear-gradient(145deg, #1b1d25, #2a1a18);
+    border-color: #4a2a26;
+  }
+  html[data-theme="dark"] .ne-date {
+    background: #2a1a18;
+    border-color: #5a2a26;
+  }
+  html[data-theme="dark"] .ne-date .date-block {
+    background: #1b1d25;
+    border-color: #5a2a26;
+  }
+  html[data-theme="dark"] .gps-card.ok {
+    background: #123b2a;
+    border-color: #1f5a43;
+    color: #6ee7b7;
+  }
+  html[data-theme="dark"] .banner-info {
+    background: #1a2a44;
+    border-color: #2b4a74;
+    color: #9ec5ff;
+  }
+  html[data-theme="dark"] .progress,
+  html[data-theme="dark"] .tprogress {
+    background: #232630;
+  }
+  html[data-theme="dark"] .comment {
+    color: #c5c9d2;
+    border-color: #5a2a26;
+  }
+  html[data-theme="dark"] .qr-box {
+    background: #fff;
+    border-color: #5a5f6e;
+  }
+  html[data-theme="dark"] .qr-code {
+    color: #c5c9d2;
+  }
+  html[data-theme="dark"] .info-line {
+    border-color: #333743;
+  }
+  html[data-theme="dark"] .queue-item strong,
+  html[data-theme="dark"] .qr-pass strong {
+    color: #f4f5f8;
+  }
+  html[data-theme="dark"] .queue-item .tiny,
+  html[data-theme="dark"] .qr-pass .tiny {
+    color: #a5aab8;
+  }
+  html[data-theme="dark"] th,
+  html[data-theme="dark"] td,
+  html[data-theme="dark"] .field label,
+  html[data-theme="dark"] .section-label,
+  html[data-theme="dark"] .pmeta,
+  html[data-theme="dark"] .tiny {
+    color: #a5aab8;
+  }
+  html[data-theme="dark"] td strong,
+  html[data-theme="dark"] .field label {
+    color: #f4f5f8;
+  }
+  html[data-theme="dark"] .chip-live {
+    background: #123b2a;
+    color: #6ee7b7;
+  }
+  html[data-theme="dark"] .chip-offline,
+  html[data-theme="dark"] .chip-warn {
+    background: #3b2a12;
+    color: #fbbf24;
+  }
+  html[data-theme="dark"] .chip-blue {
+    background: #1e3a8a;
+    color: #bfdbfe;
+  }
+  html[data-theme="dark"] .pill-tabs span.on {
+    background: #3b1717;
+    color: #ff8a80;
+    border-color: #5a2a26;
+  }
+
   @media (max-width: 900px) {
     .hero h1 { font-size: 27px; }
     .topbar-inner { padding: 12px 18px; }
@@ -557,11 +720,20 @@
     .dash-grid, .event-grid, .sat-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
+    .topbar-inner { flex-wrap: wrap; padding: 10px 16px; }
+    .top-actions { width: 100%; justify-content: space-between; }
     .toggle button { padding: 7px 13px; font-size: 12px; }
-    .phone { transform: scale(.86); transform-origin: top center; margin-bottom: -100px; }
+    .hero, .platform, .page-foot { padding-left: 16px; padding-right: 16px; }
+    .phone-grid { grid-template-columns: 1fr; justify-items: center; overflow-x: hidden; }
+    .phone-grid .mock { max-width: 100%; }
+    .phone { transform: scale(.82); transform-origin: top center; margin-bottom: -120px; }
     .browser-body { height: 520px; }
     .web-login-left { display: none; }
     .wsearch { display: none; }
+    .wsb { display: none; }
+    .wcontent { padding: 14px; }
+    .wtop { padding: 12px 14px; }
+    .section-head { align-items: flex-start; flex-direction: column; gap: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .scanline { animation: none; top: 50%; }
@@ -576,6 +748,19 @@
     .browser, .phone { box-shadow: none; }
   }
 </style>
+<script>
+  (function () {
+    try {
+      var guardado = localStorage.getItem('syncpass-mockups-theme');
+      var tema = guardado === 'dark' || guardado === 'light'
+        ? guardado
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = tema;
+    } catch (e) {
+      document.documentElement.dataset.theme = 'light';
+    }
+  })();
+</script>
 </head>
 <body>
 
@@ -619,25 +804,30 @@
         <span>Mockups · Demo</span>
       </div>
     </div>
-    <div class="toggle" role="tablist" aria-label="Plataforma">
-      <button class="active" data-view="android" role="tab" aria-selected="true">Android</button>
-      <button data-view="web" role="tab" aria-selected="false">Web</button>
+    <div class="top-actions">
+      <div class="toggle" role="tablist" aria-label="Plataforma">
+        <button class="active" data-view="android" role="tab" aria-selected="true">Android</button>
+        <button data-view="web" role="tab" aria-selected="false">Web</button>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema">☾ Oscuro</button>
     </div>
   </div>
 </header>
 
 <main>
   <section class="hero">
-    <p class="eyebrow">EVA3 · Propuesta visual</p>
+    <p class="eyebrow">EVA3 · Mockups v1.9.0</p>
     <h1>Mockups de la solución</h1>
-    <p>Android concentra el trabajo en terreno: QR, validación GPS, encuesta y modo offline. La propuesta web organiza la gestión docente y los informes de impacto. Datos 100% ficticios.</p>
+    <p>Android concentra el trabajo en terreno: QR, validación GPS, encuesta y modo offline. La web React organiza la gestión docente y los informes de impacto. Ambas aplicaciones están implementadas y comparten backend y datos ficticios.</p>
     <div class="hero-tags">
       <span>Android nativo</span>
+      <span>Web React</span>
       <span>QR + GPS</span>
       <span>Offline-first</span>
       <span>Supabase / Cognito</span>
       <span>MVVM</span>
       <span>Material 3</span>
+      <span>v1.9.0 · 2026-12-02</span>
     </div>
   </section>
 
@@ -645,9 +835,10 @@
     <div class="section-head">
       <div>
         <h2>Android · MVP implementado</h2>
+
         <p>Flujo completo por rol: acceso, paneles, escáner QR con GPS, encuesta, informes y sincronización local.</p>
       </div>
-      <span class="count">15 pantallas</span>
+      <span class="count">22 pantallas</span>
     </div>
 
     <div class="phone-grid">
@@ -688,7 +879,7 @@
                 <button class="role-item"><div class="avatar sm">V</div><div><strong>Fernanda Ríos</strong><span>fernanda.rios@syncpass.cl · Acreditación en terreno</span></div><svg class="icon"><use href="#i-chevron"/></svg></button>
                 <button class="role-item"><div class="avatar sm">V</div><div><strong>Javier Peña</strong><span>javier.pena@syncpass.cl · Apoyo en jornadas</span></div><svg class="icon"><use href="#i-chevron"/></svg></button>
               </div>
-              <p class="tiny muted center footer-note">Datos demostrativos · EVA3</p>
+              <p class="tiny muted center footer-note">Datos demostrativos · EVA3 · v1.9.0</p>
             </div>
           </div>
         </div>
@@ -1324,16 +1515,236 @@
           </div>
         </div>
       </figure>
+
+      <!-- A16 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">16</span>
+          <div><p class="mock-title">Docente · Nuevo evento</p><p class="mock-note">Formulario completo con fechas, cupos, responsables y radio GPS.</p></div>
+        </figcaption>
+        <div class="phone">
+          <div class="statusbar"><span>12:10</span><span class="sicons"><svg class="icon"><use href="#i-signal"/></svg><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span></div>
+          <div class="app">
+            <div class="appbar">
+              <button class="icon-btn"><svg class="icon"><use href="#i-arrow"/></svg></button>
+              <div class="center grow"><h3 style="font-size:15px">Nuevo evento</h3><p class="tiny muted">Proyecto Alfabetización Digital</p></div>
+              <span class="chip">DOCENTE</span>
+            </div>
+            <div class="app-scroll">
+              <div class="field"><label>Nombre del evento</label><div class="input">Jornada de limpieza del huerto</div></div>
+              <div class="field"><label>Proyecto</label><div class="input">Alfabetización Digital</div></div>
+              <div class="row" style="gap:8px">
+                <div class="field grow"><label>Inicio</label><div class="input">05 dic · 09:00</div></div>
+                <div class="field grow"><label>Término</label><div class="input">05 dic · 13:00</div></div>
+              </div>
+              <div class="row" style="gap:8px">
+                <div class="field grow"><label>Cupos</label><div class="input">25</div></div>
+                <div class="field grow"><label>Recinto</label><div class="input">Sede vecinal</div></div>
+              </div>
+              <div class="row" style="gap:8px">
+                <div class="field grow"><label>Región</label><div class="input">Metropolitana</div></div>
+                <div class="field grow"><label>Comuna</label><div class="input">Santiago</div></div>
+              </div>
+              <div class="section-label"><span>Radio de validación</span><span class="tiny muted">100 m</span></div>
+              <div class="scale"><span>20</span><span>40</span><span>60</span><span>80</span><span class="on">100</span></div>
+              <div class="section-label"><span>Responsables</span><span class="tiny muted">2</span></div>
+              <div class="list-item"><div class="avatar sm brand">DM</div><div class="grow"><strong class="small">Diego Docente</strong><p class="tiny muted">Docente a cargo</p></div><span class="chip chip-blue">DOCENTE</span></div>
+              <div class="list-item"><div class="avatar sm">VG</div><div class="grow"><strong class="small">Valeria Voluntaria</strong><p class="tiny muted">Apoyo en terreno</p></div><span class="chip chip-live">VOLUNTARIO</span></div>
+              <button class="btn btn-primary btn-block btn-lg" style="margin-top:10px">Crear evento</button>
+              <button class="btn btn-outline btn-block" style="margin-top:8px">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- A17 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">17</span>
+          <div><p class="mock-title">Docente · QR del evento</p><p class="mock-note">Código para compartir el evento con los beneficiarios.</p></div>
+        </figcaption>
+        <div class="phone">
+          <div class="statusbar"><span>12:14</span><span class="sicons"><svg class="icon"><use href="#i-signal"/></svg><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span></div>
+          <div class="app">
+            <div class="appbar">
+              <button class="icon-btn"><svg class="icon"><use href="#i-arrow"/></svg></button>
+              <div class="center grow"><h3 style="font-size:15px">QR del evento</h3><p class="tiny muted">Jornada de limpieza</p></div>
+              <span class="chip">EV-202</span>
+            </div>
+            <div class="app-scroll">
+              <div class="qr-pass">
+                <strong class="small">Jornada de limpieza del huerto</strong>
+                <p class="tiny muted" style="margin:0">05 dic · 09:00 · Sede vecinal</p>
+                <div class="qr-box" data-qr="202"></div>
+                <div class="qr-code">syncpass:evento:202</div>
+              </div>
+              <div class="banner-info" style="margin-top:4px"><svg class="icon"><use href="#i-check"/></svg><span>El beneficiario puede escanear este código para inscribirse.</span></div>
+              <button class="btn btn-primary btn-block"><svg class="icon"><use href="#i-share"/></svg>Compartir enlace</button>
+              <button class="btn btn-outline btn-block" style="margin-top:8px"><svg class="icon"><use href="#i-download"/></svg>Descargar QR</button>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- A18 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">18</span>
+          <div><p class="mock-title">Docente · Responsables</p><p class="mock-note">Asignación múltiple e historial de cambios.</p></div>
+        </figcaption>
+        <div class="phone">
+          <div class="statusbar"><span>12:18</span><span class="sicons"><svg class="icon"><use href="#i-signal"/></svg><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span></div>
+          <div class="app">
+            <div class="appbar">
+              <button class="icon-btn"><svg class="icon"><use href="#i-arrow"/></svg></button>
+              <div class="center grow"><h3 style="font-size:15px">Responsables</h3><p class="tiny muted">Huerto comunitario</p></div>
+              <span class="chip">2</span>
+            </div>
+            <div class="app-scroll">
+              <div class="section-label"><span>Docentes</span><span class="tiny muted">1</span></div>
+              <div class="list-item"><div class="avatar sm brand">DM</div><div class="grow"><strong class="small">Diego Docente</strong><p class="tiny muted">docente@kcorp.cl</p></div><button class="btn btn-ghost">Quitar</button></div>
+              <div class="section-label"><span>Voluntarios</span><span class="tiny muted">1</span></div>
+              <div class="list-item"><div class="avatar sm">VG</div><div class="grow"><strong class="small">Valeria Voluntaria</strong><p class="tiny muted">voluntario@kcorp.cl</p></div><button class="btn btn-ghost">Quitar</button></div>
+              <button class="btn btn-primary btn-block" style="margin:8px 0 14px">+ Agregar responsable</button>
+              <div class="section-label"><span>Historial</span><span class="tiny muted">3</span></div>
+              <div class="info-line"><span class="k">02 dic · 10:15</span><span class="v">Alta · Valeria</span></div>
+              <div class="info-line"><span class="k">01 dic · 16:40</span><span class="v">Alta · Diego</span></div>
+              <div class="info-line"><span class="k">30 nov · 09:12</span><span class="v">Proyecto creado</span></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- A19 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">19</span>
+          <div><p class="mock-title">Beneficiario · Mi información</p><p class="mock-note">Perfil, rol y resumen de participación.</p></div>
+        </figcaption>
+        <div class="phone">
+          <div class="statusbar"><span>12:22</span><span class="sicons"><svg class="icon"><use href="#i-signal"/></svg><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span></div>
+          <div class="app">
+            <div class="appbar">
+              <div class="row" style="gap:10px"><div class="avatar brand sm">JA</div><div><h3 style="font-size:16px">Mi información</h3><p class="tiny muted">Jorge Aquino</p></div></div>
+              <span class="chip">BENEFICIARIO</span>
+            </div>
+            <div class="pill-tabs"><span class="on">Mi información</span><span>Eventos</span><span>Mi pase QR</span></div>
+            <div class="app-scroll">
+              <div class="card">
+                <div class="info-line"><span class="k">Nombre</span><span class="v">Jorge Aquino</span></div>
+                <div class="info-line"><span class="k">Correo</span><span class="v">je.aquino@duocuc.cl</span></div>
+                <div class="info-line"><span class="k">Rol</span><span class="v">Beneficiario</span></div>
+                <div class="info-line"><span class="k">Estado</span><span class="v success">ACTIVO</span></div>
+              </div>
+              <div class="metric-grid-2" style="margin-top:12px">
+                <div class="metric-box"><strong>8</strong><span>Inscripciones</span></div>
+                <div class="metric-box"><strong>5</strong><span>Asistencias</span></div>
+              </div>
+              <button class="btn btn-outline btn-block" style="margin-top:12px">Cerrar sesión</button>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- A20 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">20</span>
+          <div><p class="mock-title">Voluntario · Asistencia registrada</p><p class="mock-note">Resultado exitoso del escaneo con GPS validado.</p></div>
+        </figcaption>
+        <div class="phone">
+          <div class="statusbar" style="color:#f5f6f8"><span>12:26</span><span class="sicons"><svg class="icon"><use href="#i-signal"/></svg><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span></div>
+          <div class="app app-dark">
+            <div class="appbar">
+              <button class="icon-btn" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);color:#fff"><svg class="icon"><use href="#i-x"/></svg></button>
+              <div class="center grow"><h3 style="font-size:15px">Asistencia registrada</h3><p class="tiny">Trámites Digitales en Línea</p></div>
+              <span class="chip" style="background:rgba(22,163,74,.22);color:#b8f0d0">OK</span>
+            </div>
+            <div class="app-scroll" style="display:flex;flex-direction:column;justify-content:center">
+              <div class="center" style="margin:18px 0">
+                <div class="logo-lg" style="margin-bottom:14px">✓</div>
+                <h3 style="font-size:20px;margin:0 0 4px">Asistencia confirmada</h3>
+                <p class="tiny" style="color:#aab0bd">Jorge Aquino · je.aquino@duocuc.cl</p>
+              </div>
+              <div class="gps-card ok" style="margin-bottom:12px">
+                <div class="t"><svg class="icon"><use href="#i-pin"/></svg>Ubicación validada</div>
+                <div class="d">42 m del evento · radio 100 m · precisión ±8 m.</div>
+              </div>
+              <div class="scan-result">
+                <div class="avatar sm brand">JA</div>
+                <div class="grow"><strong>Jorge Aquino</strong><p class="tiny">Registrado a las 12:25 · VALIDADA</p></div>
+                <svg class="icon"><use href="#i-check"/></svg>
+              </div>
+              <button class="btn btn-primary btn-block" style="margin-top:14px">Escanear otro QR</button>
+              <button class="btn btn-outline btn-block" style="margin-top:8px;border-color:rgba(255,255,255,.2);color:#fff">Volver a inscritos</button>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- A21 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">21</span>
+          <div><p class="mock-title">Administrador · Roles</p><p class="mock-note">Catálogo de roles y descripción de permisos.</p></div>
+        </figcaption>
+        <div class="phone">
+          <div class="statusbar"><span>12:30</span><span class="sicons"><svg class="icon"><use href="#i-signal"/></svg><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span></div>
+          <div class="app">
+            <div class="appbar">
+              <div class="row" style="gap:10px"><div class="avatar brand sm">S</div><div><h3 style="font-size:16px">Roles</h3><p class="tiny muted">Catálogo del sistema</p></div></div>
+              <span class="chip">ADMIN</span>
+            </div>
+            <div class="app-scroll">
+              <div class="card" style="margin-bottom:10px"><div class="row between"><strong class="small">Administrador</strong><span class="chip chip-blue">1 usuario</span></div><p class="tiny muted" style="margin:6px 0 0">Acceso total: usuarios, proyectos, eventos e informes.</p></div>
+              <div class="card" style="margin-bottom:10px"><div class="row between"><strong class="small">Docente</strong><span class="chip chip-live">2 usuarios</span></div><p class="tiny muted" style="margin:6px 0 0">Crea proyectos/eventos y supervisa asistencias.</p></div>
+              <div class="card" style="margin-bottom:10px"><div class="row between"><strong class="small">Voluntario</strong><span class="chip chip-live">1 usuario</span></div><p class="tiny muted" style="margin:6px 0 0">Acredita asistencias con QR + GPS.</p></div>
+              <div class="card"><div class="row between"><strong class="small">Beneficiario</strong><span class="chip">1 usuario</span></div><p class="tiny muted" style="margin:6px 0 0">Se inscribe, muestra su QR y responde encuestas.</p></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- A22 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">22</span>
+          <div><p class="mock-title">Docente · Ubicación del evento</p><p class="mock-note">Configurar coordenadas con ubicación actual o enlace.</p></div>
+        </figcaption>
+        <div class="phone">
+          <div class="statusbar"><span>12:34</span><span class="sicons"><svg class="icon"><use href="#i-signal"/></svg><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span></div>
+          <div class="app">
+            <div class="appbar">
+              <button class="icon-btn"><svg class="icon"><use href="#i-x"/></svg></button>
+              <div class="center grow"><h3 style="font-size:15px">Ubicación del evento</h3><p class="tiny muted">Jornada de limpieza</p></div>
+              <span class="chip">GPS</span>
+            </div>
+            <div class="app-scroll">
+              <div class="card" style="padding:0;overflow:hidden;margin-bottom:12px">
+                <div style="height:150px;background:linear-gradient(135deg,#e8f7ef,#d7e8fb);display:grid;place-items:center;color:#2563a8">
+                  <div class="center"><svg class="icon" style="width:34px;height:34px"><use href="#i-pin"/></svg><p class="tiny" style="margin:4px 0 0">Vista previa del recinto</p></div>
+                </div>
+              </div>
+              <div class="field"><label>Enlace de Google Maps</label><div class="input">https://maps.google.com/?q=-33.4489,-70.6693</div></div>
+              <button class="btn btn-primary btn-block"><svg class="icon"><use href="#i-pin"/></svg>Usar mi ubicación actual</button>
+              <div class="section-label" style="margin-top:14px"><span>Radio permitido</span><span class="tiny muted">100 m</span></div>
+              <div class="scale"><span>20</span><span>40</span><span>60</span><span>80</span><span class="on">100</span></div>
+              <button class="btn btn-primary btn-block">Guardar ubicación</button>
+              <button class="btn btn-ghost btn-block" style="margin-top:8px">Quitar ubicación</button>
+            </div>
+          </div>
+        </div>
+      </figure>
     </div>
   </section>
 
   <section id="web" class="platform">
     <div class="section-head">
       <div>
-        <h2>Web · Gestión (propuesta visual)</h2>
-        <p>Propuesta para el docente y el administrador. No forma parte del MVP Android; corresponde a la web React del monorepositorio (<code>web/</code>).</p>
+        <h2>Web · Gestión implementada</h2>
+        <p>Implementada en la web React del monorepositorio (<code>web/</code>): login Cognito y paneles por rol. Estas pantallas son la referencia visual del frontend actual.</p>
       </div>
-      <span class="count">5 pantallas</span>
+      <span class="count">11 pantallas</span>
     </div>
 
     <div class="web-grid">
@@ -1362,7 +1773,7 @@
                   <li><svg class="icon"><use href="#i-check"/></svg>Operación offline y sincronización explícita</li>
                   <li><svg class="icon"><use href="#i-check"/></svg>Métricas de impacto consolidadas</li>
                 </ul>
-                <p class="tiny">Propuesta visual · Datos ficticios</p>
+                <p class="tiny">Implementación de referencia · Datos ficticios</p>
               </div>
               <div class="web-login-right">
                 <div class="login-card">
@@ -1706,11 +2117,193 @@
           </div>
         </div>
       </figure>
+
+      <!-- W06 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">06</span>
+          <div><p class="mock-title">Administrador · Usuarios</p><p class="mock-note">Alta, edición, estado y rol de los usuarios.</p></div>
+        </figcaption>
+        <div class="browser">
+          <div class="browser-top"><div class="bdots"><i></i><i></i><i></i></div><div class="burl"><svg class="icon" style="width:12px;height:12px"><use href="#i-qr"/></svg>syncpass.duocuc.cl/usuarios</div><div style="width:54px"></div></div>
+          <div class="browser-body"><div class="webapp">
+            <aside class="wsb">
+              <div class="wsb-brand"><div class="brand-mark">S</div><div><strong>SyncPass</strong><span>Administración</span></div></div>
+              <nav class="wsb-nav"><a href="#"><svg class="icon"><use href="#i-home"/></svg>Resumen</a><a href="#"><svg class="icon"><use href="#i-clipboard"/></svg>Proyectos</a><a href="#"><svg class="icon"><use href="#i-calendar"/></svg>Eventos</a><a href="#"><svg class="icon"><use href="#i-chart"/></svg>Informes</a><a class="active" href="#"><svg class="icon"><use href="#i-users"/></svg>Usuarios</a></nav>
+              <div class="wsb-foot"><div class="avatar">AD</div><div><strong>Administrador</strong><span>Admin</span></div><svg class="icon"><use href="#i-logout"/></svg></div>
+            </aside>
+            <div class="wmain">
+              <div class="wtop"><div><p class="crumb">Usuarios</p><h2>Gestión de usuarios</h2></div><div class="wtop-actions"><div class="wsearch"><svg class="icon"><use href="#i-search"/></svg>Buscar usuario</div><button class="icon-btn"><svg class="icon"><use href="#i-plus"/></svg></button></div></div>
+              <div class="wcontent">
+                <div class="wcard">
+                  <div class="card-head"><div><strong>Usuarios (5)</strong><p class="tiny muted">Roles y estado de acceso</p></div><button class="btn btn-primary">+ Nuevo usuario</button></div>
+                  <table>
+                    <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>Administrador</strong></td><td>admin@duocuc.cl</td><td><span class="chip chip-blue">Administrador</span></td><td><span class="chip chip-live">ACTIVO</span></td><td><span class="link">Editar</span></td></tr>
+                      <tr><td><strong>Karl</strong></td><td>docente@duocuc.cl</td><td><span class="chip">Docente</span></td><td><span class="chip chip-live">ACTIVO</span></td><td><span class="link">Editar</span></td></tr>
+                      <tr><td><strong>Voluntario</strong></td><td>voluntario@duocuc.cl</td><td><span class="chip">Voluntario</span></td><td><span class="chip chip-live">ACTIVO</span></td><td><span class="link">Editar</span></td></tr>
+                      <tr><td><strong>Jorge</strong></td><td>je.aquino@duocuc.cl</td><td><span class="chip">Beneficiario</span></td><td><span class="chip chip-live">ACTIVO</span></td><td><span class="link">Editar</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </figure>
+
+      <!-- W07 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">07</span>
+          <div><p class="mock-title">Administrador · Roles</p><p class="mock-note">Catálogo y permisos por perfil.</p></div>
+        </figcaption>
+        <div class="browser">
+          <div class="browser-top"><div class="bdots"><i></i><i></i><i></i></div><div class="burl"><svg class="icon" style="width:12px;height:12px"><use href="#i-qr"/></svg>syncpass.duocuc.cl/roles</div><div style="width:54px"></div></div>
+          <div class="browser-body"><div class="webapp">
+            <aside class="wsb">
+              <div class="wsb-brand"><div class="brand-mark">S</div><div><strong>SyncPass</strong><span>Administración</span></div></div>
+              <nav class="wsb-nav"><a href="#"><svg class="icon"><use href="#i-home"/></svg>Resumen</a><a href="#"><svg class="icon"><use href="#i-clipboard"/></svg>Proyectos</a><a href="#"><svg class="icon"><use href="#i-calendar"/></svg>Eventos</a><a href="#"><svg class="icon"><use href="#i-chart"/></svg>Informes</a><a class="active" href="#"><svg class="icon"><use href="#i-users"/></svg>Usuarios</a></nav>
+              <div class="wsb-foot"><div class="avatar">AD</div><div><strong>Administrador</strong><span>Admin</span></div><svg class="icon"><use href="#i-logout"/></svg></div>
+            </aside>
+            <div class="wmain">
+              <div class="wtop"><div><p class="crumb">Usuarios / Roles</p><h2>Roles del sistema</h2></div><div class="wtop-actions"><button class="icon-btn"><svg class="icon"><use href="#i-plus"/></svg></button></div></div>
+              <div class="wcontent">
+                <div class="metric-grid four">
+                  <div class="wcard metric-card"><p class="mlabel">Administrador</p><p class="mvalue">1</p><p class="tiny muted">Acceso total</p></div>
+                  <div class="wcard metric-card"><p class="mlabel">Docente</p><p class="mvalue">2</p><p class="tiny muted">Proyectos y eventos</p></div>
+                  <div class="wcard metric-card"><p class="mlabel">Voluntario</p><p class="mvalue">1</p><p class="tiny muted">Asistencias</p></div>
+                  <div class="wcard metric-card"><p class="mlabel">Beneficiario</p><p class="mvalue">1</p><p class="tiny muted">Inscripciones</p></div>
+                </div>
+                <div class="wcard"><div class="card-head"><div><strong>Permisos por rol</strong><p class="tiny muted">Referencia para administración</p></div></div>
+                  <table><thead><tr><th>Recurso</th><th>Admin</th><th>Docente</th><th>Voluntario</th><th>Beneficiario</th></tr></thead><tbody>
+                    <tr><td><strong>Usuarios</strong></td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+                    <tr><td><strong>Proyectos/eventos</strong></td><td>✅</td><td>✅</td><td>Lectura</td><td>Lectura</td></tr>
+                    <tr><td><strong>Asistencias</strong></td><td>✅</td><td>✅</td><td>✅</td><td>—</td></tr>
+                    <tr><td><strong>Encuestas</strong></td><td>✅</td><td>Lectura</td><td>—</td><td>✅</td></tr>
+                  </tbody></table>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </figure>
+
+      <!-- W08 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">08</span>
+          <div><p class="mock-title">Voluntario · Eventos</p><p class="mock-note">Eventos asignados, inscritos y acceso a la acreditación.</p></div>
+        </figcaption>
+        <div class="browser">
+          <div class="browser-top"><div class="bdots"><i></i><i></i><i></i></div><div class="burl"><svg class="icon" style="width:12px;height:12px"><use href="#i-qr"/></svg>syncpass.duocuc.cl/voluntario</div><div style="width:54px"></div></div>
+          <div class="browser-body"><div class="webapp">
+            <aside class="wsb">
+              <div class="wsb-brand"><div class="brand-mark">S</div><div><strong>SyncPass</strong><span>Voluntario</span></div></div>
+              <nav class="wsb-nav"><a class="active" href="#"><svg class="icon"><use href="#i-calendar"/></svg>Eventos</a><a href="#"><svg class="icon"><use href="#i-users"/></svg>Inscritos</a></nav>
+              <div class="wsb-foot"><div class="avatar">VG</div><div><strong>Valeria Voluntaria</strong><span>Voluntario</span></div><svg class="icon"><use href="#i-logout"/></svg></div>
+            </aside>
+            <div class="wmain">
+              <div class="wtop"><div><p class="crumb">Voluntario</p><h2>Eventos asignados</h2></div><div class="wtop-actions"><span class="chip chip-live">3 eventos</span></div></div>
+              <div class="wcontent">
+                <div class="wcard" style="margin-bottom:12px"><div class="row between"><div><strong>Jornada de plantación</strong><p class="tiny muted">05 dic · 09:00 · Sede vecinal</p></div><span class="chip chip-live">HOY</span></div><div class="row between" style="margin-top:12px"><span class="tiny muted">25 inscritos · 12 asistencias</span><button class="btn btn-primary">Acreditar</button></div></div>
+                <div class="wcard" style="margin-bottom:12px"><div class="row between"><div><strong>Taller de reciclaje</strong><p class="tiny muted">10 dic · 15:00 · Sala A</p></div><span class="chip">PROGRAMADO</span></div><div class="row between" style="margin-top:12px"><span class="tiny muted">18 inscritos · 0 asistencias</span><button class="btn btn-outline">Ver inscritos</button></div></div>
+                <div class="wcard"><div class="row between"><div><strong>Charla ambiental</strong><p class="tiny muted">15 dic · 11:00 · Auditorio</p></div><span class="chip">PROGRAMADO</span></div><div class="row between" style="margin-top:12px"><span class="tiny muted">40 inscritos · 0 asistencias</span><button class="btn btn-outline">Ver inscritos</button></div></div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </figure>
+
+      <!-- W09 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">09</span>
+          <div><p class="mock-title">Voluntario · Acreditar asistencia</p><p class="mock-note">QR, GPS y lista de inscritos en una sola vista.</p></div>
+        </figcaption>
+        <div class="browser">
+          <div class="browser-top"><div class="bdots"><i></i><i></i><i></i></div><div class="burl"><svg class="icon" style="width:12px;height:12px"><use href="#i-qr"/></svg>syncpass.duocuc.cl/voluntario/asistencia</div><div style="width:54px"></div></div>
+          <div class="browser-body"><div class="webapp">
+            <aside class="wsb"><div class="wsb-brand"><div class="brand-mark">S</div><div><strong>SyncPass</strong><span>Voluntario</span></div></div><nav class="wsb-nav"><a class="active" href="#"><svg class="icon"><use href="#i-calendar"/></svg>Eventos</a><a href="#"><svg class="icon"><use href="#i-users"/></svg>Inscritos</a></nav><div class="wsb-foot"><div class="avatar">VG</div><div><strong>Valeria Voluntaria</strong><span>Voluntario</span></div><svg class="icon"><use href="#i-logout"/></svg></div></aside>
+            <div class="wmain">
+              <div class="wtop"><div><p class="crumb">Jornada de plantación</p><h2>Acreditar asistencia</h2></div><div class="wtop-actions"><span class="chip chip-live">GPS ACTIVO</span></div></div>
+              <div class="wcontent">
+                <div class="event-grid">
+                  <div class="wcard"><div class="card-head"><div><strong>Escanear QR</strong><p class="tiny muted">Apunta la cámara al pase del beneficiario</p></div></div><div class="qr-wrap" style="min-height:260px"><div class="qr-box" data-qr="4"></div><p class="qr-code">SyncPass · lector QR</p><button class="btn btn-primary">Activar cámara</button></div></div>
+                  <div class="wcard"><div class="card-head"><div><strong>Validación GPS</strong><p class="tiny muted">Dentro del radio del evento</p></div></div><div class="gps-card ok"><div class="t"><svg class="icon"><use href="#i-pin"/></svg>Ubicación validada</div><div class="d">42 m del evento · radio 100 m · precisión ±8 m.</div></div><div class="section-label"><span>Inscritos</span><span class="tiny muted">25</span></div><div class="list-item"><div class="avatar sm brand">JA</div><div class="grow"><strong class="small">Jorge Aquino</strong><p class="tiny muted">je.aquino@duocuc.cl</p></div><span class="chip chip-live">ASISTIÓ</span></div><div class="list-item"><div class="avatar sm">AR</div><div class="grow"><strong class="small">Ana Rojas</strong><p class="tiny muted">ana.rojas@duocuc.cl</p></div><button class="btn btn-outline">Registrar</button></div></div>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </figure>
+
+      <!-- W10 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">10</span>
+          <div><p class="mock-title">Beneficiario · Eventos</p><p class="mock-note">Inscripción, pase QR y encuesta.</p></div>
+        </figcaption>
+        <div class="browser">
+          <div class="browser-top"><div class="bdots"><i></i><i></i><i></i></div><div class="burl"><svg class="icon" style="width:12px;height:12px"><use href="#i-qr"/></svg>syncpass.duocuc.cl/beneficiario</div><div style="width:54px"></div></div>
+          <div class="browser-body"><div class="webapp">
+            <aside class="wsb"><div class="wsb-brand"><div class="brand-mark">S</div><div><strong>SyncPass</strong><span>Beneficiario</span></div></div><nav class="wsb-nav"><a class="active" href="#"><svg class="icon"><use href="#i-calendar"/></svg>Eventos</a><a href="#"><svg class="icon"><use href="#i-qr"/></svg>Mi pase QR</a><a href="#"><svg class="icon"><use href="#i-user"/></svg>Mi información</a></nav><div class="wsb-foot"><div class="avatar">JA</div><div><strong>Jorge Aquino</strong><span>Beneficiario</span></div><svg class="icon"><use href="#i-logout"/></svg></div></aside>
+            <div class="wmain">
+              <div class="wtop"><div><p class="crumb">Beneficiario</p><h2>Eventos disponibles</h2></div><div class="wtop-actions"><span class="chip">8 inscripciones</span></div></div>
+              <div class="wcontent">
+                <div class="wcard" style="margin-bottom:12px"><div class="row between"><div><strong>Jornada de plantación</strong><p class="tiny muted">05 dic · 09:00 · Sede vecinal</p></div><span class="chip chip-live">INSCRITO</span></div><div class="row" style="margin-top:12px;gap:8px"><button class="btn btn-primary">Ver mi QR</button><button class="btn btn-outline">Responder encuesta</button></div></div>
+                <div class="wcard" style="margin-bottom:12px"><div class="row between"><div><strong>Taller de reciclaje</strong><p class="tiny muted">10 dic · 15:00 · Sala A</p></div><span class="chip">DISPONIBLE</span></div><button class="btn btn-primary" style="margin-top:12px">Inscribirme</button></div>
+                <div class="wcard"><div class="row between"><div><strong>Charla ambiental</strong><p class="tiny muted">15 dic · 11:00 · Auditorio</p></div><span class="chip">DISPONIBLE</span></div><button class="btn btn-primary" style="margin-top:12px">Inscribirme</button></div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </figure>
+
+      <!-- W11 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">11</span>
+          <div><p class="mock-title">Beneficiario · Pase QR y encuesta</p><p class="mock-note">Su actividad principal: identificarse y valorar el evento.</p></div>
+        </figcaption>
+        <div class="browser">
+          <div class="browser-top"><div class="bdots"><i></i><i></i><i></i></div><div class="burl"><svg class="icon" style="width:12px;height:12px"><use href="#i-qr"/></svg>syncpass.duocuc.cl/beneficiario/pase</div><div style="width:54px"></div></div>
+          <div class="browser-body"><div class="webapp">
+            <aside class="wsb"><div class="wsb-brand"><div class="brand-mark">S</div><div><strong>SyncPass</strong><span>Beneficiario</span></div></div><nav class="wsb-nav"><a href="#"><svg class="icon"><use href="#i-calendar"/></svg>Eventos</a><a class="active" href="#"><svg class="icon"><use href="#i-qr"/></svg>Mi pase QR</a><a href="#"><svg class="icon"><use href="#i-user"/></svg>Mi información</a></nav><div class="wsb-foot"><div class="avatar">JA</div><div><strong>Jorge Aquino</strong><span>Beneficiario</span></div><svg class="icon"><use href="#i-logout"/></svg></div></aside>
+            <div class="wmain">
+              <div class="wtop"><div><p class="crumb">Mi pase QR</p><h2>Jornada de plantación</h2></div><div class="wtop-actions"><span class="chip chip-live">VALIDADO</span></div></div>
+              <div class="wcontent">
+                <div class="event-grid">
+                  <div class="wcard"><div class="qr-wrap"><div class="qr-box" data-qr="301"></div><p class="qr-code">syncpass:asistencia:5:1</p><p class="tiny muted">Muéstralo al voluntario al ingresar</p></div></div>
+                  <div class="wcard"><div class="card-head"><div><strong>Encuesta de satisfacción</strong><p class="tiny muted">Cuéntanos cómo estuvo el evento</p></div></div><div class="scale"><span>1</span><span>2</span><span>3</span><span>4</span><span class="on">5</span></div><div class="field"><label>Utilidad</label><div class="input">Muy útil</div></div><div class="textarea">Excelente organización y acompañamiento.</div><button class="btn btn-primary btn-block" style="margin-top:10px">Enviar encuesta</button></div>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </figure>
     </div>
   </section>
 </main>
 
 <script>
+  const themeBtn = document.getElementById('theme-toggle');
+
+  function aplicarTema(tema) {
+    document.documentElement.dataset.theme = tema;
+    try { localStorage.setItem('syncpass-mockups-theme', tema); } catch (e) { /* sin persistencia */ }
+    if (themeBtn) {
+      themeBtn.textContent = tema === 'dark' ? '☀ Claro' : '☾ Oscuro';
+      themeBtn.setAttribute('aria-label', tema === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+    }
+  }
+
+  aplicarTema(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  themeBtn?.addEventListener('click', () => {
+    aplicarTema(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+
   const toggles = document.querySelectorAll('.toggle button');
 
   function activate(view, scroll) {

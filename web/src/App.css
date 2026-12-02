@@ -1,43 +1,30 @@
-/* Estilos globales limpios para SyncPass */
+/* Componentes globales SyncPass. El tema base vive en index.css. */
 .app-shell {
   min-height: 100vh;
 }
 
 .card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(8px);
-  border: 1px solid #e2e8f0;
-  border-radius: 1rem;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-}
-
-.dark .card {
-  background: rgba(15, 23, 42, 0.85);
-  border-color: #334155;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
 }
 
 .btn-primary {
-  background: #2563eb;
+  background: linear-gradient(145deg, #ff6b6b, var(--brand-dark));
   color: #fff;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  font-weight: 500;
-  transition: background 0.2s;
 }
 .btn-primary:hover {
-  background: #1d4ed8;
+  filter: brightness(.96);
 }
 
 .btn-danger {
-  background: #dc2626;
-  color: #fff;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  font-weight: 500;
-  transition: background 0.2s;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid #f7d4d4;
 }
 .btn-danger:hover {
-  background: #b91c1c;
+  background: #fbdcdc;
 }
 
 /* Responsive helpers */

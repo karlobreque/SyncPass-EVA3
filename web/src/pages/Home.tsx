@@ -6,10 +6,10 @@ export function Home() {
 
   if (auth.isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="app-bg flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-white/20 border-t-red-500 rounded-full animate-spin" />
-          <span className="text-white/70 text-sm">Cargando...</span>
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--border)] border-t-[var(--brand)]" />
+          <span className="text-sm text-[var(--muted)]">Cargando...</span>
         </div>
       </div>
     )
@@ -17,10 +17,10 @@ export function Home() {
 
   if (auth.error) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="bg-[#2c2d35]/90 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 p-6 max-w-md text-center">
-          <div className="text-red-400 text-lg font-semibold mb-2">Error de autenticación</div>
-          <p className="text-white/70 text-sm">{auth.error.message}</p>
+      <div className="app-bg flex min-h-screen items-center justify-center px-4">
+        <div className="app-card w-full max-w-md p-8 text-center">
+          <div className="mb-2 text-lg font-semibold text-[var(--danger)]">Error de autenticación</div>
+          <p className="text-sm text-[var(--muted)]">{auth.error.message}</p>
         </div>
       </div>
     )
@@ -28,28 +28,62 @@ export function Home() {
 
   if (!auth.isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="w-full max-w-md">
-          <div className="bg-[#2c2d35]/80 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 p-10">
-            <h1 className="text-3xl font-bold text-white text-center tracking-[0.25em] mb-2">SYNCPASS</h1>
-            <div className="w-2/3 mx-auto h-px bg-white/10 mb-8" />
+      <div className="app-bg flex min-h-screen">
+        <aside className="login-brand hidden w-[42%] flex-col px-10 py-11 lg:flex">
+          <div className="brand-mark h-12 w-12 text-xl">S</div>
+          <h1 className="mt-7 text-3xl font-bold tracking-[0.08em]">SYNCPASS</h1>
+          <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/70">
+            Acreditación digital para proyectos de vinculación comunitaria.
+          </p>
+          <ul className="mt-8 space-y-3">
+            <li className="login-feature"><span>✓</span>Registro con QR en menos de 10 segundos</li>
+            <li className="login-feature"><span>✓</span>Validación GPS contra el recinto del evento</li>
+            <li className="login-feature"><span>✓</span>Operación offline y sincronización explícita</li>
+            <li className="login-feature"><span>✓</span>Métricas de impacto consolidadas</li>
+          </ul>
+          <p className="mt-auto pt-10 text-[11px] text-white/35">Datos ficticios · EVA3 · v1.9.0</p>
+        </aside>
 
-            <button
-              onClick={() => auth.signinRedirect()}
-              className="w-full py-3 rounded-lg font-bold text-white tracking-widest transition-all hover:opacity-90 active:scale-[0.98]"
-              style={{ background: 'linear-gradient(to bottom, #ff6b6b, #ee5253)' }}
-            >
-              Iniciar sesión
-            </button>
+        <main className="flex flex-1 items-center justify-center px-4 py-8 sm:py-10">
+          <div className="w-full max-w-md">
+            <div className="mb-6 flex items-center justify-center gap-3 lg:hidden">
+              <div className="brand-mark h-11 w-11 text-lg">S</div>
+              <div>
+                <p className="text-lg font-bold leading-tight">SyncPass</p>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">Gestión comunitaria</p>
+              </div>
+            </div>
 
-            <div className="mt-8 text-center space-y-1">
-              <p className="text-xs text-white/40">Acceso seguro mediante AWS Cognito</p>
-              <p className="text-xs text-white/40">Realizado por Jeferson Aquino y Karl Obreque</p>
-              <p className="text-xs text-white/30">© Todos los derechos reservados</p>
-              <p className="text-xs text-white/30 mt-2">Desarrollado por Duoc UC</p>
+            <div className="app-card p-6 sm:p-8">
+              <div className="mb-5 flex justify-center">
+                <div className="brand-mark h-14 w-14 text-2xl">S</div>
+              </div>
+              <p className="text-center text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand-dark)]">
+                Acceso institucional
+              </p>
+              <h2 className="mt-1 text-center text-xl font-bold tracking-tight">Bienvenido de vuelta</h2>
+              <p className="mt-2 text-center text-sm text-[var(--muted)]">
+                Ingresa con tu cuenta Duoc UC para gestionar proyectos, eventos y asistencias.
+              </p>
+
+              <button
+                onClick={() => auth.signinRedirect()}
+                className="btn-primary mt-6 w-full py-3"
+              >
+                Iniciar sesión
+              </button>
+
+              <p className="mt-5 text-center text-xs text-[var(--muted)]">
+                Autenticación segura mediante AWS Cognito
+              </p>
+            </div>
+
+            <div className="mt-6 text-center text-[11px] leading-relaxed text-[var(--muted)]">
+              <p>Realizado por Jeferson Aquino y Karl Obreque</p>
+              <p>© Todos los derechos reservados · Duoc UC</p>
             </div>
           </div>
-        </div>
+        </main>
       </div>
     )
   }

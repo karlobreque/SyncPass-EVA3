@@ -1,7 +1,9 @@
 # SyncPass EVA3 — Android + Web
 
 Monorepositorio de trabajo para la Prueba 3. Reúne las dos aplicaciones que
-comparten el mismo backend y la misma base Supabase:
+comparten el mismo backend y la misma base Supabase.
+
+> **Versiones:** Android `1.9.0` (APK/AAB) · Web `1.9.1` (tema, dark y responsive).
 
 ```text
 SyncPass-EVA3/
@@ -23,7 +25,7 @@ SyncPass-EVA3/
 | --- | --- | --- |
 | `android/` | App Kotlin, Room, Retrofit, Hilt, GPS y cámara. | `android/README.md`, `android/docs/` |
 | `android/backend/` | API Spring Boot, seguridad Cognito y esquema Supabase. | `android/backend/README.md` |
-| `web/` | Paneles por rol, login Cognito y consumo de la API. | `web/README.md`, `web/docs/INTEGRACION_BACKEND.md` |
+| `web/` | Paneles por rol, login Cognito, tema claro/oscuro y consumo de la API. | `web/README.md`, `web/docs/README.md` |
 | `mockups/` | Presentación visual interactiva y trazabilidad de vistas Android/Web. | `mockups/README.md`, `mockups/MOCKUPS.md` |
 | `docs/guias/` | Transcripciones del PDF/capturas de las guías y estado de actividades. | `docs/guias/README.md`, `docs/guias/ESTADO_ACTIVIDADES.md` |
 
@@ -44,8 +46,9 @@ cd android/backend
 
 ```bash
 cd web
-npm install
+npm ci
 npm run dev
+npm run build
 ```
 
 Para usar la API Spring Boot:
@@ -68,11 +71,24 @@ Luego:
 ```bash
 cd android
 ./gradlew :app:assembleDebug
-./gradlew :app:testDebugUnitTest
-./gradlew :app:jacocoDebugUnitTestReport
+./gradlew :app:testDebugUnitTest          # 78 pruebas
+./gradlew :app:jacocoDebugUnitTestReport  # 82,6% instrucciones / 94,1% líneas
+./gradlew :app:bundleRelease              # AAB firmado si existe keystore.properties
 ```
 
-## 5. Mockups
+## 5. Diseño y modo oscuro
+
+- **Android:** selector Automático/Claro/Oscuro persistente, paleta Material 3
+  (`BrandPrimary`, `BgLight`, `SurfaceLight`).
+- **Web:** mismo tema coral/fondo claro, toggle Claro/Oscuro persistente y
+  componentes equivalentes (`.btn-primary`, `.app-card`, `.pill-tabs`).
+- **Mockups:** toggle ☾/☀ con la paleta `DarkColorScheme` de Android.
+- **Responsive:** la web se adapta a móvil, tablet y escritorio; los mockups
+  tienen reglas para 900/640 px.
+
+Detalle del tema web: `web/docs/DISENO.md`.
+
+## 6. Mockups
 
 Están fuera de `android/` y `web/`, en la carpeta compartida `mockups/`:
 
@@ -80,23 +96,23 @@ Están fuera de `android/` y `web/`, en la carpeta compartida `mockups/`:
 - [Trazabilidad visual](mockups/MOCKUPS.md): vistas implementadas y pendientes.
 - [Guía de la carpeta](mockups/README.md).
 
-## 6. Flujo Git de este repositorio
+## 7. Flujo Git de este repositorio
 
 - `main`: versión estable del monorepositorio.
 - `feature/*`: trabajo por tema (Android, web o backend).
 - `release/*`: estabilización antes de etiquetar.
-- Tags: hitos entregables (`eva3-inicial`, `eva3-release`, etc.).
+- Tags: hitos entregables (`eva3-inicial`, `v1.9.0-pre-login`, `v1.9.0`, `v1.9.1`).
 
 El detalle del flujo del monorepositorio está en `docs/GITFLOW.md`; el de la app
 en `android/docs/GITFLOW.md`.
 
-## 7. Credenciales
+## 8. Credenciales
 
 No se versionan `local.properties`, `.env`, claves de Supabase, contraseñas de
 Cognito ni archivos de firma. Usa los `.env.example` y `local.properties` de
 cada proyecto.
 
-## 8. Origen
+## 9. Origen
 
 - Android: `https://github.com/karlobreque/SyncPass-Movil`
 - Web: `https://github.com/DevJefri/syncpassweb4.0`
