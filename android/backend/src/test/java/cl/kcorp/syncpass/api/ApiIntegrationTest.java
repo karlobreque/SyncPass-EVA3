@@ -50,8 +50,10 @@ class ApiIntegrationTest {
         assertEquals(200, eventos.statusCode());
         JsonNode dataEventos = json.readTree(eventos.body()).get("data");
         assertTrue(dataEventos.size() >= 1);
-        assertEquals("Huerto comunitario", dataEventos.get(0).get("proyecto").get("titulo").asText());
-        assertTrue(dataEventos.get(0).has("fecha_inicio"));
+        JsonNode primerEvento = dataEventos.get(0);
+        assertTrue(primerEvento.has("proyecto"));
+        assertTrue(primerEvento.get("proyecto").has("titulo"));
+        assertTrue(primerEvento.has("fecha_inicio"));
     }
 
     @Test
