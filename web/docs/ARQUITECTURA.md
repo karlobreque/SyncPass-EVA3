@@ -14,7 +14,8 @@ flowchart LR
 
     web["SyncPass Web<br/>React + Vite"]
     cognito["AWS Cognito<br/>Hosted UI + OIDC"]
-    gateway["API Gateway / EC2<br/>Spring Boot"]
+    gateway["API Gateway<br/>Cognito Authorizer"]
+    ec2["Spring Boot / EC2"]
     supabase[("Supabase<br/>PostgreSQL")]
 
     admin -->|Usuarios y supervisión| web
@@ -24,7 +25,9 @@ flowchart LR
 
     web -->|Login OIDC| cognito
     web -->|HTTPS + Bearer| gateway
-    gateway -->|JDBC| supabase
+    gateway -->|Valida JWT| cognito
+    gateway -->|/api/{proxy+}| ec2
+    ec2 -->|JDBC| supabase
 ```
 
 - La web es una SPA que se sirve estática (Vercel) y no tiene backend propio.
@@ -52,8 +55,9 @@ flowchart TB
     oidc -->|Redirect + token| cognito
     spa --> panels
     panels --> apiClient
-    apiClient -->|HTTPS| gateway
-    gateway --> ec2
+    apiClient -->|HTTPS + Bearer| gateway
+    gateway -->|Valida JWT| cognito
+    gateway -->|"/api/{proxy+}"| ec2
     ec2 --> supabase
 ```
 
