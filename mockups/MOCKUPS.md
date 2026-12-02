@@ -11,6 +11,8 @@
 
 ---
 
+> **Formato:** wireframes de una sola columna, sin cajas anidadas, para que se mantengan alineados en cualquier visor o fuente monoespaciada.
+
 ## 1. Sistema de diseño
 
 | Elemento | Decisión |
@@ -49,30 +51,30 @@ Componentes reutilizables principales:
 ```text
 ┌──────────────────────────────────────────┐
 │                                          │
-│                  ┌────┐                  │
-│                  │  S │  (degradado)     │
-│                  └────┘                  │
-│                 SyncPass                 │
-│            GESTIÓN COMUNITARIA           │
 │                                          │
-│  ┌────────────────────────────────────┐  │
-│  │ Bienvenido de nuevo                │  │
-│  │ ( Correo electrónico             ) │  │
-│  │ ( Contraseña                 👁  ) │  │
-│  │ [        Iniciar sesión          ] │  │
-│  └────────────────────────────────────┘  │
+│ S (degradado)                            │
 │                                          │
-│  ┌────────────────────────────────────┐  │
-│  │ Acceso rápido de demostración      │  │
-│  │ Elige un rol y luego un perfil:    │  │
-│  │ [Admin] [Docente] [Voluntario] [Benef.]│
-│  │ 3 perfiles para Voluntario         │  │
-│  │ [ Voluntario Demo · correo       ] │  │
-│  │ [ Voluntaria Acreditación · correo] │  │
-│  │ [ Voluntario de Huerto · correo  ] │  │
-│  └────────────────────────────────────┘  │
+│ SyncPass                                 │
+│ GESTIÓN COMUNITARIA                      │
 │                                          │
-│      Acceso seguro mediante AWS Cognito  │
+│                                          │
+│ Bienvenido de nuevo                      │
+│ ( Correo electrónico )                   │
+│ ( Contraseña v )                         │
+│ [ Iniciar sesión ]                       │
+│                                          │
+│                                          │
+│                                          │
+│ Acceso rápido de demostración            │
+│ Elige un rol y luego un perfil:          │
+│ [Admin] [Docente] [Voluntario] [Benef.]  │
+│ 3 perfiles para Voluntario               │
+│ [ Voluntario Demo · correo ]             │
+│ [ Voluntaria Acreditación · correo]      │
+│ [ Voluntario de Huerto · correo ]        │
+│                                          │
+│                                          │
+│ Acceso seguro mediante AWS Cognito       │
 └──────────────────────────────────────────┘
 ```
 
@@ -95,21 +97,21 @@ Componentes reutilizables principales:
 **Archivo:** `ui/dashboard/DashboardScreen.kt`
 
 ```text
-┌──────────────────────────────────────────┐
-│  ▰ SyncPass          [DOCENTE] (LM) Salir│
-├──────────────────────────────────────────┤
-│  ℹ Modo local/demo activo: datos ficticios│
-│──────────────────────────────────────────│
-│  SINCRONIZACIÓN                          │
-│  Sin registros pendientes.               │
-│                        [ Sincronizar ahora ]│
-├──────────────────────────────────────────┤
-│  [Usuarios][Docente][Voluntario][Benef.] │  ← solo Admin
-│  o pestañas del rol correspondiente      │
-│                                          │
-│              (contenido del panel)       │
-│                                          │
-└──────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────┐
+│ # SyncPass [DOCENTE] (LM) Salir                      │
+│                                                      │
+│ i Modo local/demo activo: datos ficticios            │
+│                                                      │
+│ SINCRONIZACIÓN                                       │
+│ Sin registros pendientes.                            │
+│ [ Sincronizar ahora ]                                │
+│                                                      │
+│ [Usuarios][Docente][Voluntario][Benef.] < solo Admin │
+│ o pestañas del rol correspondiente                   │
+│                                                      │
+│ (contenido del panel)                                │
+│                                                      │
+└──────────────────────────────────────────────────────┘
 ```
 
 **Elementos**
@@ -132,34 +134,34 @@ Componentes reutilizables principales:
 ```text
 ┌──────────────────────────────────────────┐
 │ [Usuarios][Docente][Voluntario][Benef.]  │
-├──────────────────────────────────────────┤
+│                                          │
 │ Panel Administrador                      │
 │ Gestión de usuarios y acceso a todas las │
 │ vistas.                                  │
-│ ℹ Modo local activo…                     │
+│ i Modo local activo…                     │
 │                                          │
-│ Usuarios (4)              [ + Nuevo usuario ]│
-│ ┌────────────────────────────────────┐   │
-│ │ Nuevo usuario                      │   │
-│ │ ( Nombre de usuario             )  │   │
-│ │ ( Nombre a mostrar              )  │   │
-│ │ ( Correo                        )  │   │
-│ │ ( Rol        ▼ ) ( Estado     ▼ )  │   │
-│ │ [Crear usuario] [Cancelar]         │   │
-│ └────────────────────────────────────┘   │
+│ Usuarios (4) [ + Nuevo usuario ]         │
+│                                          │
+│ Nuevo usuario                            │
+│ ( Nombre de usuario )                    │
+│ ( Nombre a mostrar )                     │
+│ ( Correo )                               │
+│ ( Rol ▼ ) ( Estado ▼ )                   │
+│ [Crear usuario] [Cancelar]               │
+│                                          │
 │ [ Actualizar usuarios ]                  │
 │                                          │
-│ ┌────────────────────────────────────┐   │
-│ │ Vicente Rojas            ● ACTIVO  │   │
-│ │ @vicente.rojas                     │   │
-│ │ vicente.rojas@syncpass.cl          │   │
-│ │ Rol: Administrador de la Aplicación│   │
-│ │ [Editar]  [Eliminar]               │   │
-│ └────────────────────────────────────┘   │
-│ ┌────────────────────────────────────┐   │
-│ │ Docente Demo             ● ACTIVO  │   │
-│ │ …                                  │   │
-│ └────────────────────────────────────┘   │
+│                                          │
+│ Vicente Rojas * ACTIVO                   │
+│ @vicente.rojas                           │
+│ vicente.rojas@syncpass.cl                │
+│ Rol: Administrador de la Aplicación      │
+│ [Editar] [Eliminar]                      │
+│                                          │
+│                                          │
+│ Docente Demo * ACTIVO                    │
+│ …                                        │
+│                                          │
 └──────────────────────────────────────────┘
 ```
 
@@ -168,14 +170,14 @@ Componentes reutilizables principales:
 **Diálogos**
 
 ```text
-┌──────────────────────────────────┐
-│ Editar usuario                   │
-│ ( Nombre de usuario           )  │
-│ ( Nombre a mostrar            )  │
-│ ( Correo                      )  │
-│ ( Rol ▼ )  ( Estado ▼ )          │
-│           [Guardar] [Cancelar]   │
-└──────────────────────────────────┘
+┌──────────────────────────────────────────┐
+│ Editar usuario                           │
+│ ( Nombre de usuario )                    │
+│ ( Nombre a mostrar )                     │
+│ ( Correo )                               │
+│ ( Rol ▼ ) ( Estado ▼ )                   │
+│ [Guardar] [Cancelar]                     │
+└──────────────────────────────────────────┘
 ```
 
 **Trazabilidad:** `AdminViewModel` + `SyncPassRepository`; en local usa usuarios y roles sembrados.
@@ -189,37 +191,37 @@ Componentes reutilizables principales:
 ```text
 ┌──────────────────────────────────────────┐
 │ [Resumen][Proyectos][Eventos][Informes]  │
-├──────────────────────────────────────────┤
+│                                          │
 │ Hola, Docente                            │
 │ Este es el estado de tus proyectos y     │
 │ actividades comunitarias.                │
 │                                          │
-│ ┌──────────────┐ ┌────────────────────┐  │
-│ │ Proyectos    │ │ Inscritos          │  │
-│ │ 2            │ │ 12                 │  │
-│ │ 3 eventos    │ │ Participantes      │  │
-│ └──────────────┘ └────────────────────┘  │
-│ ┌──────────────┐ ┌────────────────────┐  │
-│ │ Asistencia   │ │ Satisfacción       │  │
-│ │ 58%          │ │ 3.8/4              │  │
-│ │ 7 registros  │ │ 4 encuestas        │  │
-│ └──────────────┘ └────────────────────┘  │
 │                                          │
-│ ┌ Próximo evento          [Gestionar] ┐  │
-│ │ Taller de Smartphone Básico          │  │
-│ │ 20 nov · Sede Vecinal Los Aromos     │  │
-│ │ ● PROGRAMADO   ● 30 cupos            │  │
-│ └──────────────────────────────────────┘  │
+│ Proyectos Inscritos                      │
+│ 2 12                                     │
+│ 3 eventos Participantes                  │
 │                                          │
-│ ┌ Proyectos activos        [Ver todos] ┐  │
-│ │ Alfabetización Digital        [Ver]  │  │
-│ │ 01 nov → 15 dic                      │  │
-│ └──────────────────────────────────────┘  │
 │                                          │
-│ ┌ Actividad reciente        [Informes] ┐  │
-│ │ Trámites Digitales en Línea     70%  │  │
-│ │ 27 nov · 15:00                       │  │
-│ └──────────────────────────────────────┘  │
+│ Asistencia Satisfacción                  │
+│ 58% 3.8/4                                │
+│ 7 registros 4 encuestas                  │
+│                                          │
+│                                          │
+│ Próximo evento [Gestionar]               │
+│ Taller de Smartphone Básico              │
+│ 20 nov · Sede Vecinal Los Aromos         │
+│ * PROGRAMADO * 30 cupos                  │
+│                                          │
+│                                          │
+│ Proyectos activos [Ver todos]            │
+│ Alfabetización Digital [Ver]             │
+│ 01 nov > 15 dic                          │
+│                                          │
+│                                          │
+│ Actividad reciente [Informes]            │
+│ Trámites Digitales en Línea 70%          │
+│ 27 nov · 15:00                           │
+│                                          │
 └──────────────────────────────────────────┘
 ```
 
@@ -236,31 +238,31 @@ Componentes reutilizables principales:
 │ Panel Docente                            │
 │ Gestiona tus proyectos comunitarios.     │
 │                                          │
-│ Proyectos (2)             [ + Nuevo proyecto ]│
-│ ┌────────────────────────────────────┐   │
-│ │ Nuevo proyecto                     │   │
-│ │ ( Título                        )  │   │
-│ │ ( Descripción                   )  │   │
-│ │ ( Fecha inicio  [calendario]    )  │   │
-│ │ ( Fecha término [calendario]    )  │   │
-│ │ ( Docentes a cargo: Docente Demo )  │   │
-│ │ ( Voluntarios a cargo: Voluntario ) │   │
-│ │ [Crear proyecto] [Cancelar]        │   │
-│ └────────────────────────────────────┘   │
+│ Proyectos (2) [ + Nuevo proyecto ]       │
 │                                          │
-│ ┌────────────────────────────────────┐   │
-│ │ Alfabetización Digital    ● EN_CURSO│  │
-│ │ Proyecto de talleres comunitarios. │   │
-│ │ 01 nov 2026 → 15 dic 2026          │   │
-│ │ 2 eventos creados.                 │   │
-│ │ Docentes a cargo: Docente Demo     │   │
-│ │ Voluntarios a cargo: Voluntario Demo│  │
-│ │ Creado por Docente Demo · 25 oct   │   │
-│ │ Proyecto seleccionado              │   │
-│ │ [Ver eventos] [Editar]             │   │
-│ │ [Historial de responsables]        │   │
-│ │ [Eliminar]                         │   │
-│ └────────────────────────────────────┘   │
+│ Nuevo proyecto                           │
+│ ( Título )                               │
+│ ( Descripción )                          │
+│ ( Fecha inicio [calendario] )            │
+│ ( Fecha término [calendario] )           │
+│ ( Docentes a cargo: Docente Demo )       │
+│ ( Voluntarios a cargo: Voluntario )      │
+│ [Crear proyecto] [Cancelar]              │
+│                                          │
+│                                          │
+│                                          │
+│ Alfabetización Digital * EN_CURSO        │
+│ Proyecto de talleres comunitarios.       │
+│ 01 nov 2026 > 15 dic 2026                │
+│ 2 eventos creados.                       │
+│ Docentes a cargo: Docente Demo           │
+│ Voluntarios a cargo: Voluntario Demo     │
+│ Creado por Docente Demo · 25 oct         │
+│ Proyecto seleccionado                    │
+│ [Ver eventos] [Editar]                   │
+│ [Historial de responsables]              │
+│ [Eliminar]                               │
+│                                          │
 └──────────────────────────────────────────┘
 ```
 
@@ -277,31 +279,31 @@ Componentes reutilizables principales:
 **Archivo:** `ui/panels/DocentePanel.kt` → `EventosTab`
 
 ```text
-┌──────────────────────────────────────────┐
-│ Eventos y actividades                    │
-│ [Proyecto: Alfabetización Digital ▼]     │
-│ Elige el proyecto y asígnale sus eventos.│
-│                                          │
-│ Eventos                        [ + Crear ]│
-│ ┌────────────────────────────────────┐   │
-│ │ Trámites Digitales en Línea ● PROG.│  │
-│ │ 27 nov 15:00 · Biblioteca · Cupos: 25│ │
-│ │ Ubicación: Maipú, Metropolitana    │  │
-│ │ Creado por Docente Demo · 06 nov   │  │
-│ │ Docentes responsables: Docente Demo│  │
-│ │ Voluntarios responsables: Voluntario│ │
-│ │ Taller para realizar trámites…     │  │
-│ │ ┌ Asistencia ┐ ┌ Encuestas ┐        │  │
-│ │ │ 7/12 (58%) │ │ 4/12 (33%)│        │  │
-│ │ └────────────┘ └───────────┘        │  │
-│ │ ┌ Satisfac. ┐ ┌ Comentarios ┐       │  │
-│ │ │ 3.8/4     │ │ 4           │       │  │
-│ │ └───────────┘ └─────────────┘       │  │
-│ │ Comentarios                         │  │
-│ │ • Muy útil y claro                  │  │
-│ │ [Ver QR] [Editar]  [Eliminar]       │  │
-│ └────────────────────────────────────┘   │
-└──────────────────────────────────────────┘
+┌───────────────────────────────────────────┐
+│ Eventos y actividades                     │
+│ [Proyecto: Alfabetización Digital ▼]      │
+│ Elige el proyecto y asígnale sus eventos. │
+│                                           │
+│ Eventos [ + Crear ]                       │
+│                                           │
+│ Trámites Digitales en Línea * PROG.       │
+│ 27 nov 15:00 · Biblioteca · Cupos: 25     │
+│ Ubicación: Maipú, Metropolitana           │
+│ Creado por Docente Demo · 06 nov          │
+│ Docentes responsables: Docente Demo       │
+│ Voluntarios responsables: Voluntario      │
+│ Taller para realizar trámites…            │
+│ Asistencia Encuestas                      │
+│ 7/12 (58%) 4/12 (33%)                     │
+│                                           │
+│ Satisfac. Comentarios                     │
+│ 3.8/4 4                                   │
+│                                           │
+│ Comentarios                               │
+│ • Muy útil y claro                        │
+│ [Ver QR] [Editar] [Eliminar]              │
+│                                           │
+└───────────────────────────────────────────┘
 ```
 
 ### 7.1 Formulario de evento
@@ -310,14 +312,14 @@ Componentes reutilizables principales:
 ┌──────────────────────────────────────────┐
 │ Datos del evento                         │
 │ ( Evento para: Alfabetización ▼ )        │
-│ ( Nombre del evento                  )   │
-│ ( Descripción                        )   │
-│ ( Inicio   [calendario + reloj]      )   │
-│ ( Término  [calendario + reloj]      )   │
+│ ( Nombre del evento )                    │
+│ ( Descripción )                          │
+│ ( Inicio [calendario + reloj] )          │
+│ ( Término [calendario + reloj] )         │
 │ Período del proyecto: 01-11 al 15-12.    │
-│ ⚠ El evento no puede salir del período. │
-│ ( Cupos )   ( Recinto/Sala )             │
-│ ( Dirección (opcional)              )     │
+│ ! El evento no puede salir del período.  │
+│ ( Cupos ) ( Recinto/Sala )               │
+│ ( Dirección (opcional) )                 │
 │ ( Región: Metropolitana de Santiago ▼ )  │
 │ ( Comuna: Maipú ▼ )                      │
 │ ( Radio de validación: 100 m ▼ )         │
@@ -325,7 +327,7 @@ Componentes reutilizables principales:
 │ configurar más adelante.                 │
 │ ( Docentes responsables: Docente Demo )  │
 │ ( Voluntarios responsables: Voluntario ) │
-│ [Crear evento]  [Cancelar]               │
+│ [Crear evento] [Cancelar]                │
 └──────────────────────────────────────────┘
 ```
 
@@ -345,15 +347,15 @@ Componentes reutilizables principales:
 ### 7.2 Diálogo QR del evento
 
 ```text
-┌──────────────────────────────────┐
-│ QR del evento                    │
-│      ┌──────────────────┐        │
-│      │   ██ ▄▄ ██ ▄▄    │        │
-│      │   QR DEL EVENTO  │        │
-│      └──────────────────┘        │
-│  Trámites Digitales en Línea     │
-│           [Cerrar]               │
-└──────────────────────────────────┘
+┌──────────────────────────────────────────┐
+│ QR del evento                            │
+│                                          │
+│ ██ ▄▄ ██ ▄▄                              │
+│ QR DEL EVENTO                            │
+│                                          │
+│ Trámites Digitales en Línea              │
+│ [Cerrar]                                 │
+└──────────────────────────────────────────┘
 ```
 
 ### 7.3 Historial de responsables
@@ -361,20 +363,20 @@ Componentes reutilizables principales:
 ```text
 ┌──────────────────────────────────────────┐
 │ Historial de responsables                │
-│ Alfabetización Digital                    │
-│ ┌──────────────────────────────────────┐ │
-│ │ AGREGADO · VOLUNTARIO                │ │
-│ │ Voluntario Demo                      │ │
-│ │ 16 nov 2026 10:30                    │ │
-│ │ Registrado por Docente Demo          │ │
-│ └──────────────────────────────────────┘ │
-│ ┌──────────────────────────────────────┐ │
-│ │ ELIMINADO · DOCENTE                  │ │
-│ │ Docente de Huerto                    │ │
-│ │ 16 nov 2026 11:00                    │ │
-│ │ Registrado por Docente Demo          │ │
-│ └──────────────────────────────────────┘ │
-│                              [Cerrar]     │
+│ Alfabetización Digital                   │
+│                                          │
+│ AGREGADO · VOLUNTARIO                    │
+│ Voluntario Demo                          │
+│ 16 nov 2026 10:30                        │
+│ Registrado por Docente Demo              │
+│                                          │
+│                                          │
+│ ELIMINADO · DOCENTE                      │
+│ Docente de Huerto                        │
+│ 16 nov 2026 11:00                        │
+│ Registrado por Docente Demo              │
+│                                          │
+│ [Cerrar]                                 │
 └──────────────────────────────────────────┘
 ```
 
@@ -386,22 +388,22 @@ Componentes reutilizables principales:
 ┌──────────────────────────────────────────┐
 │ Ubicación GPS del evento                 │
 │ Trámites Digitales en Línea              │
-│ ℹ Configurar el GPS no es obligatorio.   │
-│   Sin GPS: asistencias SIN VALIDACIÓN.   │
+│ i Configurar el GPS no es obligatorio.   │
+│ Sin GPS: asistencias SIN VALIDACIÓN.     │
 │                                          │
 │ Punto del evento                         │
 │ -33.51130, -70.75800                     │
 │ Precisión de la lectura: ±12 m           │
 │                                          │
-│ [ Usar mi ubicación actual            ]  │
-│ ( Enlace de Google Maps o coordenadas )   │
+│ [ Usar mi ubicación actual ]             │
+│ ( Enlace de Google Maps o coordenadas )  │
 │ [ Leer coordenadas del texto o enlace ]  │
 │ ( Radio de validación: 100 m ▼ )         │
-│ ⚠ Si la precisión supera el radio/2,     │
-│   se sugiere subir el radio.             │
+│ ! Si la precisión supera el radio/2,     │
+│ se sugiere subir el radio.               │
 │ [Quitar ubicación GPS]                   │
 │                                          │
-│        [Cancelar]  [Guardar ubicación]   │
+│ [Cancelar] [Guardar ubicación]           │
 └──────────────────────────────────────────┘
 ```
 
@@ -427,20 +429,20 @@ Componentes reutilizables principales:
 │ Alfabetización Digital para Vecinos      │
 │ [Proyecto 1] [Proyecto 2]                │
 │                                          │
-│ ┌────────────────────────────────────┐   │
-│ │ Resumen del proyecto               │   │
-│ │ Eventos                  3         │   │
-│ │ Inscritos                12        │   │
-│ │ Asistencias              7         │   │
-│ │ Encuestas respondidas    4         │   │
-│ │ Satisfacción promedio    3.8/4     │   │
-│ │ ─────────────────────────────────  │   │
-│ │ Comentarios                        │   │
-│ │ • Muy útil y claro                 │   │
-│ └────────────────────────────────────┘   │
 │                                          │
-│ ( Redacta el informe de impacto      )   │
-│ (                                    )   │
+│ Resumen del proyecto                     │
+│ Eventos 3                                │
+│ Inscritos 12                             │
+│ Asistencias 7                            │
+│ Encuestas respondidas 4                  │
+│ Satisfacción promedio 3.8/4              │
+│                                          │
+│ Comentarios                              │
+│ • Muy útil y claro                       │
+│                                          │
+│                                          │
+│ ( Redacta el informe de impacto )        │
+│ ( )                                      │
 │ [ Guardar informe ]                      │
 │ Informe guardado en esta sesión.         │
 └──────────────────────────────────────────┘
@@ -459,21 +461,21 @@ Componentes reutilizables principales:
 │ Panel Voluntario                         │
 │ Eventos, scanner de asistencia y lista   │
 │ de inscritos.                            │
-│ ℹ Modo local activo…                     │
+│ i Modo local activo…                     │
 │                                          │
-│ ┌────────────────────────────────────┐   │
-│ │ Taller de Smartphone Básico ● PROG.│  │
-│ │ 18 nov 10:00 · Sala 101 · Cupos: 20│  │
-│ │ ┌ Asistentes ┐ ┌ Faltantes ┐       │  │
-│ │ │ 6          │ │ 4         │       │  │
-│ │ └────────────┘ └───────────┘       │  │
-│ │ [Lista de inscritos] [Escanear QR] │  │
-│ └────────────────────────────────────┘   │
-│ ┌────────────────────────────────────┐   │
-│ │ Trámites Digitales en Línea ● PROG.│  │
-│ │ 20 nov 10:00 · Sala 204 · Cupos: 30│  │
-│ │ [Lista de inscritos] [Escanear QR] │  │
-│ └────────────────────────────────────┘   │
+│                                          │
+│ Taller de Smartphone Básico * PROG.      │
+│ 18 nov 10:00 · Sala 101 · Cupos: 20      │
+│ Asistentes Faltantes                     │
+│ 6 4                                      │
+│                                          │
+│ [Lista de inscritos] [Escanear QR]       │
+│                                          │
+│                                          │
+│ Trámites Digitales en Línea * PROG.      │
+│ 20 nov 10:00 · Sala 204 · Cupos: 30      │
+│ [Lista de inscritos] [Escanear QR]       │
+│                                          │
 └──────────────────────────────────────────┘
 ```
 
@@ -485,18 +487,18 @@ Componentes reutilizables principales:
 
 ```text
 ┌──────────────────────────────────────────┐
-│ ← Volver                                 │
+│ < Volver                                 │
 │ Inscritos · Trámites Digitales en Línea  │
 │ 12 personas                              │
 │ [ Actualizar lista ]                     │
 │                                          │
-│ ┌────────────────────────────────────┐   │
-│ │ Persona Demo             ● ASISTIÓ │   │
-│ │ persona.demo@example.cl            │   │
-│ ├────────────────────────────────────┤   │
-│ │ Otra Persona             ● INSCRITO│   │
-│ │ otra.persona@example.cl            │   │
-│ └────────────────────────────────────┘   │
+│                                          │
+│ Persona Demo * ASISTIÓ                   │
+│ persona.demo@example.cl                  │
+│                                          │
+│ Otra Persona * INSCRITO                  │
+│ otra.persona@example.cl                  │
+│                                          │
 └──────────────────────────────────────────┘
 ```
 
@@ -508,27 +510,27 @@ Componentes reutilizables principales:
 
 ```text
 ┌──────────────────────────────────────────┐
-│ Trámites Digitales en Línea   ← Volver   │
+│ Trámites Digitales en Línea < Volver     │
 │ Escáner de asistencia                    │
-│ ┌────────────────────────────────────┐   │
-│ │ Ubicación validada                 │   │
-│ │ Estás a 42 m del evento (radio 100 │   │
-│ │ m, precisión ±8 m).   [Actualizar GPS]│
-│ └────────────────────────────────────┘   │
-│ ┌────────────────────────────────────┐   │
-│ │                                    │   │
-│ │        ┌──────────────┐            │   │
-│ │        │              │            │   │
-│ │        │   [  QR  ]   │            │   │
-│ │        │              │            │   │
-│ │        └──────────────┘            │   │
-│ │        Apunta al código QR         │   │
-│ │                          [ Cerrar ]│   │
-│ └────────────────────────────────────┘   │
-│ ┌────────────────────────────────────┐   │
-│ │ ✅ Asistencia confirmada           │   │
-│ │ Ubicación validada: estás a 42 m…  │   │
-│ └────────────────────────────────────┘   │
+│                                          │
+│ Ubicación validada                       │
+│ Estás a 42 m del evento (radio 100       │
+│ m, precisión ±8 m). [Actualizar GPS]     │
+│                                          │
+│                                          │
+│                                          │
+│                                          │
+│                                          │
+│ [ QR ]                                   │
+│                                          │
+│                                          │
+│ Apunta al código QR                      │
+│ [ Cerrar ]                               │
+│                                          │
+│                                          │
+│ ✅ Asistencia confirmada                  │
+│ Ubicación validada: estás a 42 m…        │
+│                                          │
 └──────────────────────────────────────────┘
 ```
 
@@ -557,6 +559,7 @@ Componentes reutilizables principales:
 
 ❌ El QR no corresponde a este evento.
 ❌ No está en la lista de inscritos.
+
 ```
 
 ---
@@ -568,16 +571,16 @@ Componentes reutilizables principales:
 ```text
 ┌──────────────────────────────────────────┐
 │ [Mi información][Eventos][Mi pase QR]    │
-├──────────────────────────────────────────┤
+│                                          │
 │ Panel Beneficiario                       │
 │ Tu información y eventos disponibles.    │
-│ ℹ Modo local activo…                     │
-│ ┌────────────────────────────────────┐   │
-│ │ Nombre        Jorge Aquino         │   │
-│ │ Correo   jorge.aquino@syncpass.cl  │   │
-│ │ Rol           Beneficiario         │   │
-│ │ Estado        ACTIVO               │   │
-│ └────────────────────────────────────┘   │
+│ i Modo local activo…                     │
+│                                          │
+│ Nombre Jorge Aquino                      │
+│ Correo jorge.aquino@syncpass.cl          │
+│ Rol Beneficiario                         │
+│ Estado ACTIVO                            │
+│                                          │
 └──────────────────────────────────────────┘
 ```
 
@@ -592,25 +595,25 @@ Componentes reutilizables principales:
 │ Eventos                                  │
 │ Inscríbete, muestra tu QR y responde la  │
 │ encuesta.                                │
-│ ┌────────────────────────────────────┐   │
-│ │ Taller de Smartphone Básico        │   │
-│ │                    ● No inscrito   │   │
-│ │ 18 nov 10:00 · Sala 101            │   │
-│ │ Aprende a usar tu teléfono.        │   │
-│ │ [Inscribirme]                      │   │
-│ └────────────────────────────────────┘   │
-│ ┌────────────────────────────────────┐   │
-│ │ Trámites Digitales en Línea        │   │
-│ │                    ● Inscrito       │   │
-│ │ 20 nov 10:00 · Sala 204            │   │
-│ │ [Mostrar QR]  [Desuscribirme]      │   │
-│ │ ─────────────────────────────────  │   │
-│ │ Encuesta de satisfacción           │   │
-│ │ ★ ★ ★ ★ ☆                          │   │
-│ │ Utilidad: [Muy útil ▼]             │   │
-│ │ ( Comentarios (opcional)        )  │   │
-│ │ [ Enviar encuesta ]                │   │
-│ └────────────────────────────────────┘   │
+│                                          │
+│ Taller de Smartphone Básico              │
+│ * No inscrito                            │
+│ 18 nov 10:00 · Sala 101                  │
+│ Aprende a usar tu teléfono.              │
+│ [Inscribirme]                            │
+│                                          │
+│                                          │
+│ Trámites Digitales en Línea              │
+│ * Inscrito                               │
+│ 20 nov 10:00 · Sala 204                  │
+│ [Mostrar QR] [Desuscribirme]             │
+│                                          │
+│ Encuesta de satisfacción                 │
+│ ★ ★ ★ ★ ☆                                │
+│ Utilidad: [Muy útil ▼]                   │
+│ ( Comentarios (opcional) )               │
+│ [ Enviar encuesta ]                      │
+│                                          │
 └──────────────────────────────────────────┘
 ```
 
@@ -628,22 +631,22 @@ Componentes reutilizables principales:
 **Archivo:** `ui/panels/BeneficiarioPanel.kt` → `QrTab`
 
 ```text
-┌──────────────────────────────────────────┐
-│ Mi pase QR                               │
-│ Muestra este código al ingresar al evento.│
-│                                          │
-│ ┌────────────────────────────────────┐   │
-│ │ Trámites Digitales en Línea        │   │
-│ │ 20 nov 10:00 · Sala 204            │   │
-│ │        ┌──────────────────┐        │   │
-│ │        │                  │        │   │
-│ │        │       QR         │        │   │
-│ │        │    240 x 240     │        │   │
-│ │        │                  │        │   │
-│ │        └──────────────────┘        │   │
-│ │ syncpass:asistencia:4:202          │   │
-│ └────────────────────────────────────┘   │
-└──────────────────────────────────────────┘
+┌────────────────────────────────────────────┐
+│ Mi pase QR                                 │
+│ Muestra este código al ingresar al evento. │
+│                                            │
+│                                            │
+│ Trámites Digitales en Línea                │
+│ 20 nov 10:00 · Sala 204                    │
+│                                            │
+│                                            │
+│ QR                                         │
+│ 240 x 240                                  │
+│                                            │
+│                                            │
+│ syncpass:asistencia:4:202                  │
+│                                            │
+└────────────────────────────────────────────┘
 ```
 
 **Formato del contenido:** `syncpass:asistencia:<idUsuario>:<idEvento>`.
@@ -655,44 +658,44 @@ Componentes reutilizables principales:
 ### 15.1 Carga
 
 ```text
-┌──────────────────────────────────┐
-│         ◌ Cargando…              │
-└──────────────────────────────────┘
+┌──────────────────────────────────────────┐
+│ ◌ Cargando…                              │
+└──────────────────────────────────────────┘
 ```
 
 ### 15.2 Vacío
 
 ```text
-┌──────────────────────────────────┐
-│  No hay eventos disponibles.     │
-└──────────────────────────────────┘
+┌──────────────────────────────────────────┐
+│ No hay eventos disponibles.              │
+└──────────────────────────────────────────┘
 ```
 
 ### 15.3 Error
 
 ```text
-┌──────────────────────────────────┐
-│ ⚠ No se pudo cargar la lista.    │
-└──────────────────────────────────┘
+┌──────────────────────────────────────────┐
+│ ! No se pudo cargar la lista.            │
+└──────────────────────────────────────────┘
 ```
 
 ### 15.4 Modo local
 
 ```text
-┌──────────────────────────────────────────┐
-│ ℹ Modo local/demo activo: datos ficticios │
-│   guardados en el dispositivo.            │
-└──────────────────────────────────────────┘
+┌───────────────────────────────────────────┐
+│ i Modo local/demo activo: datos ficticios │
+│ guardados en el dispositivo.              │
+└───────────────────────────────────────────┘
 ```
 
 ### 15.5 Confirmación de eliminación
 
 ```text
-┌──────────────────────────────────┐
-│ ¿Eliminar "Taller de…"?          │
-│                                  │
-│          [Eliminar] [Cancelar]   │
-└──────────────────────────────────┘
+┌──────────────────────────────────────────┐
+│ ¿Eliminar "Taller de…"?                  │
+│                                          │
+│ [Eliminar] [Cancelar]                    │
+└──────────────────────────────────────────┘
 ```
 
 ---
