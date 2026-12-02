@@ -16,6 +16,34 @@
 
 ---
 
+## Sesión 2026-12-02 — Notificaciones y background (`1.10.0`)
+
+### Objetivo
+
+Completar las notificaciones locales y asegurar que la cola se sincronice en
+segundo plano también cuando solo está configurada la API Spring Boot.
+
+### Cambios
+
+- `SyncNotifications`: canal `syncpass_sync` y avisos de pendiente/éxito/error.
+- `POST_NOTIFICATIONS` en manifest y solicitud en Android 13+.
+- `SyncPassApplication` crea el canal y agenda WorkManager al arrancar.
+- `SyncWorker` usa `BackendConfig || SupabaseConfig` para reintentar y notifica el resultado.
+- `SyncPolicy` + 4 pruebas unitarias del reintento.
+- `DashboardViewModel` distingue API/Supabase de modo local.
+- Versión `1.10.0` (`versionCode 7`); AAB firmado regenerado.
+
+### Verificación
+
+| Prueba | Resultado |
+| --- | --- |
+| `:app:compileDebugKotlin` | ✅ |
+| `:app:testDebugUnitTest` | ✅ 82 pruebas |
+| `:app:bundleRelease` | ✅ AAB firmado |
+| `jarsigner -verify` | ✅ `jar verified` |
+
+---
+
 ## Sesión 2026-12-02 — Fix de render Mermaid (`1.9.4`)
 
 ### Problema

@@ -4,8 +4,8 @@ Cliente Android en Kotlin + Jetpack Compose conectado a AWS Cognito (login), a l
 API REST Spring Boot (`backend/`) y, opcionalmente, a Supabase (mismos datos que
 la web `web/`).
 
-> **Versión actual:** `1.9.0` · Login MVVM, AAB firmado, backend Spring Boot y
-> monorepositorio. Los mockups compartidos están en `../mockups/`.
+> **Versión actual:** `1.10.0` · Login MVVM, AAB firmado, notificaciones de
+> sincronización y backend Spring Boot. Los mockups están en `../mockups/`.
 
 ## Requisitos
 
@@ -99,7 +99,7 @@ Después del login con Cognito, la app lee `cognito:groups` y muestra el panel c
 
 ```bash
 ./gradlew assembleDebug          # APK debug
-./gradlew testDebugUnitTest      # 78 pruebas unitarias
+./gradlew testDebugUnitTest      # 82 pruebas unitarias
 ./gradlew jacocoDebugUnitTestReport
 ./gradlew bundleRelease          # AAB firmado (requiere keystore.properties)
 ./gradlew installDebug           # instalar en el dispositivo/emulador

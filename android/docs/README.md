@@ -2,8 +2,8 @@
 
 Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculación con el medio, inscripción de beneficiarios, acreditación de asistencia mediante QR y validación de presencia por GPS.
 
-> **Estado del entregable:** MVP `1.9.0` con Login MVVM, AAB firmado, backend Spring Boot (`../backend`) y web React en `../../web`. La app funciona en modo local/demo con Room y se sincroniza con la API cuando está configurada; Supabase queda como persistencia remota del backend.
-> **Versión actual:** `1.9.0` · rama `main` · tag `v1.9.0`.
+> **Estado del entregable:** MVP `1.10.0` con Login MVVM, AAB firmado, notificaciones locales de sincronización, backend Spring Boot (`../backend`) y web React en `../../web`.
+> **Versión actual:** `1.10.0` · rama `main` · tag `v1.10.0`.
 
 ---
 
@@ -93,7 +93,7 @@ El archivo incluye un toggle **Android / Web** y los QR se generan en el navegad
 ```
 
 Reporte HTML: `app/build/reports/jacoco/jacocoDebugUnitTestReport/html/index.html`.
-Estado actual: **78 pruebas**, 0 fallos; 82,6% instrucciones y 94,1% líneas en
+Estado actual: **82 pruebas**, 0 fallos; 82,6% instrucciones y 94,1% líneas en
 el perímetro de dominio medido.
 
 ---
@@ -160,6 +160,7 @@ Las cuentas institucionales de Cognito siguen disponibles desde el formulario no
 - Proyecto compartido por dos docentes (`104`) para probar responsables múltiples y visibilidad compartida.
 - Grabación automática de la demo en MP4 vertical de ~90 s, por segmentos y sin mostrar el acceso demo.
 - Persistencia offline con Room y cola explícita de sincronización.
+- Notificaciones locales de sincronización pendiente, completada o con error (Android 13+ pide permiso).
 - Inyección de dependencias con **Hilt**: Room, OkHttp y el repositorio se construyen en módulos y se inyectan en los ViewModels.
 - Repositorio como interfaz (`domain/repository`) con implementación inyectable, lo que permite pruebas con dobles.
 - **Flow** en Room para proyectos, eventos, inscripciones e inscritos: la UI se actualiza sola al cambiar la caché.
