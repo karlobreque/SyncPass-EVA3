@@ -26,7 +26,7 @@ flowchart LR
     web -->|Login OIDC| cognito
     web -->|HTTPS + Bearer| gateway
     gateway -->|Valida JWT| cognito
-    gateway -->|/api/{proxy+}| ec2
+    gateway -->|/api/*| ec2
     ec2 -->|JDBC| supabase
 ```
 
@@ -57,7 +57,7 @@ flowchart TB
     panels --> apiClient
     apiClient -->|HTTPS + Bearer| gateway
     gateway -->|Valida JWT| cognito
-    gateway -->|"/api/{proxy+}"| ec2
+    gateway -->|"/api/*"| ec2
     ec2 --> supabase
 ```
 
