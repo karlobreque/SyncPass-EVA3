@@ -27,6 +27,16 @@ val webEnv = Properties().apply {
     }
 }
 
+// Firma de release: si existe keystore.properties se firma el AAB; si no,
+// el build de release sigue funcionando sin firma para no romper el CI local.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+val hasReleaseKeystore = keystorePropertiesFile.exists()
+
 fun supabaseValue(key: String): String {
     val keys = buildList {
         add(key)
@@ -52,8 +62,8 @@ android {
         applicationId = "cl.kcorp.syncpass"
         minSdk = 24
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.8.1"
+        versionCode = 6
+        versionName = "1.9.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -71,8 +81,22 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

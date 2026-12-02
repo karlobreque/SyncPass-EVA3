@@ -25,6 +25,7 @@
 | `MainActivity.kt` | Decide login vs. dashboard, restaura sesión, conecta Cognito y `DemoAuth`, y aplica el tema claro/oscuro persistido. Usa `@AndroidEntryPoint`. | 🟢 | Cambios de navegación, sesión, arranque o tema. |
 | `SyncPassApplication.kt` | `@HiltAndroidApp`; crea el contenedor de dependencias y siembra Room si está vacía. | 🟡 | Cambios en el arranque o el seed inicial. |
 | `data/auth/CognitoAuthManager.kt` | Login, logout y restauración con AWS Cognito. | 🟢 | Flujos de autenticación real. |
+| `data/auth/AuthRepository.kt` | Contrato de autenticación + implementación que envuelve Cognito. | 🟢 | Cambiar de proveedor de identidad. |
 | `data/auth/JwtUtils.kt` | Decodifica el JWT, define `Role` y `UserSession`. | 🟡 | Si cambian los grupos de Cognito o los roles. |
 | `data/auth/DemoAuth.kt` | Perfiles ficticios por rol, nombres “Nombre Apellido”, correos `@syncpass.cl` y etiqueta “Rol - Nombre Apellido”. | 🟢 | Alta/baja de perfiles demo o roles. |
 | `data/model/Models.kt` | Modelos de dominio: `Usuario`, `DocenteRef`, `Proyecto`, `Evento`, `Inscripcion`, `Inscrito`, métricas. | 🟢 | Si cambian campos o reglas de negocio. |
@@ -67,6 +68,9 @@
 | `ui/dashboard/DashboardScreen.kt` | Contenedor por rol, icono de sincronización y selector de tema. | 🟢 | Cambios en el shell, tema o sync manual. |
 | `ui/dashboard/DashboardViewModel.kt` | Estado de sincronización: `pendingSync`, `syncing`, `syncMessage`. | 🟢 | Cambios en sync o contador. |
 | `ui/login/LoginScreen.kt` | Login Cognito, selector de rol/perfiles demo, formato “Rol - Nombre Apellido” y selector de tema. | 🟢 | Cambios en autenticación, acceso demo o tema. |
+| `ui/login/LoginUiState.kt` | Estado inmutable de la pantalla de login. | 🟢 | Nuevos campos o estados visuales. |
+| `ui/login/LoginViewModel.kt` | Validación, carga, error, desafío de contraseña y tokens. | 🟢 | Reglas de login. |
+| `ui/login/LoginViewModelTest.kt` | Pruebas del ViewModel con repositorio falso. | 🟢 | Cambios en el flujo de login. |
 | `ui/panels/AdminPanel.kt` | Panel admin: usuarios, roles, pestañas embebidas de otros roles y saludo “Hola, Nombre”. | 🟢 | CRUD de usuarios o encabezado. |
 | `ui/panels/AdminViewModel.kt` | Lógica del panel admin. | 🟢 | CRUD de usuarios/roles. |
 | `ui/panels/DocentePanel.kt` | Proyectos, eventos, responsables docentes/voluntarios, historial, formulario con región/comuna y radio, informes, configuración GPS del evento, saludo “Hola, Nombre” y bloques con acento (próximo evento, proyectos, detalle por evento). | 🟢 | Cambios en pantallas docentes, formulario de evento o ubicación GPS. |
@@ -87,7 +91,8 @@
 
 | Archivo | Contenido | Marca | Cuándo modificarlo |
 | --- | --- | --- | --- |
-| `app/build.gradle.kts` | Dependencias, `BuildConfig` de Supabase, JaCoCo, tarea de reporte. | 🟡 | Agregar dependencias, tareas o coverage. |
+| `app/build.gradle.kts` | Dependencias, `BuildConfig`, JaCoCo, tarea de reporte y firma AAB condicional. | 🟡 | Agregar dependencias, tareas, coverage o firma. |
+| `keystore.properties.example` | Plantilla de credenciales de firma (el archivo real no se versiona). | 🟡 | Cambiar el esquema de firma. |
 | `gradle/libs.versions.toml` | Versiones y aliases de dependencias. | 🟡 | Subir versiones. |
 | `build.gradle.kts` | Plugins raíz. | 🟡 | Cambios de plugin a nivel proyecto. |
 | `settings.gradle.kts` | Repositorios e inclusión de módulos. | 🔴 | **No agregar `../web` aquí.** La web React es otro proyecto del monorepositorio. |

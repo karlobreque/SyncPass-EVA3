@@ -1,8 +1,8 @@
 # Registro de cambios
 
 > **Formato:** basado en *Keep a Changelog* y versionado semántico adaptado a un entregable académico.
-> **Versión actual del MVP:** `1.8.1` — 2026-11-30.
-> **Última revisión documental:** 2026-12-02 (backend Spring Boot, contrato compartido con la web y mockups en la raíz).
+> **Versión actual del MVP:** `1.9.0` — 2026-12-02.
+> **Última revisión documental:** 2026-12-02 (Login MVVM, firma AAB, backend Spring Boot, mockups en la raíz).
 > **Registro rápido de sesiones:** [`REGISTRO.md`](REGISTRO.md).
 > **Objetivo del registro:** explicar qué cambió, por qué, qué archivos se vieron afectados y cómo impacta la compatibilidad.
 
@@ -12,6 +12,7 @@
 
 | Versión | Fecha | Tipo | Resumen |
 | --- | --- | --- | --- |
+| `1.9.0` | 2026-12-02 | Menor | Login MVVM (`AuthRepository`, `UiState`, `ViewModel`), pruebas y AAB firmado. |
 | `1.8.1` | 2026-11-30 | Menor | Flow en DAO/ViewModels, Retrofit tipado, capa remota separada y primeros tests de ViewModel. |
 | `1.8.0` | 2026-11-30 | Menor | Hilt, repositorio como interfaz, red inyectable y logging HTTP solo en debug. |
 | `1.7.0` | 2026-11-21 | Menor | Modo oscuro persistente, saludos por perfil, aislamiento de proyectos/eventos por rol y seed ampliado con correos corporativos. |
@@ -34,6 +35,36 @@
 | `v3.1` | `v3.1` | `1.8.1` | Flow en Room, Retrofit, capa remota separada y tests de ViewModel. |
 
 > `master` se mantiene en `v2.0`; las versiones 3.x viven en ramas separadas para no alterar la entrega anterior.
+
+---
+
+## 1.9.0 — 2026-12-02 (EVA3)
+
+### Agregado
+
+| Cambio | Archivos | Motivo |
+| --- | --- | --- |
+| Contrato de autenticación | `data/auth/AuthRepository.kt` | Aislar la UI/ViewModel de Cognito. |
+| Estado de Login | `ui/login/LoginUiState.kt` | Estado inmutable y único de la pantalla. |
+| ViewModel de Login | `ui/login/LoginViewModel.kt` | Validación, carga y desafío de contraseña sin lógica en el Composable. |
+| Pruebas de Login | `ui/login/LoginViewModelTest.kt` | Cubrir credenciales vacías, éxito, desafío y reset. |
+| Plantilla de firma | `keystore.properties.example` | Documentar la configuración sin versionar secretos. |
+| Configuración condicional de firma | `app/build.gradle.kts` | Generar AAB cuando exista keystore; no romper el build si falta. |
+
+### Cambiado
+
+| Cambio | Antes | Ahora | Impacto |
+| --- | --- | --- | --- |
+| Login | Estado en `remember` dentro de `LoginScreen`. | `LoginViewModel` + `LoginUiState` observados por la pantalla. | MVVM estricto y pruebas unitarias. |
+| Sesión | `MainActivity` creaba `CognitoAuthManager`. | `AuthRepository` inyectado por Hilt. | Menor acoplamiento y restauración/cierre centralizados. |
+| Versión | `1.8.1` (`versionCode 5`). | `1.9.0` (`versionCode 6`). | Se alinea con esta entrega. |
+
+### Compatibilidad
+
+- El login sigue usando AWS Cognito; no cambia el contrato ni las cuentas.
+- No se agregan permisos ni dependencias de runtime.
+- El keystore y `keystore.properties` quedan fuera de Git.
+- El AAB de demostración es local; para Play se debe usar la clave definitiva.
 
 ---
 

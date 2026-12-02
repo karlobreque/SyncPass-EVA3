@@ -87,7 +87,8 @@ Están fuera de `android/` y `web/`, en la carpeta compartida `mockups/`:
 - `release/*`: estabilización antes de etiquetar.
 - Tags: hitos entregables (`eva3-inicial`, `eva3-release`, etc.).
 
-El detalle del flujo de la app está en `android/docs/GITFLOW.md`.
+El detalle del flujo del monorepositorio está en `docs/GITFLOW.md`; el de la app
+en `android/docs/GITFLOW.md`.
 
 ## 7. Credenciales
 

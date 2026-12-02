@@ -16,6 +16,63 @@
 
 ---
 
+## Sesión 2026-12-02 — Login MVVM y firma AAB (`1.9.0`)
+
+### Objetivo
+
+Cerrar los dos huecos de mayor prioridad detectados al revisar las guías:
+login con MVVM real (`LoginUiState` + `LoginViewModel` + `AuthRepository`) y
+generación de un AAB firmado.
+
+### Respaldo y Gitflow
+
+| Elemento | Valor |
+| --- | --- |
+| Base estable | `main` en `2ffaf91` |
+| Integración | `develop` |
+| Rama de trabajo | `feature/login-mvvm-aab` |
+| Rama de respaldo | `respaldo/pre-login-mvvm` |
+| Tag de respaldo | `v1.9.0-pre-login` |
+| Flujo documentado | [`docs/GITFLOW.md`](../../docs/GITFLOW.md) |
+
+### Cambios realizados
+
+- `data/auth/AuthRepository.kt`: contrato de autenticación + implementación que
+  envuelve `CognitoAuthManager` con Hilt.
+- `ui/login/LoginUiState.kt`: estado inmutable de la pantalla.
+- `ui/login/LoginViewModel.kt`: validación, carga, desafío de contraseña y
+  tokens; la UI ya no llama a Cognito directamente.
+- `ui/login/LoginScreen.kt`: eliminó el estado local y ahora observa `uiState`
+  con `collectAsStateWithLifecycle` y envía eventos al ViewModel.
+- `MainActivity.kt`: `AuthRepository` inyectado para restaurar sesión y cerrar
+  sesión.
+- `di/RepositoryModule.kt`: binding Hilt de `AuthRepository`.
+- `ui/login/LoginViewModelTest.kt`: pruebas de credenciales vacías, login
+  exitoso, desafío de contraseña y reset.
+- `app/build.gradle.kts`: versión `1.9.0` (`versionCode 6`) y `signingConfigs`
+  condicional.
+- `keystore.properties.example`: plantilla de firma; el keystore real queda
+  fuera de Git.
+- AAB firmado generado en `app/build/outputs/bundle/release/app-release.aab`.
+
+### Verificación ejecutada
+
+| Comando / prueba | Resultado |
+| --- | --- |
+| `./gradlew :app:compileDebugKotlin --offline` | ✅ |
+| `./gradlew :app:testDebugUnitTest --offline` | ✅ |
+| `./gradlew :app:bundleRelease` | ✅ |
+| `jarsigner -verify app-release.aab` | ✅ `jar verified` |
+| `keytool -printcert -jarfile app-release.aab` | ✅ `CN=SyncPass EVA3` |
+
+### Pendientes
+
+- [ ] Reemplazar el keystore de demostración por la clave real de entrega.
+- [ ] Añadir `NavHost` y DataStore si se quiere alinear al detalle las guías.
+- [ ] Validar el backend desplegado con `RolesFilter` (seguridad por rol).
+
+---
+
 ## Sesión 2026-12-02 — EVA3: backend compartido y mockups en la raíz
 
 ### Objetivo

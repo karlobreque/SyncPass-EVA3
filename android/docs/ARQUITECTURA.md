@@ -129,6 +129,7 @@ flowchart LR
 
     subgraph viewmodel["Capa ViewModel"]
         mLogin["MainActivity + sesión"]
+        loginVm["LoginViewModel"]
         mAdmin["AdminViewModel"]
         mDocente["DocenteViewModel"]
         mVol["VoluntarioViewModel"]
@@ -154,11 +155,14 @@ flowchart LR
         api["SupabaseApi (Retrofit)"]
         config["SupabaseConfig / BackendConfig"]
         location["LocationProvider"]
+        authRepo["AuthRepository / DefaultAuthRepository"]
         cognito["CognitoAuthManager + SessionTokenStore"]
         sync["SyncScheduler / SyncWorker"]
     end
 
-    login --> mLogin
+    login --> loginVm
+    loginVm --> authRepo
+    mLogin --> authRepo
     dashboard --> mDash
     admin --> mAdmin
     docente --> mDocente
@@ -183,6 +187,7 @@ flowchart LR
     repo --> seed
     repo --> mappers
     repo --> models
+    authRepo --> cognito
     backendRemote --> backendApi
     remote --> client
     client --> api
@@ -194,7 +199,9 @@ flowchart LR
 
 | Componente | Rol | Depende de |
 | --- | --- | --- |
-| `MainActivity` | Decide login vs. dashboard y restaura sesión. | Cognito, JwtUtils, DemoAuth. |
+| `MainActivity` | Decide login vs. dashboard y restaura sesión. | AuthRepository, JwtUtils, DemoAuth. |
+| `LoginViewModel` | Valida credenciales, gestiona carga/error y desafío de contraseña. | AuthRepository. |
+| `AuthRepository` | Frontera de autenticación; hoy envuelve Cognito. | CognitoAuthManager. |
 | `DashboardScreen` | Contenedor por rol, aviso local y sincronización manual. | DashboardViewModel. |
 | `AdminViewModel` | CRUD de usuarios y roles. | SyncPassRepository. |
 | `DocenteViewModel` | Proyectos, eventos, QR e informes. | SyncPassRepository. |
@@ -226,7 +233,7 @@ cl.kcorp.syncpass
 ├── MainActivity.kt
 ├── SyncPassApplication.kt   @HiltAndroidApp + seed inicial
 ├── data
-│   ├── auth          CognitoAuthManager, JwtUtils, DemoAuth, SessionTokenStore
+│   ├── auth          AuthRepository, CognitoAuthManager, JwtUtils, DemoAuth, SessionTokenStore
 │   ├── local         Entities, SyncPassDao, SyncPassDatabase, LocalSeed, Mappers
 │   ├── location      LocationProvider, LocationValidator
 │   ├── model         Models (Usuario, Proyecto, Evento, Inscripcion, etc.)
@@ -243,7 +250,7 @@ cl.kcorp.syncpass
 └── ui
     ├── components    Common, QrCode
     ├── dashboard     DashboardScreen, DashboardViewModel
-    ├── login         LoginScreen
+    ├── login         LoginScreen, LoginUiState, LoginViewModel
     ├── panels        Admin, Docente, Voluntario, Beneficiario + ViewModels
     ├── scanner       QrScannerScreen
     └── theme         Color, Type, Theme
@@ -256,10 +263,10 @@ SyncPassApplication (@HiltAndroidApp)
         │
         ├── DatabaseModule ──► SyncPassDatabase ──► SyncPassDao
         ├── NetworkModule  ──► OkHttpClient ──► SupabaseClient
-        └── RepositoryModule ──► SyncPassRepository
+        └── RepositoryModule ──► SyncPassRepository + AuthRepository
                                       ▲
                                       │ @Inject constructor
-                            DefaultSyncPassRepository
+                            DefaultSyncPassRepository / DefaultAuthRepository
                                       ▲
                                       │ @HiltViewModel
                   Admin / Docente / Voluntario / Beneficiario / Dashboard
