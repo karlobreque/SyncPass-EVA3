@@ -1183,3 +1183,30 @@ El login con Cognito funcionaba, pero los paneles no mostraban datos.
 - Web local: 9 usuarios, 1 proyecto docente, 1 inscripción de beneficiario.
 - Android: login `docente@duocuc.cl` muestra 2 proyectos y 3 eventos.
 - `POST_NOTIFICATIONS`, WorkManager y canal de sync siguen activos.
+
+---
+
+## Sesión 2026-12-02 — Dataset y flujo completo (`1.10.3`)
+
+### Objetivo
+
+Agregar proyectos/eventos suficientes y validar un flujo completo por rol.
+
+### Dataset local
+
+- 9 usuarios, 3 proyectos docentes, 5 eventos.
+- Inscripción, asistencia validada y encuesta para el beneficiario.
+- Responsables docentes/voluntarios por proyecto y evento.
+
+### Flujo ejecutado
+
+| Rol | Acciones verificadas |
+| --- | --- |
+| Admin | Listar roles/usuarios, crear, editar y eliminar usuario. |
+| Docente | Crear proyecto, crear/editar evento y verificar persistencia. |
+| Docente2 | Ver su proyecto y crear un evento. |
+| Voluntario | Ver eventos asignados, registrar asistencia e idempotencia. |
+| Beneficiario | Inscribirse, responder encuesta y verificar persistencia. |
+
+Resultado: **21/21 PASS**. También se corrigió CORS (`/api/**` → `/**`) y se
+sembraron las cuentas Cognito reales en H2.

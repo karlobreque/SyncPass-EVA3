@@ -140,3 +140,30 @@ Detrás de un API Gateway, el backend escucha en `8081` y el gateway enruta
 - `ApiIntegrationTest`: contexto completo, H2, envelope `{data}`, idempotencia
   de asistencia, encuesta y lote de sincronización.
 - `AsistenciaServiceTest`: reglas de idempotencia sin levantar el servidor.
+
+## 7. Dataset local para probar todos los roles
+
+El perfil `local` siembra datos suficientes para probar la web y la app sin
+Supabase ni EC2:
+
+| Rol | Cuenta | Datos que ve |
+| --- | --- | --- |
+| Administrador | `pinkyfloresflores@gmail.com` | Todos los usuarios, proyectos y eventos. |
+| Docente | `docente@duocuc.cl` | Proyectos “Proyecto Demo Web EVA3” y “Alfabetización Digital”. |
+| Docente 2 | `docente2@duocuc.cl` | Proyecto “Huerto Urbano”. |
+| Voluntario | `voluntario@duocuc.cl` | Eventos asignados de ambos docentes. |
+| Beneficiario | `je.aquino@duocuc.cl` | Inscripción, asistencia y encuesta en eventos de prueba. |
+
+La contraseña se entrega por canal privado; no se versiona.
+
+### Flujo verificado
+
+Se probó con tokens Cognito reales contra el backend H2:
+
+- Admin: listar roles/usuarios, crear, editar y eliminar un usuario.
+- Docente: crear proyecto, crear evento, editar evento y verificar persistencia.
+- Docente 2: ver su proyecto y crear un evento.
+- Voluntario: ver eventos asignados, registrar asistencia y confirmar idempotencia.
+- Beneficiario: inscribirse, responder encuesta y verificar ambos registros.
+
+Resultado: **21/21 comprobaciones PASS**.

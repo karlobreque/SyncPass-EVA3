@@ -4,7 +4,7 @@ Monorepositorio de trabajo para la Prueba 3. Reúne las dos aplicaciones que
 comparten el mismo backend y la misma base Supabase.
 
 > **Versiones:** Android `1.10.2` (notificaciones + background) · Web `1.9.1`
-> · repositorio/documentación `1.10.2`.
+> · repositorio/documentación `1.10.3`.
 
 ```text
 SyncPass-EVA3/
