@@ -4,6 +4,11 @@
 >
 > Fecha de revisión: 2026-12-02. Evidencia: código del monorepositorio
 > `SyncPass-EVA3`, no solo la documentación.
+>
+> **Actualización en curso:** rama `feature/login-mvvm-aab` con respaldo en
+> `respaldo/pre-login-mvvm` y tag `v1.9.0-pre-login`. Se están implementando
+> Login MVVM y firma AAB; al terminar se actualizan los estados de las guías 01
+> y 04.
 
 ## 1. Guía 00a — Documentación del proyecto
 

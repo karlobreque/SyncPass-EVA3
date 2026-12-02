@@ -16,6 +16,42 @@
 
 ---
 
+## Sesión 2026-12-02 — Login MVVM y firma AAB (en curso)
+
+### Objetivo
+
+Cerrar los dos huecos de mayor prioridad detectados al revisar las guías:
+login con MVVM real (`LoginUiState` + `LoginViewModel` + `AuthRepository`) y
+generación de un AAB firmado.
+
+### Respaldo antes de tocar la UI
+
+| Elemento | Valor |
+| --- | --- |
+| Rama de respaldo | `respaldo/pre-login-mvvm` |
+| Tag de respaldo | `v1.9.0-pre-login` |
+| Rama de trabajo | `feature/login-mvvm-aab` |
+
+### Cambios realizados (WIP)
+
+- `data/auth/AuthRepository.kt`: contrato de autenticación + implementación que
+  envuelve `CognitoAuthManager` con Hilt.
+- `ui/login/LoginUiState.kt`: estado inmutable de la pantalla.
+- `ui/login/LoginViewModel.kt`: validación, carga, desafío de contraseña y
+  tokens; la UI ya no necesita llamar a Cognito directamente.
+- Commit WIP: `27d07ea`.
+
+### Pendiente de esta sesión
+
+- [ ] Refactorizar `LoginScreen` para observar `LoginViewModel`.
+- [ ] Inyectar `AuthRepository` en `MainActivity` para restaurar/cerrar sesión.
+- [ ] Añadir el binding Hilt de `AuthRepository`.
+- [ ] Pruebas unitarias de `LoginViewModel`.
+- [ ] Configurar `signingConfigs` y generar/verificar el AAB.
+- [ ] Actualizar versión (`1.9.0`), documentación y estado de actividades.
+
+---
+
 ## Sesión 2026-12-02 — EVA3: backend compartido y mockups en la raíz
 
 ### Objetivo
