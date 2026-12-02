@@ -32,7 +32,7 @@ Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculaci�
 | [Guías del curso](../../docs/guias/README.md) | Transcripciones y estado de actividades de las guías. |
 | [PROBLEMATICA.md](../../docs/comun/PROBLEMATICA.md) | Contexto y problema compartido con la web. |
 | [RUBRICA_EVA3.md](../../docs/comun/RUBRICA_EVA3.md) | Rúbrica de la Prueba 3. |
-| [CUENTAS_DEMO.md](../../docs/comun/CUENTAS_DEMO.md) | Cuentas Cognito vigentes para Android y web. |
+| [Credenciales](../../docs/comun/README.md#credenciales) | Cuentas Cognito entregadas por canal privado (no versionadas). |
 
 ### 1.3 Archivo histórico
 

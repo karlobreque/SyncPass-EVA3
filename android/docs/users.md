@@ -5,18 +5,21 @@
 >
 > **Última actualización:** 2026-12-02
 >
-> **Cuentas Cognito vigentes:** [docs/comun/CUENTAS_DEMO.md](../../docs/comun/CUENTAS_DEMO.md).
+> **Cuentas Cognito:** no se versionan por seguridad. Se entregan por canal
+> privado; ver la sección “Credenciales” de
+> [`docs/comun/README.md`](../../docs/comun/README.md#credenciales).
 > Los correos `@syncpass.cl` de este documento son perfiles del **acceso rápido local**, no cuentas Cognito.
 
 ---
 
 ## 1. Contraseña de demostración
 
-```text
-Seafight1499.
-```
+> **No versionada.** La contraseña de las cuentas Cognito se entrega por canal
+> privado y no debe subirse al repositorio. Ver
+> [`docs/comun/README.md#credenciales`](../../docs/comun/README.md#credenciales).
 
-Esta contraseña se usa únicamente con las cuentas de demostración de AWS Cognito. El **acceso rápido demo** de la app no solicita contraseña: crea una sesión local con el rol seleccionado.
+El **acceso rápido demo** de la app no solicita contraseña: crea una sesión
+local con el rol seleccionado.
 
 ---
 
@@ -80,10 +83,10 @@ Este acceso:
 
 ### 3.2 Login institucional con Cognito
 
-Usar las cuentas vigentes de
-[`docs/comun/CUENTAS_DEMO.md`](../../docs/comun/CUENTAS_DEMO.md).
+Solicitar las cuentas Cognito por canal privado; no están versionadas
+([`docs/comun/README.md#credenciales`](../../docs/comun/README.md#credenciales)).
 
-1. Escribir el correo y la contraseña de la sección 1.
+1. Escribir el correo y la contraseña entregados por el responsable.
 2. Si es el primer ingreso, Cognito puede pedir cambio de contraseña y datos adicionales.
 3. Al autenticar, la app lee los grupos `cognito:groups` del token y abre el panel del rol.
 

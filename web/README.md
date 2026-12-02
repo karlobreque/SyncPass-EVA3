@@ -91,7 +91,7 @@ Las variables se embeben en build time: tras cambiarlas hay que redeployar.
 
 - [Problemática](../docs/comun/PROBLEMATICA.md)
 - [Rúbrica EVA3](../docs/comun/RUBRICA_EVA3.md)
-- [Cuentas Cognito](../docs/comun/CUENTAS_DEMO.md)
+- [Credenciales Cognito](../docs/comun/README.md#credenciales) (por canal privado)
 
 ## Mockups
 

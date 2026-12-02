@@ -52,7 +52,7 @@ class LoginViewModelTest {
         val viewModel = LoginViewModel(repo)
 
         viewModel.onUsernameChange("docente@duocuc.cl")
-        viewModel.onPasswordChange("Seafight1499.")
+        viewModel.onPasswordChange("Password123.")
         viewModel.submit()
         advanceUntilIdle()
 
