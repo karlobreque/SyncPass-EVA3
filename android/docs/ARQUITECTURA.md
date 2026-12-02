@@ -36,8 +36,8 @@ flowchart LR
     app -->|Login, tokens y grupos| cognito
     app -->|CRUD REST/HTTPS + Bearer| gateway
     gateway -->|Valida JWT| cognito
-    gateway -->|/api/{proxy+}| ec2
-    app -.->|PostgREST (respaldo)| supabase
+    gateway -->|/api/*| ec2
+    app -.->|"PostgREST (respaldo)"| supabase
     ec2 -->|JDBC/HTTPS| supabase
     app -->|Ubicación y QR| sensors
 ```
@@ -85,7 +85,7 @@ flowchart TB
     auth -->|"HTTPS"| cognito
     remote -->|"HTTPS/JSON + Bearer"| gateway
     gateway -->|"Valida JWT"| cognito
-    gateway -->|"/api/{proxy+}"| ec2
+    gateway -->|"/api/*"| ec2
     remote -.->|"PostgREST (respaldo)"| supabase
     ec2 -->|"JDBC"| supabase
 ```
