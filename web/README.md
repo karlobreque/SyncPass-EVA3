@@ -87,6 +87,12 @@ Las variables se embeben en build time: tras cambiarlas hay que redeployar.
 - Tablas con scroll interno; sin scroll horizontal de página.
 - Ver [PRUEBAS.md](docs/PRUEBAS.md) para el estado de las capturas.
 
+## Documentación compartida
+
+- [Problemática](../docs/comun/PROBLEMATICA.md)
+- [Rúbrica EVA3](../docs/comun/RUBRICA_EVA3.md)
+- [Cuentas Cognito](../docs/comun/CUENTAS_DEMO.md)
+
 ## Mockups
 
 Los mockups son compartidos con Android y viven en la raíz del monorepositorio:

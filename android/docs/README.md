@@ -30,6 +30,9 @@ Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculaci�
 | [MOCKUPS.md](../../mockups/MOCKUPS.md) | Wireframes y trazabilidad visual. |
 | [mockups/index.html](../../mockups/index.html) | Presentación interactiva **22 pantallas Android + 11 Web**. |
 | [Guías del curso](../../docs/guias/README.md) | Transcripciones y estado de actividades de las guías. |
+| [PROBLEMATICA.md](../../docs/comun/PROBLEMATICA.md) | Contexto y problema compartido con la web. |
+| [RUBRICA_EVA3.md](../../docs/comun/RUBRICA_EVA3.md) | Rúbrica de la Prueba 3. |
+| [CUENTAS_DEMO.md](../../docs/comun/CUENTAS_DEMO.md) | Cuentas Cognito vigentes para Android y web. |
 
 ### 1.3 Archivo histórico
 
@@ -38,7 +41,6 @@ Documentos conservados por trazabilidad, no necesarios para la entrega:
 | Documento | Motivo |
 | --- | --- |
 | [AVANCES.md](archivo/AVANCES.md) | Bitácora antigua; reemplazada por `REGISTRO.md` y `CAMBIOS.md`. |
-| [PROBLEMATICA.md](archivo/PROBLEMATICA.md) | Contexto inicial; resumido en `ALCANCE.md`. |
 | [DEMO_AUTOMATICA.md](archivo/DEMO_AUTOMATICA.md) | Guía opcional de grabación del video. |
 | [GITFLOW.md](archivo/GITFLOW.md) | Flujo anterior; el vigente es `../../../docs/GITFLOW.md`. |
 

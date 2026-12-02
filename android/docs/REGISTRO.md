@@ -42,8 +42,8 @@ wireframes de `mockups/MOCKUPS.md` alineados en cualquier visor.
 
 - Documentos activos: **10** (índice, arquitectura, alcance, requisitos,
   tecnologías, metodología, registro, cambios, mapa y usuarios).
-- Archivados en `docs/archivo/`: `AVANCES.md`, `PROBLEMATICA.md`,
-  `DEMO_AUTOMATICA.md` y `GITFLOW.md`.
+- Archivados en `docs/archivo/`: `AVANCES.md`, `DEMO_AUTOMATICA.md` y
+  `GITFLOW.md`. `PROBLEMATICA.md` se movió a `docs/comun/` por ser compartido.
 - `docs/README.md` ahora separa entrega, material compartido y archivo histórico.
 - `mockups/MOCKUPS.md`: wireframes de una sola columna, sin cajas anidadas y con
   ancho normalizado; se conserva todo el texto y las acciones.

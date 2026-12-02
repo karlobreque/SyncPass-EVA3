@@ -49,7 +49,7 @@ El proyecto pasó de un cliente Android que dependía por completo de Supabase a
 
 ## 2. Punto de partida (auditoría)
 
-Antes de intervenir se revisaron el código, el caso y la rúbrica `EVA3/prueba3Android.md`. Los hallazgos principales fueron:
+Antes de intervenir se revisaron el código, el caso y la rúbrica `docs/comun/RUBRICA_EVA3.md`. Los hallazgos principales fueron:
 
 | # | Hallazgo | Impacto | Acción tomada |
 | --- | --- | --- | --- |
