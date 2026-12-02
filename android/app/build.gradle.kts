@@ -17,9 +17,9 @@ val localProperties = Properties().apply {
     }
 }
 
-// Reutiliza el .env de SyncPass-Web si existe, para no duplicar credenciales.
+// Reutiliza el .env de la web (web/) si existe, para no duplicar credenciales.
 val webEnv = Properties().apply {
-    listOf("../SyncPass-Web/.env", "../SyncPass-Web/.env.local").forEach { path ->
+    listOf("../web/.env", "../web/.env.local", "../SyncPass-Web/.env", "../SyncPass-Web/.env.local").forEach { path ->
         val file = rootProject.file(path)
         if (file.exists()) {
             file.inputStream().use { load(it) }

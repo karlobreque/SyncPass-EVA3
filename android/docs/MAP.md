@@ -90,7 +90,7 @@
 | `app/build.gradle.kts` | Dependencias, `BuildConfig` de Supabase, JaCoCo, tarea de reporte. | 🟡 | Agregar dependencias, tareas o coverage. |
 | `gradle/libs.versions.toml` | Versiones y aliases de dependencias. | 🟡 | Subir versiones. |
 | `build.gradle.kts` | Plugins raíz. | 🟡 | Cambios de plugin a nivel proyecto. |
-| `settings.gradle.kts` | Repositorios e inclusión de módulos. | 🔴 | **No agregar SyncPass-Web aquí.** La web (prototipo y app Django) es otro proyecto. |
+| `settings.gradle.kts` | Repositorios e inclusión de módulos. | 🔴 | **No agregar `../web` aquí.** La web React es otro proyecto del monorepositorio. |
 | `gradle.properties` | JVM args y configuration cache. | 🔴 | Solo si hay problema de build. |
 | `app/src/main/AndroidManifest.xml` | Permisos (internet, cámara, GPS), `MainActivity`. | 🟡 | Nuevos permisos o activities. |
 | `app/src/main/res/**` | Strings, íconos, XML de backup. | 🟡 | Cambios de recursos. |
@@ -140,10 +140,10 @@ Comandos:
 | `docs/METODOLOGIA.md` | Iteraciones, DoD, pruebas, uso de IA. | 🟡 | Cambios de método. |
 | `docs/AVANCES.md` | Bitácora y métricas. | 🟢 | **Siempre al cerrar un avance.** |
 | `docs/CAMBIOS.md` | Changelog y compatibilidad. | 🟢 | **Siempre que se modifique comportamiento.** |
-| `docs/MOCKUPS.md` | Wireframes en texto y trazabilidad. | 🟡 | Si cambian las vistas. |
+| `../../mockups/MOCKUPS.md` | Wireframes en texto y trazabilidad. | 🟡 | Si cambian las vistas. |
 | `docs/DEMO_AUTOMATICA.md` | Guion y comandos para regenerar el video demo. | 🟡 | Si cambia la grabación o el flujo automatizado. |
 | `docs/users.md` | Cuentas demo y avisos de seguridad. | 🟡 | Si cambian cuentas o credenciales. |
-| `docs/mockups/index.html` | **Presentación visual interactiva** (15 Android + 5 Web). | 🟡 | Si cambian las pantallas o la propuesta web. |
+| `../../mockups/index.html` | **Presentación visual interactiva** (15 Android + 5 Web). | 🟡 | Si cambian las pantallas o la propuesta web. |
 
 ---
 
@@ -185,9 +185,9 @@ Compose → ViewModel → SyncPassRepository ─┬→ Room (local, Flow)
 | Responsables e historial | `Responsables.kt`, `ResponsableEntity`, `ResponsableHistorialEntity`, `DefaultSyncPassRepository.kt`, `DocentePanel.kt`. |
 | Configuración GPS del evento | `UbicacionEvento.kt`, `UbicacionEventoDialog.kt`, `DefaultSyncPassRepository.kt`, `DocentePanel.kt`, `UbicacionEventoTest.kt`, `REQUISITOS.md`. |
 | Perfiles demo | `DemoAuth.kt`, `LoginScreen.kt`, `users.md`. |
-| Regiones o comunas | `UbicacionesChile.kt`, `RegionComunaFields`, `MOCKUPS.md`. |
+| Regiones o comunas | `UbicacionesChile.kt`, `RegionComunaFields`, `../../mockups/MOCKUPS.md`. |
 | Flujo de datos | `DefaultSyncPassRepository.kt`, tests, `AVANCES.md`, `CAMBIOS.md`. |
-| Pantalla | Su `ViewModel` y `Panel`; si cambia la vista, `MOCKUPS.md` y `docs/mockups/index.html`. |
+| Pantalla | Su `ViewModel` y `Panel`; si cambia la vista, `../../mockups/MOCKUPS.md` y `../../mockups/index.html`. |
 | Datos demo | `LocalSeed.kt`, `docs/users.md`, `AVANCES.md`. |
 | Cierre de sesión | `docs/REGISTRO.md` (entrada nueva), `AVANCES.md`, `CAMBIOS.md`. |
 | Versión dependencia | `libs.versions.toml`, `TECNOLOGIAS.md`. |
@@ -207,31 +207,34 @@ Compose → ViewModel → SyncPassRepository ─┬→ Room (local, Flow)
 | `local.properties` | Contiene credenciales; no versionar. |
 | `gradle/wrapper/**` | Wrapper estándar. |
 | `data/api/AuthInterceptor.kt` | Sin uso actual; legado. |
-| `docs/mockups/index.html` | Solo presentación; no es código de la app. |
+| `../../mockups/index.html` | Solo presentación; no es código de la app. |
 | `app/src/main/res/drawable*/mipmap*` | Recursos generados/íconos; salvo cambio de marca. |
 
 ---
 
-## 9. Web: SyncPass-Web
+## 9. Web y mockups del monorepositorio
 
-La versión web vive fuera del proyecto Android:
+La web y los mockups viven fuera del proyecto Android, pero dentro del mismo
+monorepositorio:
 
 ```text
-/home/vowik/StudioProjects/
-├── SyncPass-Movil/           ← app Android (este repositorio)
-└── SyncPass-Web/
-    ├── *.html, assets/       ← prototipo estático de referencia visual
-    └── syncpass_web/         ← aplicación local Django + Tailwind
+SyncPass-EVA3/
+├── android/          ← app Android y backend Spring Boot
+├── web/              ← React + TypeScript + Vite (Cognito + API REST)
+└── mockups/          ← presentación visual y trazabilidad compartidas
 ```
 
 Reglas:
 
-1. **No** crear `SyncPass-Web` dentro de `SyncPass-Movil`.
-2. **No** agregarlo en `settings.gradle.kts`.
-3. Reutilizar la estética de la sección **Web** de `docs/mockups/index.html`.
-4. Mantener Supabase/Cognito como backend compartido cuando estén disponibles.
-5. La web tiene su propio mapa: `../../SyncPass-Web/docs/MAP.md`.
-6. El prototipo HTML sigue siendo una **propuesta visual**. La app Django local usa el mismo dataset de `LocalSeed.kt` y una base SQLite con tablas equivalentes; su ruta a PostgreSQL/Supabase está en `../../SyncPass-Web/docs/ARQUITECTURA_WEB.md`.
+1. **No** crear `web/` ni `mockups/` dentro de `android/`.
+2. **No** agregarlos en `settings.gradle.kts`.
+3. La web consume la misma API Spring Boot (`backend/`) y la misma base Supabase.
+4. La web tiene su documentación en `../../web/README.md` y
+   `../../web/docs/INTEGRACION_BACKEND.md`.
+5. Los mockups se abren con `../../mockups/index.html`; la trazabilidad está en
+   `../../mockups/MOCKUPS.md`.
+6. La sección **Web** de los mockups es una propuesta visual; los paneles reales
+   están en `../../web/src/components/panels/`.
 
 ---
 

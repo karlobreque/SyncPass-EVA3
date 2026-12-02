@@ -33,17 +33,17 @@ Entregar una aplicación Android nativa que permita gestionar el ciclo básico d
 - Panel Beneficiario: eventos, mis inscripciones, pase QR, encuesta y perfil.
 - Diálogos de creación/edición y confirmación.
 
-Ver wireframes y trazabilidad en [MOCKUPS.md](MOCKUPS.md).
+Ver wireframes y trazabilidad en [MOCKUPS.md](../../mockups/MOCKUPS.md).
 
 ## 3. Fuera de alcance
 
 | Elemento | Motivo |
 | --- | --- |
-| API Spring Boot desplegada en EC2 | No existe en este repositorio ni en el entorno de evaluación actual. |
-| API Gateway | Opcional según la rúbrica. |
+| API Spring Boot desplegada en EC2 | Implementada en `backend/`; el despliegue en EC2 depende de la instancia y las credenciales. |
+| API Gateway | Opcional según la rúbrica; la web ya usa un gateway para el backend desplegado. |
 | Notificaciones push | No es parte del flujo crítico del MVP. |
 | Exportación PDF/CSV | Mejora posterior; hoy el informe es textual en pantalla. |
-| Portal web administrativo | El alcance de la app Android es móvil. Existe un prototipo visual y una versión web local independiente en `../../SyncPass-Web/syncpass_web` (Django + Tailwind, SQLite, mismos datos ficticios); no forma parte del APK ni de la sincronización remota de esta entrega. |
+| Portal web administrativo | El alcance de la app Android es móvil. La web React/Vite comparte backend y Supabase en `../../web`; no forma parte del APK, pero sí del monorepositorio y de la entrega EVA3. |
 | Integración con calendario o mapas externos | Mejora futura. |
 | Firma digital o biometría | No requerida para acreditar presencia. |
 | Datos reales de beneficiarios | Restricción académica: solo datos ficticios. |
@@ -56,14 +56,14 @@ Ver wireframes y trazabilidad en [MOCKUPS.md](MOCKUPS.md).
 4. La conectividad puede ser intermitente; la app no debe perder operaciones.
 5. Supabase y las instancias EC2 pueden no estar disponibles durante la demo.
 6. Los datos sembrados son ficticios y no representan personas reales.
-7. El backend remoto esperado expone PostgREST; la app no usa Retrofit actualmente para el flujo principal.
+7. La app usa Retrofit contra la API Spring Boot para sincronizar asistencias y encuestas; conserva PostgREST/Supabase como respaldo cuando está configurado.
 
 ## 5. Estado frente a la rúbrica
 
 | Criterio de la rúbrica | Estado | Evidencia / observación |
 | --- | --- | --- |
-| Base de datos Supabase configurada y conectada | **Parcial / fase posterior** | Cliente PostgREST implementado y configurable por `local.properties`; este entorno no tiene credenciales y Supabase está offline. La etapa actual valida CRUD y reglas en Room. |
-| API REST Spring Boot en AWS EC2 | **Pendiente** | No existe código Spring Boot en el repositorio. La app consume Supabase directamente. Documentado como deuda técnica prioritaria. |
+| Base de datos Supabase configurada y conectada | **Parcial** | Esquema canónico y migración aditiva en `backend/src/main/resources/db/`; el entorno local usa H2. Falta validar con credenciales reales de Supabase. |
+| API REST Spring Boot en AWS EC2 | **Implementado / despliegue pendiente** | `backend/` con Spring Boot, seguridad Cognito y contrato `/api/supabase/...`. La app ya envía asistencias y encuestas por Retrofit; falta confirmar la instancia EC2 definitiva. |
 | Autenticación y roles con AWS Cognito | **Implementado** | Login, grupos `cognito:groups`, restauración de sesión y paneles por rol. |
 | App 100% Kotlin | **Implementado** | Todo el código de la app está en Kotlin. |
 | Al menos 2 APIs nativas de Android | **Implementado** | Cámara (CameraX + ML Kit) y geolocalización (LocationManager). WorkManager como API de background. |
@@ -72,8 +72,8 @@ Ver wireframes y trazabilidad en [MOCKUPS.md](MOCKUPS.md).
 | Mecanismo explícito de sincronización | **Implementado** | Botón “Sincronizar ahora” en dashboard + contador de pendientes + WorkManager. |
 | `/docs/ARQUITECTURA.md` con C4 (C1, C2, C3) | **Implementado** | Diagramas Mermaid y explicación de contenedores/componentes. |
 | `/docs/ALCANCE.md` con RF, RNF, casos de uso y flujos | **Implementado** | Este documento + `REQUISITOS.md`. |
-| Mockups de todas las vistas y trazabilidad | **Implementado** | `MOCKUPS.md` con wireframes y estado por vista. |
-| Unit tests | **Implementado** | 73 pruebas JUnit (incluye 1 de ViewModel con repositorio falso). |
+| Mockups de todas las vistas y trazabilidad | **Implementado** | `../../mockups/MOCKUPS.md` con wireframes y estado por vista. |
+| Unit tests | **Implementado** | 73 pruebas JUnit Android + pruebas de integración y permisos del backend Spring Boot. |
 | Cobertura JaCoCo ≥ 30% | **Implementado** | 82,6% instrucciones y 94,1% líneas en el perímetro de dominio medido. |
 | Defensa individual | **Pendiente** | Preparar explicación de MVVM, offline-first, GPS y autenticación. |
 
@@ -103,7 +103,8 @@ El MVP se considera aceptado cuando:
 - Suite de pruebas unitarias y reporte JaCoCo.
 - Documentación en `/docs` (problema, requisitos, alcance, tecnologías, arquitectura, metodología, avances, cambios, mockups y credenciales).
 - Guion de demo, cuentas ficticias y script `tools/demo_80s.py` para regenerar el video (~90 s) cuando se solicite; el MP4 no se versiona.
-- Versión web local complementaria en `../../SyncPass-Web/syncpass_web` (Django + Tailwind, SQLite, mismo dataset). No forma parte del APK ni de esta entrega móvil, pero se conserva como tablero de gestión y métricas para escritorio.
+- Web React/Vite complementaria en `../../web`, con login Cognito y paneles por rol; comparte la API Spring Boot y la base Supabase con la app.
+- Mockups compartidos en `../../mockups`, fuera de `android/` y `web/`.
 
 ## 8. Roadmap posterior al MVP
 

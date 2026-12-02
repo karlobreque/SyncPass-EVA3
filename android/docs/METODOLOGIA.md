@@ -191,7 +191,7 @@ La IA se usó como **asistente de apoyo**, no como sustituto del criterio técni
 | `AVANCES.md` | Qué se hizo y en qué estado está. |
 | `CAMBIOS.md` | Qué cambió, por qué y cómo impacta. |
 | `ALCANCE.md` | Qué está dentro/fuera y estado frente a la rúbrica. |
-| `MOCKUPS.md` | Cómo se ven las vistas y qué está implementado. |
+| `../../mockups/MOCKUPS.md` | Cómo se ven las vistas y qué está implementado. |
 | `users.md` | Cómo entrar a la demo. |
 
 ## 10. Próximos pasos metodológicos

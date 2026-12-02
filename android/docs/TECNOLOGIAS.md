@@ -117,7 +117,7 @@ La validación de distancia se implementó como **Kotlin puro** (`LocationValida
 La app lee, en este orden:
 
 1. `local.properties`
-2. `../../SyncPass-Web/.env` o `.env.local`
+2. `../../web/.env` o `.env.local`
 3. Variables de entorno del sistema
 
 Claves aceptadas:

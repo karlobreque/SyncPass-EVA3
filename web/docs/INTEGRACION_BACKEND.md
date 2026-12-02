@@ -84,3 +84,16 @@ responde `{ "data": ... }`.
   es la fuente de datos y `syncpass.ts` queda solo como utilidad legacy.
 - Los tipos TypeScript siguen siendo la referencia del contrato JSON; el
   backend los respeta con `snake_case`.
+
+## 7. Diseño UI/UX compartido
+
+Los mockups de todas las vistas están fuera de los dos proyectos, en la raíz
+del monorepositorio:
+
+- [Presentación interactiva](../../mockups/index.html) (Android + Web).
+- [Trazabilidad visual](../../mockups/MOCKUPS.md): qué está implementado y qué
+  queda pendiente.
+
+La sección **Web** de la presentación es una propuesta visual; los paneles
+reales son los de `src/components/panels/`. La sección **Android** corresponde a
+las pantallas de `../android/app/src/main/java/cl/kcorp/syncpass/ui/`.

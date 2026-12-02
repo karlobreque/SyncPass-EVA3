@@ -119,9 +119,9 @@ Antes de intervenir se revisaron el código, el caso y la rúbrica `EVA3/prueba3
 
 ### Iteración 6 — Mockups HTML y prototipo web (2026-11-15)
 
-- Presentación visual interactiva en `docs/mockups/index.html`: 15 pantallas Android + 5 Web, con toggle y QR generados en el navegador.
+- Presentación visual interactiva en `../../mockups/index.html`: 15 pantallas Android + 5 Web, con toggle y QR generados en el navegador.
 - Mapa del proyecto en `docs/MAP.md` para localizar archivos y decidir si modificarlos.
-- Prototipo web independiente en `../../SyncPass-Web` (HTML/CSS/JS estático, 7 páginas), fuera del proyecto Android y sin backend.
+- Prototipo web independiente en `../../web` (HTML/CSS/JS estático, 7 páginas), fuera del proyecto Android y sin backend.
 
 **Resultado:** material de presentación listo y base visual para la futura versión web.
 
@@ -471,7 +471,7 @@ Artefactos:
 | Red remota | Implementado | Retrofit (`SupabaseApi`) + `SupabaseDataSource` desacoplado del repositorio. |
 | Pruebas de ViewModel | Implementado | `FakeSyncPassRepository` + `AdminViewModelTest`. |
 | Documentación | Completa para el MVP | 14 documentos + presentación HTML. |
-| Web local (SyncPass-Web) | Implementado fuera de este repositorio | Django 5.2 + Tailwind, SQLite, 23 pruebas; ver `../../SyncPass-Web/docs/ARQUITECTURA_WEB.md`. |
+| Web (`web/`) | Implementada en el monorepositorio | React + TypeScript + Vite, login Cognito y paneles por rol; ver `../../web/README.md`. |
 | Backend Spring Boot/EC2 | Pendiente | Fuera del repositorio actual. |
 | Sync remota verificada | Pendiente | Sin credenciales ni instancias. |
 

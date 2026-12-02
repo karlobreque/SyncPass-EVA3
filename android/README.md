@@ -1,9 +1,11 @@
 # SyncPass Móvil
 
-Cliente Android en Kotlin + Jetpack Compose conectado a AWS Cognito (login) y Supabase
-(mismos datos que usa SyncPass-Web).
+Cliente Android en Kotlin + Jetpack Compose conectado a AWS Cognito (login), a la
+API REST Spring Boot (`backend/`) y, opcionalmente, a Supabase (mismos datos que
+la web `web/`).
 
-> **Versión actual:** `1.8.1` · rama `v3.1` · tag `v3.1`.
+> **Versión actual:** `1.8.1` · EVA3 con backend Spring Boot y monorepositorio.
+> Los mockups compartidos están en `../mockups/`.
 
 ## Requisitos
 
@@ -22,7 +24,7 @@ SUPABASE_URL=https://tu-proyecto.supabase.co
 SUPABASE_ANON_KEY=tu_anon_key
 ```
 
-2. O en `SyncPass-Web/.env` (la app móvil lo lee automáticamente):
+2. O en `../web/.env` / `../web/.env.local` (la app móvil lo lee automáticamente):
 
 ```properties
 SUPABASE_URL=https://tu-proyecto.supabase.co
@@ -48,7 +50,8 @@ Luego compila de nuevo (`Build > Rebuild Project` o `./gradlew assembleDebug`).
 
 ## Proyecto hermano y demo
 
-- `../SyncPass-Web`: prototipo HTML estático y aplicación local **Django + Tailwind** (`syncpass_web`) con el mismo dataset ficticio. Tiene documentación propia en su carpeta `docs/`.
+- `../web`: frontend **React + TypeScript + Vite** con login Cognito y los paneles por rol. Comparte la API Spring Boot (`backend/`) y la base Supabase con esta app.
+- `../mockups`: presentación visual interactiva y trazabilidad de vistas Android/Web, fuera de los dos proyectos.
 - El video demo no se versiona en el repositorio: se regenera con `python3 tools/demo_80s.py` cuando se necesite (~90 s, vertical, sin audio). Instrucciones en `docs/DEMO_AUTOMATICA.md`.
 
 ## Responsables de proyectos y eventos

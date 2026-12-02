@@ -1,11 +1,17 @@
 # Mockups interactivos SyncPass
 
+> Esta carpeta vive en la raíz del monorepositorio `SyncPass-EVA3`,
+> fuera de `android/` y `web/`, para que ambas aplicaciones compartan el
+> mismo material visual.
+
 Presentación visual en un solo archivo HTML, inspirada en el ejemplo `~/Downloads/ej-mockup/index.html`.
 
 ## Abrir
 
+Desde la raíz del monorepositorio:
+
 ```bash
-xdg-open docs/mockups/index.html
+xdg-open mockups/index.html
 ```
 
 O arrastrar `index.html` al navegador. No requiere servidor ni dependencias externas obligatorias (el tipado usa Google Fonts si hay conexión; si no, usa fuentes del sistema).
@@ -48,6 +54,6 @@ El toggle superior alterna ambas secciones. Los códigos QR se generan en el nav
 ## Notas
 
 - Todos los datos son **ficticios**.
-- La versión web es una propuesta visual; el prototipo ya existe fuera del proyecto Android, en `../../SyncPass-Web`.
-- El detalle textual y la trazabilidad están en [`../MOCKUPS.md`](../MOCKUPS.md).
-- El mapa de archivos del proyecto está en [`../MAP.md`](../MAP.md).
+- La versión web es una propuesta visual; el prototipo ya existe fuera del proyecto Android, en `../web`.
+- El detalle textual y la trazabilidad están en [`MOCKUPS.md`](MOCKUPS.md).
+- El mapa de archivos del proyecto está en [`../android/docs/MAP.md`](../android/docs/MAP.md).

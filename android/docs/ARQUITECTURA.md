@@ -24,7 +24,7 @@ flowchart LR
 
     cognito["AWS Cognito<br/>Identidad y grupos"]
     supabase[("Supabase<br/>PostgreSQL + PostgREST")]
-    ec2["Spring Boot en AWS EC2<br/>(planificado)"]
+    ec2["API Spring Boot<br/>AWS EC2 / API Gateway"]
     sensors["Sensores del dispositivo<br/>GPS y cámara"]
 
     admin -->|Gestiona usuarios| app
@@ -33,9 +33,9 @@ flowchart LR
     beneficiario -->|Se inscribe y responde encuestas| app
 
     app -->|Login, tokens y grupos| cognito
-    app -->|CRUD REST/HTTPS| supabase
-    app -.->|API REST futura| ec2
-    ec2 -.->|JDBC/HTTPS| supabase
+    app -->|CRUD REST/HTTPS| ec2
+    app -.->|PostgREST (respaldo)| supabase
+    ec2 -->|JDBC/HTTPS| supabase
     app -->|Ubicación y QR| sensors
 ```
 
@@ -43,8 +43,8 @@ flowchart LR
 
 - La app es el punto de interacción de los cuatro roles.
 - Cognito es la autoridad de identidad; la app solo consume tokens y grupos.
-- Supabase es el backend remoto actual del MVP.
-- Spring Boot/EC2 es el contenedor exigido por la rúbrica; está planificado y la app ya tiene la capa de red preparada para incorporarlo.
+- La API Spring Boot (`backend/`) es el backend principal y persiste en Supabase.
+- Supabase/PostgREST queda como respaldo directo cuando la API no está configurada.
 - GPS y cámara son APIs nativas del dispositivo, no servicios externos.
 
 ---
@@ -58,8 +58,8 @@ flowchart TB
         vm["ViewModels<br/>StateFlow + UiState"]
         repo["SyncPassRepository<br/>Fuente de verdad"]
         room[("Room / SQLite<br/>caché + pending_action")]
-        remote["Remote DataSource<br/>SupabaseClient / OkHttp"]
-        auth["Auth<br/>CognitoAuthManager + JwtUtils"]
+        remote["Remote DataSource<br/>BackendSyncDataSource (Retrofit)<br/>SupabaseDataSource (respaldo)"]
+        auth["Auth<br/>CognitoAuthManager + JwtUtils + SessionTokenStore"]
         loc["LocationProvider<br/>LocationManager"]
         scan["QrScannerScreen<br/>CameraX + ML Kit"]
         worker["SyncWorker<br/>WorkManager"]
@@ -67,7 +67,7 @@ flowchart TB
 
     cognito["AWS Cognito"]
     supabase[("Supabase PostgreSQL<br/>PostgREST")]
-    ec2["Spring Boot / EC2<br/>(planificado)"]
+    ec2["API Spring Boot / EC2<br/>/api/supabase/..."]
 
     ui --> vm
     vm --> repo
@@ -79,8 +79,9 @@ flowchart TB
     scan -->|"QR leído"| vm
     worker --> repo
     auth -->|"HTTPS"| cognito
-    remote -->|"HTTPS/JSON"| supabase
-    remote -.->|"HTTPS futuro"| ec2
+    remote -->|"HTTPS/JSON"| ec2
+    remote -.->|"PostgREST (respaldo)"| supabase
+    ec2 -->|"JDBC"| supabase
 ```
 
 ### 3.1 Responsabilidades por contenedor
@@ -91,7 +92,7 @@ flowchart TB
 | ViewModels | Orquestar casos de uso, validar y exponer `StateFlow`. | Kotlin, coroutines. |
 | SyncPassRepository | Única puerta de acceso a datos; remoto con fallback local. | Interfaz + `DefaultSyncPassRepository` `@Singleton` inyectado por Hilt. |
 | Room | Caché offline, seed y cola de pendientes. | Room 2.8.5. |
-| Remote DataSource | Operaciones REST contra Supabase/PostgREST. | OkHttp + Gson. |
+| Remote DataSource | Escrituras y sincronización contra la API Spring Boot; Supabase/PostgREST como respaldo. | Retrofit + OkHttp + Gson. |
 | Auth | Login Cognito, decodificación JWT y sesión. | AWS SDK 2.77.0. |
 | LocationProvider | Lectura GPS con precisión y antigüedad. | `LocationManager`. |
 | QrScannerScreen | Vista de cámara y decodificación QR. | CameraX + ML Kit. |
@@ -101,12 +102,13 @@ flowchart TB
 
 ```text
 Usuario → Compose → ViewModel → Repository ─┬→ Room (siempre)
-                                            └→ Supabase (si hay red/config)
+                                            ├→ API Spring Boot (si hay red/config)
+                                            └→ Supabase/PostgREST (respaldo)
                                        ↓
                               StateFlow → Compose
 ```
 
-El repositorio escribe primero en Room cuando la operación es local o cuando el remoto falla. Si hay remoto, intenta la operación y actualiza la caché. Las operaciones diferidas se guardan en `pending_action`.
+El repositorio escribe primero en Room cuando la operación es local o cuando el remoto falla. Si hay remoto, intenta la operación contra la API Spring Boot y actualiza la caché; si la API no está configurada, usa Supabase. Las operaciones diferidas se guardan en `pending_action` y se envían por `/api/supabase/sync/lote` o por los alias de asistencias/encuestas.
 
 ---
 
@@ -145,12 +147,14 @@ flowchart LR
         dao["SyncPassDao"]
         db[("SyncPassDatabase")]
         seed["LocalSeed"]
-        remote["SupabaseDataSource"]
+        remote["SupabaseDataSource<br/>(respaldo)"]
+        backendRemote["BackendSyncDataSource<br/>(Retrofit)"]
+        backendApi["SyncPassBackendApi"]
         client["SupabaseClient"]
         api["SupabaseApi (Retrofit)"]
-        config["SupabaseConfig"]
+        config["SupabaseConfig / BackendConfig"]
         location["LocationProvider"]
-        cognito["CognitoAuthManager"]
+        cognito["CognitoAuthManager + SessionTokenStore"]
         sync["SyncScheduler / SyncWorker"]
     end
 
@@ -175,9 +179,11 @@ flowchart LR
 
     repo --> dao
     repo --> remote
+    repo --> backendRemote
     repo --> seed
     repo --> mappers
     repo --> models
+    backendRemote --> backendApi
     remote --> client
     client --> api
     api --> config
@@ -194,8 +200,10 @@ flowchart LR
 | `DocenteViewModel` | Proyectos, eventos, QR e informes. | SyncPassRepository. |
 | `VoluntarioViewModel` | Escaneo, validación GPS y acreditación. | Repository, LocationValidator. |
 | `BeneficiarioViewModel` | Inscripciones, QR y encuestas. | SyncPassRepository. |
-| `SyncPassRepository` | Orquesta remoto/local, caché, flujos y cola. | Room, SupabaseDataSource, Gson. |
-| `SupabaseDataSource` | Frontera de red del repositorio. | SupabaseClient. |
+| `SyncPassRepository` | Orquesta remoto/local, caché, flujos y cola. | Room, BackendSyncDataSource, SupabaseDataSource, Gson. |
+| `BackendSyncDataSource` | Envía asistencias, encuestas y lotes a la API Spring Boot. | SyncPassBackendApi, SessionTokenStore. |
+| `SyncPassBackendApi` | Contrato Retrofit del backend `/api/supabase/...`. | Retrofit, Gson. |
+| `SupabaseDataSource` | Respaldo directo contra PostgREST. | SupabaseClient. |
 | `SupabaseApi` | Contrato Retrofit de PostgREST. | OkHttp, Gson. |
 | `LocationValidator` | Calcula Haversine y decide el estado. | Kotlin stdlib. |
 | `LocalSeed` | Datos ficticios iniciales. | SyncPassDao. |
@@ -218,11 +226,12 @@ cl.kcorp.syncpass
 ├── MainActivity.kt
 ├── SyncPassApplication.kt   @HiltAndroidApp + seed inicial
 ├── data
-│   ├── auth          CognitoAuthManager, JwtUtils, DemoAuth
+│   ├── auth          CognitoAuthManager, JwtUtils, DemoAuth, SessionTokenStore
 │   ├── local         Entities, SyncPassDao, SyncPassDatabase, LocalSeed, Mappers
 │   ├── location      LocationProvider, LocationValidator
 │   ├── model         Models (Usuario, Proyecto, Evento, Inscripcion, etc.)
-│   ├── remote        SupabaseApi (Retrofit), SupabaseClient, SupabaseDataSource, SupabaseConfig
+│   ├── remote        SyncPassBackendApi, BackendSyncDataSource, BackendConfig,
+│   │                 SupabaseApi, SupabaseClient, SupabaseDataSource, SupabaseConfig
 │   ├── repository    DefaultSyncPassRepository
 │   └── sync          SyncScheduler, SyncWorker
 ├── di

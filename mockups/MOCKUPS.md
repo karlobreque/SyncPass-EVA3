@@ -1,5 +1,7 @@
 # Mockups y trazabilidad visual
 
+> **Ubicación:** carpeta `mockups/` en la raíz del monorepositorio, fuera de
+> `android/` y `web/`, para que ambas aplicaciones compartan el mismo material.
 > **Propósito:** documentar la estructura de todas las vistas del MVP y su correspondencia con el código Compose.
 > **Naturaleza:** wireframes de baja fidelidad que representan la interfaz **implementada**, no un diseño gráfico separado.
 > **Convención:** `[ ]` botón, `( )` campo, `▣` tarjeta, `●` estado, `…` contenido variable.
@@ -733,7 +735,7 @@ Componentes reutilizables principales:
 
 ## 18. Cómo validar los mockups contra la app
 
-> También existe una versión interactiva en HTML: [`mockups/index.html`](mockups/index.html), con toggle Android/Web y QR generados en el navegador.
+> También existe una versión interactiva en HTML: [`index.html`](index.html), con toggle Android/Web y QR generados en el navegador.
 
 1. Compilar e instalar el APK.
 2. Entrar con cada cuenta demo.

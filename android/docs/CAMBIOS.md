@@ -2,7 +2,7 @@
 
 > **Formato:** basado en *Keep a Changelog* y versionado semántico adaptado a un entregable académico.
 > **Versión actual del MVP:** `1.8.1` — 2026-11-30.
-> **Última revisión documental:** 2026-11-30 (Flow, Retrofit, Hilt, métricas, Room 10, dataset definitivo y web local).
+> **Última revisión documental:** 2026-12-02 (backend Spring Boot, contrato compartido con la web y mockups en la raíz).
 > **Registro rápido de sesiones:** [`REGISTRO.md`](REGISTRO.md).
 > **Objetivo del registro:** explicar qué cambió, por qué, qué archivos se vieron afectados y cómo impacta la compatibilidad.
 
@@ -746,9 +746,9 @@ docs/ARQUITECTURA.md
 docs/METODOLOGIA.md
 docs/AVANCES.md
 docs/CAMBIOS.md
-docs/MOCKUPS.md
+../../mockups/MOCKUPS.md
 docs/MAP.md
-docs/mockups/index.html
+../../mockups/index.html
 docs/users.md
 ```
 

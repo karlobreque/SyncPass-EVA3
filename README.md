@@ -7,7 +7,8 @@ comparten el mismo backend y la misma base Supabase:
 SyncPass-EVA3/
 ├── android/   # App Android nativa (Kotlin + Compose + MVVM + Room)
 │   └── backend/   # API REST Spring Boot (contrato /api/supabase/...)
-└── web/       # Frontend React + TypeScript + Vite (Cognito + API REST)
+├── web/       # Frontend React + TypeScript + Vite (Cognito + API REST)
+└── mockups/   # Mockups y trazabilidad visual compartidos (Android + Web)
 ```
 
 > Este repositorio es una copia de trabajo independiente. Los repositorios
@@ -21,6 +22,7 @@ SyncPass-EVA3/
 | `android/` | App Kotlin, Room, Retrofit, Hilt, GPS y cámara. | `android/README.md`, `android/docs/` |
 | `android/backend/` | API Spring Boot, seguridad Cognito y esquema Supabase. | `android/backend/README.md` |
 | `web/` | Paneles por rol, login Cognito y consumo de la API. | `web/README.md`, `web/docs/INTEGRACION_BACKEND.md` |
+| `mockups/` | Presentación visual interactiva y trazabilidad de vistas Android/Web. | `mockups/README.md`, `mockups/MOCKUPS.md` |
 
 ## 2. Ejecutar la API
 
@@ -67,7 +69,15 @@ cd android
 ./gradlew :app:jacocoDebugUnitTestReport
 ```
 
-## 5. Flujo Git de este repositorio
+## 5. Mockups
+
+Están fuera de `android/` y `web/`, en la carpeta compartida `mockups/`:
+
+- [Presentación interactiva](mockups/index.html) con toggle Android/Web.
+- [Trazabilidad visual](mockups/MOCKUPS.md): vistas implementadas y pendientes.
+- [Guía de la carpeta](mockups/README.md).
+
+## 6. Flujo Git de este repositorio
 
 - `main`: versión estable del monorepositorio.
 - `feature/*`: trabajo por tema (Android, web o backend).
@@ -76,13 +86,13 @@ cd android
 
 El detalle del flujo de la app está en `android/docs/GITFLOW.md`.
 
-## 6. Credenciales
+## 7. Credenciales
 
 No se versionan `local.properties`, `.env`, claves de Supabase, contraseñas de
 Cognito ni archivos de firma. Usa los `.env.example` y `local.properties` de
 cada proyecto.
 
-## 7. Origen
+## 8. Origen
 
 - Android: `https://github.com/karlobreque/SyncPass-Movil`
 - Web: `https://github.com/DevJefri/syncpassweb4.0`

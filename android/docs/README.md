@@ -21,8 +21,8 @@ Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculaci�
 | [AVANCES.md](AVANCES.md) | Bitácora de avances, métricas de calidad y estado actual. |
 | [CAMBIOS.md](CAMBIOS.md) | Registro de cambios significativos y compatibilidad. |
 | [MAP.md](MAP.md) | **Mapa del proyecto:** qué contiene cada archivo y si debe modificarse. |
-| [MOCKUPS.md](MOCKUPS.md) | Wireframes en texto y trazabilidad visual. |
-| [mockups/index.html](mockups/index.html) | **Presentación visual interactiva** (15 pantallas Android + 5 Web). |
+| [MOCKUPS.md](../../mockups/MOCKUPS.md) | Wireframes en texto y trazabilidad visual. |
+| [mockups/index.html](../../mockups/index.html) | **Presentación visual interactiva** (15 pantallas Android + 5 Web). |
 | [users.md](users.md) | Credenciales y cuentas de demostración (datos ficticios). |
 | [DEMO_AUTOMATICA.md](DEMO_AUTOMATICA.md) | Grabación automática del video demo (~90 s, vertical, sin acceso demo). |
 
@@ -50,7 +50,7 @@ APK generado en `app/build/outputs/apk/debug/app-debug.apk`.
 Abrir en el navegador:
 
 ```bash
-xdg-open docs/mockups/index.html
+xdg-open ../../mockups/index.html
 ```
 
 El archivo incluye un toggle **Android / Web** y los QR se generan en el navegador.
@@ -137,13 +137,18 @@ Las cuentas institucionales de Cognito siguen disponibles desde el formulario no
 
 ## 6. Limitaciones conocidas
 
-- **Supabase no está configurado** en este entorno; la app opera en modo local.
-- **API Spring Boot en EC2 no está implementada** en este repositorio. La app usa PostgREST de Supabase como backend remoto cuando hay credenciales.
-- La sincronización remota no puede verificarse sin instancias disponibles.
-- La cobertura JaCoCo se enfoca en lógica de dominio testeable en JVM; las pantallas Compose y `LocationProvider` requieren pruebas instrumentadas/manuales.
-- **Fase actual de pruebas locales:** Supabase está offline. Las validaciones, el CRUD, los responsables y el historial se prueban en Room. La sincronización con el modelo de Supabase se implementará en una fase posterior.
-
-**Proyecto hermano:** el prototipo web estático vive fuera de este repositorio en [`../../SyncPass-Web`](../../SyncPass-Web). Además, la versión web local funcional (Django + Tailwind, mismos usuarios y dataset) está en `../../SyncPass-Web/syncpass_web` y se documenta en su `README.md` y `docs/ARQUITECTURA_WEB.md`. Ninguna de las dos forma parte del MVP Android.
+- **Supabase** tiene proyecto y esquema documentado, pero este entorno no incluye
+  credenciales de la base; para pruebas locales se usa el backend Spring Boot con
+  H2 y datos ficticios.
+- **API Spring Boot** implementada en [`../backend`](../backend). El
+  despliegue en EC2 depende de la instancia y las variables de entorno; la app ya
+  consume el contrato `/api/supabase/...`.
+- La sincronización web↔móvil está verificada localmente con pruebas de
+  integración; falta repetirla contra la instancia Supabase real.
+- La cobertura JaCoCo se enfoca en lógica de dominio testeable en JVM; las
+  pantallas Compose y `LocationProvider` requieren pruebas instrumentadas/manuales.
+- **Web y mockups:** la web React está en [`../../web`](../../web) y los mockups
+  compartidos en [`../../mockups`](../../mockups), fuera del proyecto Android.
 
 El detalle y el plan de cierre están en [ALCANCE.md](ALCANCE.md) y [AVANCES.md](AVANCES.md).
 

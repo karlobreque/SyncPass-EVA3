@@ -1,7 +1,7 @@
 # Registro de trabajo
 
 > **Para qué sirve:** tener en un solo lugar qué se hizo, cuándo, en qué archivos y cómo se verificó. Se lee la sesión más reciente y no hace falta buscar en todo el proyecto.
-> **Última actualización:** 2026-11-30 (versión `v3.1` con Flow, Retrofit y tests de ViewModel).
+> **Última actualización:** 2026-12-02 (EVA3: backend Spring Boot, contrato compartido con la web y mockups en la raíz).
 > **Regla:** cada sesión agrega una entrada al inicio. No se reescribe el historial. El detalle normativo vive en `CAMBIOS.md`; las métricas completas viven en `AVANCES.md`.
 
 ---
@@ -13,6 +13,48 @@
 3. Si necesitas el detalle completo, abre el documento enlazado.
 4. Para continuar el trabajo, revisa **Pendientes**.
 5. Antes de tocar un archivo, confirma en `MAP.md` si es de trabajo o si no debe modificarse.
+
+---
+
+## Sesión 2026-12-02 — EVA3: backend compartido y mockups en la raíz
+
+### Objetivo
+
+Cerrar la brecha técnica de la Prueba 3 (API Spring Boot + Supabase + web/móvil
+con el mismo contrato) y separar el material visual de los dos proyectos.
+
+### Cambios realizados
+
+- `backend/`: API Spring Boot con el contrato `/api/supabase/...`, seguridad
+  Cognito (`CognitoAuthFilter`) y autorización por rol (`RolesFilter`).
+- Esquema Supabase canónico y migración aditiva en
+  `backend/src/main/resources/db/`.
+- Android: `BackendSyncDataSource`, `SyncPassBackendApi`, `BackendConfig` y
+  `SessionTokenStore`; la cola offline envía asistencias y encuestas por Retrofit.
+- Web: `web/docs/INTEGRACION_BACKEND.md` documenta el backend único y el cambio
+  de `VITE_API_URL`; no se duplican tablas ni clientes.
+- Mockups movidos de `android/docs/` a `mockups/` en la raíz del monorepositorio.
+- `ARQUITECTURA.md`, `ALCANCE.md`, `README.md` y referencias de `web/`
+  actualizados al estado real.
+
+### Verificación ejecutada
+
+| Comando / prueba | Resultado |
+| --- | --- |
+| `./gradlew :app:compileDebugKotlin --offline` | ✅ |
+| `./gradlew :app:testDebugUnitTest --offline` | ✅ |
+| `backend/./gradlew test` | ✅ integración + permisos |
+| Flujo API local (web↔móvil) | ✅ 17/17 |
+| Cognito real (admin, docente, docente2, voluntario, beneficiario) | ✅ login y grupos |
+| Enlaces Markdown del monorepositorio | ✅ 0 rotos |
+
+### Pendientes
+
+- Confirmar la instancia EC2 definitiva y desplegar el backend con `RolesFilter`.
+- Validar la migración contra la Supabase real con credenciales.
+- El backend desplegado actualmente permite a roles no administradores listar
+  usuarios; hay que alinear ese control de acceso antes de la defensa.
+- Preparar la defensa individual (MVVM, offline-first, GPS, Cognito, C4).
 
 ---
 
@@ -154,13 +196,13 @@ Crear una versión 3 en la rama `v3` aplicando inyección de dependencias (Hilt)
 
 ### Objetivo
 
-Dejar la documentación del móvil alineada con el estado real del código y con la versión web local (`SyncPass-Web` `0.3.0`), corregir métricas y versiones desactualizadas, y sacar del repositorio el video demo, que era una prueba de grabación ya entregada.
+Dejar la documentación del móvil alineada con el estado real del código y con la versión web local (`web/` `0.3.0`), corregir métricas y versiones desactualizadas, y sacar del repositorio el video demo, que era una prueba de grabación ya entregada.
 
 ### Cambios realizados
 
 #### 1. Proyecto hermano web
 
-- Se documentó la versión web local **Django 5.2 + Tailwind** en `../../SyncPass-Web/syncpass_web`.
+- Se documentó la versión web local **Django 5.2 + Tailwind** en `../../web`.
 - `ALCANCE.md`, `MAP.md` y `README.md` distinguen el prototipo HTML estático de la aplicación Django funcional.
 - La web usa el mismo dataset ficticio del móvil y mantiene su propia documentación (`README.md`, `docs/ARQUITECTURA_WEB.md`, `docs/REGISTRO.md`).
 
@@ -383,7 +425,7 @@ Alinear la demo con la separación de actividades por docente, ampliar los datos
 - `docs/users.md`: perfiles, correos y dataset.
 - `docs/README.md`: funcionalidades y credenciales.
 - `docs/AVANCES.md`: dataset ampliado.
-- `docs/MOCKUPS.md` y `docs/mockups/index.html`: nombres/correos de ejemplo.
+- `../../mockups/MOCKUPS.md` y `../../mockups/index.html`: nombres/correos de ejemplo.
 - `docs/MAP.md`: archivos nuevos y versión de Room.
 
 ### Pendientes
@@ -487,7 +529,7 @@ Permitir que un evento creado sin coordenadas pueda georreferenciarse después, 
 
 - [ ] Verificar manualmente en dispositivo: permiso de ubicación, lectura GPS, enlace de Google Maps y guardado sin GPS.
 - [ ] Sincronizar `latitud`, `longitud` y `radio_validacion_metros` con el esquema remoto cuando Supabase esté disponible (hoy es *best-effort*).
-- [ ] Agregar la pantalla del diálogo a `docs/mockups/index.html` si se regenera la presentación.
+- [ ] Agregar la pantalla del diálogo a `../../mockups/index.html` si se regenera la presentación.
 - [ ] Evaluar un selector en mapa como alternativa al enlace (requiere API key de Google Maps u OSM).
 
 ### Dónde mirar si hay que cambiar algo
@@ -927,7 +969,7 @@ Mejorar la captura de fechas y horas, hacer explícita la relación proyecto–e
 | `docs/MAP.md` | Archivos nuevos y Room v3. |
 | `docs/ARQUITECTURA.md` | Modelo de datos y auditoría. |
 | `docs/REQUISITOS.md` | RF-31 a RF-36, RN-11 a RN-15 y trazabilidad. |
-| `docs/MOCKUPS.md` | Wireframes con pickers y selectores. |
+| `../../mockups/MOCKUPS.md` | Wireframes con pickers y selectores. |
 | `docs/ALCANCE.md` | Indicadores de pruebas y cobertura. |
 | `docs/METODOLOGIA.md` | Cobertura actual. |
 | `docs/README.md` | Enlace a este registro. |

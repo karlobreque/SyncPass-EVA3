@@ -46,6 +46,14 @@ desplegar (Vercel → Redeploy).
   peticiones.
 - La API responde `401` sin token y `403` si el rol no tiene permiso.
 
+## Mockups
+
+Los mockups son compartidos con la app Android y viven en la raíz del
+monorepositorio, fuera de `web/` y `android/`:
+
+- [Presentación interactiva](../mockups/index.html) (toggle Android/Web).
+- [Trazabilidad de vistas](../mockups/MOCKUPS.md).
+
 ## Scripts
 
 ```bash
