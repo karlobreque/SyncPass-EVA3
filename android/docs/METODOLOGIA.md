@@ -111,6 +111,12 @@ Resultado actual:
 
 **Perímetro medido:** lógica de dominio testeable en JVM (validador GPS, fechas, snapshots, cuentas demo, modelos, mappers y utilidades de fecha/hora). Se excluyen pantallas Compose y `LocationProvider` porque dependen de Android/GPS real y requieren pruebas instrumentadas.
 
+> **Nota de transparencia:** si se incluyera toda la app en JaCoCo, el porcentaje
+> global baja (≈6,8% instrucciones / 12,9% líneas) porque las pantallas Compose y
+> la capa Android concentran la mayor parte de las instrucciones y no se ejecutan
+> en pruebas JVM. El reporte de la entrega mide el perímetro JVM declarado; para
+> subir la cobertura global se necesitan pruebas instrumentadas/Compose.
+
 ### 5.3 Pruebas manuales
 
 | Escenario | Resultado esperado |
