@@ -2,8 +2,8 @@
 
 Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculación con el medio, inscripción de beneficiarios, acreditación de asistencia mediante QR y validación de presencia por GPS.
 
-> **Estado del entregable:** MVP `1.10.0` con Login MVVM, AAB firmado, notificaciones locales de sincronización, backend Spring Boot (`../backend`) y web React en `../../web`.
-> **Versión actual:** `1.10.0` · rama `main` · tag `v1.10.0`.
+> **Estado del entregable:** MVP `1.10.2` con Login MVVM, AAB firmado, notificaciones locales de sincronización, backend Spring Boot (`../backend`) y web React en `../../web`.
+> **Versión actual:** `1.10.2` · rama `main` · tag `v1.10.2`.
 
 ---
 

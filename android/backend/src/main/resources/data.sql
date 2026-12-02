@@ -35,3 +35,52 @@ INSERT INTO evento_responsable (id_evento, id_usuario, rol, asignado_en, asignad
 
 INSERT INTO inscripcion (id_usuario, id_evento, estado, fecha_inscripcion) VALUES
     (4, 1, 'INSCRITO', TIMESTAMP '2026-11-30 11:00:00');
+
+-- Cuentas Cognito reales para pruebas locales de la web.
+-- La app Android usa el acceso demo, pero el backend H2 debe poder resolver
+-- estas cuentas y tener datos asociados para que los paneles no queden vacíos.
+INSERT INTO usuario (id_rol, nombre_usuario, nombre_mostrar, correo, estado) VALUES
+    (1, 'admin.real', 'Administrador', 'pinkyfloresflores@gmail.com', 'ACTIVO'),
+    (2, 'docente.real', 'Docente', 'docente@duocuc.cl', 'ACTIVO'),
+    (2, 'docente2.real', 'Docente 2', 'docente2@duocuc.cl', 'ACTIVO'),
+    (3, 'voluntario.real', 'Voluntario', 'voluntario@duocuc.cl', 'ACTIVO'),
+    (4, 'beneficiario.real', 'Jorge Aquino', 'je.aquino@duocuc.cl', 'ACTIVO');
+
+INSERT INTO proyecto (id_coordinador, id_unidad, id_area, titulo, descripcion, fecha_inicio, fecha_termino, estado, creado_por, creado_en)
+SELECT u.id_usuario, 1, 1, 'Proyecto Demo Web EVA3',
+       'Proyecto sembrado para probar las cuentas Cognito en local.',
+       DATE '2026-12-01', DATE '2026-12-31', 'ACTIVO', 'docente@duocuc.cl', TIMESTAMP '2026-12-02 10:00:00'
+FROM usuario u WHERE u.correo = 'docente@duocuc.cl';
+
+INSERT INTO proyecto_responsable (id_proyecto, id_usuario, rol, asignado_en, asignado_por)
+SELECT p.id_proyecto, u.id_usuario, 'DOCENTE', TIMESTAMP '2026-12-02 10:00:00', 'docente@duocuc.cl'
+FROM proyecto p, usuario u
+WHERE p.titulo = 'Proyecto Demo Web EVA3' AND u.correo = 'docente@duocuc.cl';
+
+INSERT INTO proyecto_responsable (id_proyecto, id_usuario, rol, asignado_en, asignado_por)
+SELECT p.id_proyecto, u.id_usuario, 'VOLUNTARIO', TIMESTAMP '2026-12-02 10:00:00', 'docente@duocuc.cl'
+FROM proyecto p, usuario u
+WHERE p.titulo = 'Proyecto Demo Web EVA3' AND u.correo = 'voluntario@duocuc.cl';
+
+INSERT INTO evento (id_proyecto, nombre, descripcion, fecha_inicio, fecha_termino, cupos_maximos, recinto, direccion, region, comuna, latitud, longitud, radio_validacion_metros, estado, creado_por, creado_en)
+SELECT p.id_proyecto, 'Evento Demo Web EVA3',
+       'Evento para probar asistencia, QR e inscripción desde la web.',
+       TIMESTAMP '2026-12-15 10:00:00', TIMESTAMP '2026-12-15 12:00:00',
+       20, 'Sala Demo', 'Av. Demo 123', 'Metropolitana', 'Santiago',
+       -33.448900, -70.669300, 100, 'PROGRAMADO', 'docente@duocuc.cl', TIMESTAMP '2026-12-02 10:05:00'
+FROM proyecto p WHERE p.titulo = 'Proyecto Demo Web EVA3';
+
+INSERT INTO evento_responsable (id_evento, id_usuario, rol, asignado_en, asignado_por)
+SELECT e.id_evento, u.id_usuario, 'DOCENTE', TIMESTAMP '2026-12-02 10:05:00', 'docente@duocuc.cl'
+FROM evento e, usuario u
+WHERE e.nombre = 'Evento Demo Web EVA3' AND u.correo = 'docente@duocuc.cl';
+
+INSERT INTO evento_responsable (id_evento, id_usuario, rol, asignado_en, asignado_por)
+SELECT e.id_evento, u.id_usuario, 'VOLUNTARIO', TIMESTAMP '2026-12-02 10:05:00', 'docente@duocuc.cl'
+FROM evento e, usuario u
+WHERE e.nombre = 'Evento Demo Web EVA3' AND u.correo = 'voluntario@duocuc.cl';
+
+INSERT INTO inscripcion (id_usuario, id_evento, estado, fecha_inscripcion)
+SELECT u.id_usuario, e.id_evento, 'INSCRITO', TIMESTAMP '2026-12-02 11:00:00'
+FROM usuario u, evento e
+WHERE u.correo = 'je.aquino@duocuc.cl' AND e.nombre = 'Evento Demo Web EVA3';

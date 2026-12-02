@@ -81,6 +81,18 @@ class DefaultSyncPassRepository @Inject constructor(
         .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
         .create()
 
+    /**
+     * En modo local, las cuentas Cognito reales se prueban con el dataset demo
+     * de Room. Sin nube no hay proyectos/inscripciones para el correo nuevo.
+     */
+    private val demoAlias = mapOf(
+        "pinkyfloresflores@gmail.com" to "vicente.rojas@syncpass.cl",
+        "docente@duocuc.cl" to "andres.morales@syncpass.cl",
+        "docente2@duocuc.cl" to "paula.herrera@syncpass.cl",
+        "voluntario@duocuc.cl" to "matias.contreras@syncpass.cl",
+        "je.aquino@duocuc.cl" to "jorge.aquino@syncpass.cl",
+    )
+
     private val syncMutex = Mutex()
 
     private val dao: SyncPassDao = db.dao()
@@ -349,6 +361,14 @@ class DefaultSyncPassRepository @Inject constructor(
         if (email.isBlank()) return null
         val cached = dao.usuarioByCorreo(email)?.toModel()
         if (!isRemoteAvailable()) {
+            val alias = demoAlias[email.trim().lowercase()]
+            val demo = alias?.let { dao.usuarioByCorreo(it)?.toModel() }
+            if (demo != null) {
+                return demo.copy(
+                    correo = email,
+                    nombreMostrar = nombre.ifBlank { demo.nombreMostrar },
+                )
+            }
             return cached ?: ensureLocalUsuario(email, nombre, role)
         }
 

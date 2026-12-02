@@ -1,7 +1,7 @@
 # Registro de cambios
 
 > **Formato:** basado en *Keep a Changelog* y versionado semántico adaptado a un entregable académico.
-> **Versión actual del MVP:** `1.10.0` — 2026-12-02.
+> **Versión actual del MVP:** `1.10.2` — 2026-12-02.
 > **Última revisión documental:** 2026-12-02 (notificaciones de sincronización, WorkManager y backend).
 > **Registro rápido de sesiones:** [`REGISTRO.md`](REGISTRO.md).
 > **Objetivo del registro:** explicar qué cambió, por qué, qué archivos se vieron afectados y cómo impacta la compatibilidad.
@@ -12,6 +12,7 @@
 
 | Versión | Fecha | Tipo | Resumen |
 | --- | --- | --- | --- |
+| `1.10.2` | 2026-12-02 | Parche | CORS del backend, seed de cuentas Cognito y alias local en Android. |
 | `1.10.0` | 2026-12-02 | Menor | Notificaciones locales de sincronización y reintento de WorkManager con API. |
 | `1.9.0` | 2026-12-02 | Menor | Login MVVM (`AuthRepository`, `UiState`, `ViewModel`), pruebas y AAB firmado. |
 | `1.8.1` | 2026-11-30 | Menor | Flow en DAO/ViewModels, Retrofit tipado, capa remota separada y primeros tests de ViewModel. |
