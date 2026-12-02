@@ -24,6 +24,7 @@ Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculaci�
 | [MOCKUPS.md](../../mockups/MOCKUPS.md) | Wireframes en texto y trazabilidad visual. |
 | [mockups/index.html](../../mockups/index.html) | **Presentación visual interactiva** (15 pantallas Android + 5 Web). |
 | [users.md](users.md) | Credenciales y cuentas de demostración (datos ficticios). |
+| [Guías del curso](../../docs/guias/README.md) | Transcripciones de las guías Android/Kotlin y estado de cada actividad. |
 | [DEMO_AUTOMATICA.md](DEMO_AUTOMATICA.md) | Grabación automática del video demo (~90 s, vertical, sin acceso demo). |
 
 ---
