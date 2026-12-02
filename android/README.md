@@ -4,7 +4,7 @@ Cliente Android en Kotlin + Jetpack Compose conectado a AWS Cognito (login), a l
 API REST Spring Boot (`backend/`) y, opcionalmente, a Supabase (mismos datos que
 la web `web/`).
 
-> **Versión actual:** `1.10.0` · Login MVVM, AAB firmado, notificaciones de
+> **Versión actual:** `1.10.2` · Login MVVM, AAB firmado, notificaciones de
 > sincronización y backend Spring Boot. Los mockups están en `../mockups/`.
 
 ## Requisitos

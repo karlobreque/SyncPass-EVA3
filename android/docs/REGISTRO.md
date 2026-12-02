@@ -1159,3 +1159,27 @@ Mejorar la captura de fechas y horas, hacer explícita la relación proyecto–e
 - Pruebas unitarias y documentación inicial.
 
 Detalle completo en `CAMBIOS.md`, sección `9. 1.0.0-demo`.
+
+---
+
+## Sesión 2026-12-02 — Fix de datos locales (`1.10.2`)
+
+### Problema
+
+El login con Cognito funcionaba, pero los paneles no mostraban datos.
+
+### Causa y corrección
+
+- CORS del backend estaba configurado como `/api/**`; con el context-path `/api`
+  no cubría `/supabase/**`. Se cambió a `/**`.
+- Las cuentas Cognito reales no existían en el seed H2. Se agregaron usuarios,
+  proyecto, evento e inscripción para `docente@duocuc.cl` y `je.aquino@duocuc.cl`.
+- En Android local, las cuentas Cognito se mapean a los perfiles demo de Room
+  (`docente@duocuc.cl` → `andres.morales@syncpass.cl`, etc.) para que muestren
+  proyectos/inscripciones.
+
+### Verificación
+
+- Web local: 9 usuarios, 1 proyecto docente, 1 inscripción de beneficiario.
+- Android: login `docente@duocuc.cl` muestra 2 proyectos y 3 eventos.
+- `POST_NOTIFICATIONS`, WorkManager y canal de sync siguen activos.
