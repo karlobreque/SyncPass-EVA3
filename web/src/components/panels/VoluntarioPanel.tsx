@@ -142,41 +142,41 @@ export function VoluntarioPanel() {
 
   return (
     <div className="w-full max-w-4xl mx-auto mt-6">
-      <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur rounded-2xl shadow-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800">
-          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">Panel Voluntario</h2>
-          <p className="text-xs text-zinc-500 mt-1">Eventos, scanner de asistencia y lista de inscritos.</p>
+      <div className="app-card overflow-hidden">
+        <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-[var(--border)]">
+          <h2 className="text-xl font-semibold text-[var(--text)]">Panel Voluntario</h2>
+          <p className="text-xs text-[var(--muted)] mt-1">Eventos, scanner de asistencia y lista de inscritos.</p>
         </div>
 
         {view === 'eventos' && (
-          <div className="px-6 py-5 space-y-3">
-            {loading && <p className="text-zinc-500 text-sm">Cargando...</p>}
-            {error && <p className="text-red-500 text-sm">Error al cargar datos: {error}</p>}
-            {!loading && eventos.length === 0 && <p className="text-zinc-500 text-sm">No hay eventos.</p>}
+          <div className="px-4 py-4 sm:px-6 sm:py-5 space-y-3">
+            {loading && <p className="text-[var(--muted)] text-sm">Cargando...</p>}
+            {error && <p className="text-[var(--danger)] text-sm">Error al cargar datos: {error}</p>}
+            {!loading && eventos.length === 0 && <p className="text-[var(--muted)] text-sm">No hay eventos.</p>}
             {eventos.map((e) => {
               const m = metricas[e.id_evento]
               return (
-                <div key={e.id_evento} className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
-                  <div className="font-medium text-zinc-900 dark:text-zinc-50">{e.nombre}</div>
-                  <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                <div key={e.id_evento} className="app-card-flat p-4">
+                  <div className="font-medium text-[var(--text)]">{e.nombre}</div>
+                  <div className="text-sm text-[var(--muted)]">
                     {new Date(e.fecha_inicio).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · {e.recinto ?? 'Sin sala'} · Cupos: {e.cupos_maximos}
                   </div>
                   {m && (
                     <div className="mt-2 flex gap-4 text-sm">
-                      <div className="text-slate-900 dark:text-slate-100">Asistentes: <span className="font-semibold text-green-600">{m.totalAsistencias}</span></div>
-                      <div className="text-slate-900 dark:text-slate-100">Faltantes: <span className="font-semibold text-amber-600">{m.totalInscritos - m.totalAsistencias}</span></div>
+                      <div className="text-[var(--text)]">Asistentes: <span className="font-semibold text-green-600">{m.totalAsistencias}</span></div>
+                      <div className="text-[var(--text)]">Faltantes: <span className="font-semibold text-amber-600">{m.totalInscritos - m.totalAsistencias}</span></div>
                     </div>
                   )}
                   <div className="mt-3 flex gap-2">
                     <button
                       onClick={() => { setSelectedEvento(e.id_evento); setView('inscritos') }}
-                      className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900"
+                      className="btn-primary text-sm"
                     >
                       Lista de inscritos
                     </button>
                     <button
                       onClick={() => { setSelectedEvento(e.id_evento); setView('scanner') }}
-                      className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-700"
+                      className="btn-primary text-sm"
                     >
                       Escanear QR
                     </button>
@@ -188,26 +188,26 @@ export function VoluntarioPanel() {
         )}
 
         {view === 'scanner' && selectedEv && (
-          <div className="px-6 py-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Escanear QR — {selectedEv.nombre}</h3>
-              <button onClick={() => setView('eventos')} className="text-sm text-zinc-500 hover:text-zinc-700">← Volver</button>
+          <div className="px-4 py-4 sm:px-6 sm:py-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold text-[var(--text)]">Escanear QR — {selectedEv.nombre}</h3>
+              <button onClick={() => setView('eventos')} className="text-sm text-[var(--muted)] hover:text-zinc-700">← Volver</button>
             </div>
             {!scanSuccess && <div id={scannerDivId} className="w-full max-w-sm mx-auto" />}
-            {!scanSuccess && scanResult && <p className="text-xs text-zinc-500 break-all">Último: {scanResult}</p>}
+            {!scanSuccess && scanResult && <p className="text-xs text-[var(--muted)] break-all">Último: {scanResult}</p>}
             {scanSuccess && (
               <div className="flex flex-col items-center justify-center py-6">
                 <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-4">
                   <span className="text-3xl text-green-600">✓</span>
                 </div>
-                <div className="bg-white rounded-xl border border-zinc-200 p-4 text-slate-900 whitespace-pre-line text-sm font-medium text-center shadow-lg">
+                <div className="app-card-flat p-4 text-[var(--text)] whitespace-pre-line text-sm font-medium text-center">
                   {scanStatus}
                 </div>
                 <p className="text-xs text-zinc-400 mt-4">Volviendo a la lista en 6 segundos...</p>
               </div>
             )}
             {!scanSuccess && scanStatus && (
-              <div className="bg-white rounded-xl border border-zinc-200 p-4 text-slate-900 whitespace-pre-line text-sm font-medium">
+              <div className="app-card-flat p-4 text-[var(--text)] whitespace-pre-line text-sm font-medium">
                 {scanStatus}
               </div>
             )}
@@ -215,26 +215,26 @@ export function VoluntarioPanel() {
         )}
 
         {view === 'inscritos' && selectedEv && (
-          <div className="px-6 py-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Inscritos — {selectedEv.nombre}</h3>
-              <button onClick={() => setView('eventos')} className="text-sm text-zinc-500 hover:text-zinc-700">← Volver</button>
+          <div className="px-4 py-4 sm:px-6 sm:py-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold text-[var(--text)]">Inscritos — {selectedEv.nombre}</h3>
+              <button onClick={() => setView('eventos')} className="text-sm text-[var(--muted)] hover:text-zinc-700">← Volver</button>
             </div>
             <button
               onClick={() => getInscripcionesByEvento(token!, selectedEv.id_evento).then(setInscritos)}
-              className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 text-sm"
+              className="btn-secondary text-sm"
             >
               Actualizar
             </button>
             <div className="space-y-2">
-              {inscritos.length === 0 && <p className="text-zinc-500 text-sm">Sin inscritos.</p>}
+              {inscritos.length === 0 && <p className="text-[var(--muted)] text-sm">Sin inscritos.</p>}
               {inscritos.map((i) => {
                 const asistio = !!i.asistencia && i.asistencia.estado_validacion === 'VALIDADA'
                 return (
-                  <div key={i.id_inscripcion} className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 flex items-center justify-between">
+                  <div key={i.id_inscripcion} className="app-card-flat p-3 flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div className="text-sm font-medium text-zinc-900 dark:text-zinc-50">{i.usuario?.nombre_mostrar ?? '-'}</div>
-                      <div className="text-xs text-zinc-500">{i.usuario?.correo ?? '-'} · {i.estado}</div>
+                      <div className="text-sm font-medium text-[var(--text)]">{i.usuario?.nombre_mostrar ?? '-'}</div>
+                      <div className="text-xs text-[var(--muted)]">{i.usuario?.correo ?? '-'} · {i.estado}</div>
                     </div>
                     <span className={"text-xs px-2 py-0.5 rounded-full " + (asistio ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400")}>
                       {asistio ? "Presente" : "Pendiente"}

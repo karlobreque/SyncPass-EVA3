@@ -67,13 +67,15 @@ Ver wireframes y trazabilidad en [MOCKUPS.md](../../mockups/MOCKUPS.md).
 | Autenticación y roles con AWS Cognito | **Implementado** | Login, grupos `cognito:groups`, restauración de sesión y paneles por rol. |
 | App 100% Kotlin | **Implementado** | Todo el código de la app está en Kotlin. |
 | Al menos 2 APIs nativas de Android | **Implementado** | Cámara (CameraX + ML Kit) y geolocalización (LocationManager). WorkManager como API de background. |
-| MVVM estricto | **Implementado** | ViewModels exponen `StateFlow`; pantallas solo observan estado y envían eventos; repositorio centraliza datos. |
+| MVVM estricto | **Implementado** | ViewModels exponen `StateFlow`; `LoginScreen` observa `LoginUiState`/`LoginViewModel`; repositorios centralizan datos. |
+| Login MVVM | **Implementado** | `AuthRepository`, `LoginUiState` y `LoginViewModel`; 5 pruebas unitarias. |
+| AAB firmado | **Implementado** | `signingConfigs` condicional y `app-release.aab` verificado con `jarsigner`. |
 | Persistencia local y offline-first | **Implementado** | Room 2.8.5, seed local y caché de proyectos/eventos/inscripciones/usuarios. |
 | Mecanismo explícito de sincronización | **Implementado** | Botón “Sincronizar ahora” en dashboard + contador de pendientes + WorkManager. |
 | `/docs/ARQUITECTURA.md` con C4 (C1, C2, C3) | **Implementado** | Diagramas Mermaid y explicación de contenedores/componentes. |
 | `/docs/ALCANCE.md` con RF, RNF, casos de uso y flujos | **Implementado** | Este documento + `REQUISITOS.md`. |
 | Mockups de todas las vistas y trazabilidad | **Implementado** | `../../mockups/MOCKUPS.md` con wireframes y estado por vista. |
-| Unit tests | **Implementado** | 73 pruebas JUnit Android + pruebas de integración y permisos del backend Spring Boot. |
+| Unit tests | **Implementado** | 78 pruebas JUnit Android + pruebas de integración y permisos del backend Spring Boot. |
 | Cobertura JaCoCo ≥ 30% | **Implementado** | 82,6% instrucciones y 94,1% líneas en el perímetro de dominio medido. |
 | Defensa individual | **Pendiente** | Preparar explicación de MVVM, offline-first, GPS y autenticación. |
 
@@ -110,15 +112,15 @@ El MVP se considera aceptado cuando:
 
 | Prioridad | Actividad | Resultado esperado |
 | --- | --- | --- |
-| Alta | Implementar API Spring Boot y desplegarla en EC2. | Cumplir el contenedor backend de la rúbrica. |
-| Alta | Configurar Supabase y validar el flujo remoto completo. | Sincronización real verificada. |
+| Alta | Desplegar el backend Spring Boot en la EC2 definitiva y alinear `RolesFilter`. | Cumplir el contenedor backend y la seguridad por rol. |
+| Alta | Aplicar la migración a Supabase con credenciales reales y validar el flujo completo. | Sincronización real verificada. |
 | Alta | Pruebas instrumentadas de GPS/cámara y sincronización. | Cobertura end-to-end. |
 | Media | Exportación de informes PDF/CSV. | Evidencia entregable a coordinación. |
 | Media | Notificaciones y recordatorios. | Mayor participación. |
 | Media | Panel de auditoría de asistencias. | Trazabilidad reforzada. |
 | Media | Sincronizar las coordenadas GPS configuradas desde la tarjeta con el esquema remoto. | Validación consistente entre dispositivos. |
-| Media | Consolidar la web local y decidir el backend compartido (Django único o Supabase/PostgREST). | Una sola fuente de datos para móvil y web. |
-| Media | Migrar la web de SQLite a PostgreSQL y agregar CI/E2E. | Web lista para datos compartidos. |
+| Media | Consolidar la web React (`../../web`) con el backend compartido. | Una sola fuente de datos para móvil y web. |
+| Media | Agregar CI/E2E para Android, web y backend. | Verificación automática en cada release. |
 | Baja | Mapas y sugerencia de recinto. | Mejor experiencia de configuración. |
 
 ## 9. Gestión de cambios de alcance

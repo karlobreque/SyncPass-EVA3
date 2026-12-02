@@ -208,21 +208,21 @@ export function DocentePanel() {
 
   return (
     <div className="w-full max-w-5xl mx-auto mt-6">
-      <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur rounded-2xl shadow-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-        <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800">
-          <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">Panel Docente</h2>
-          <p className="text-xs text-zinc-500 mt-1">Proyectos, eventos, métricas e informes.</p>
+      <div className="app-card overflow-hidden">
+        <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-[var(--border)]">
+          <h2 className="text-xl font-semibold text-[var(--text)]">Panel Docente</h2>
+          <p className="text-xs text-[var(--muted)] mt-1">Proyectos, eventos, métricas e informes.</p>
         </div>
 
-        <div className="flex border-b border-zinc-200 dark:border-zinc-800 flex-wrap">
+        <div className="pill-tabs mb-4">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
               className={`px-4 py-3 text-sm font-medium transition-colors ${
                 tab === t.id
-                  ? 'border-b-2 border-zinc-900 dark:border-zinc-50 text-zinc-900 dark:text-zinc-50'
-                  : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+                  ? 'pill-tab pill-tab-active'
+                  : 'pill-tab'
               }`}
             >
               {t.label}
@@ -230,79 +230,79 @@ export function DocentePanel() {
           ))}
         </div>
 
-        <div className="px-6 py-5">
-          {loading && <p className="text-zinc-500 text-sm">Cargando...</p>}
-          {error && <p className="text-red-500 text-sm">Error al cargar datos: {error}</p>}
+        <div className="px-4 py-4 sm:px-6 sm:py-5">
+          {loading && <p className="text-[var(--muted)] text-sm">Cargando...</p>}
+          {error && <p className="text-[var(--danger)] text-sm">Error al cargar datos: {error}</p>}
 
           {!loading && tab === 'proyectos' && (
             <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Proyectos</h3>
+              <div className="flex flex-wrap justify-between items-center gap-2">
+                <h3 className="font-semibold text-[var(--text)]">Proyectos</h3>
                 <button
                   onClick={() => setShowCreateProyecto((v) => !v)}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900"
+                  className="btn-primary text-sm"
                 >
                   {showCreateProyecto ? 'Cancelar' : '+ Crear proyecto'}
                 </button>
               </div>
 
               {showCreateProyecto && (
-                <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 space-y-3">
-                  <h4 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Nuevo proyecto</h4>
-                  <input value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Título" className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                  <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="Descripción" className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                  <div className="flex gap-2">
-                    <input type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                    <input type="date" value={fechaTermino} onChange={(e) => setFechaTermino(e.target.value)} className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
+                <div className="app-card-flat p-4 space-y-3">
+                  <h4 className="text-sm font-medium text-[var(--text-soft)]">Nuevo proyecto</h4>
+                  <input value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Título" className="app-input" />
+                  <textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="Descripción" className="app-input" />
+                  <div className="flex flex-wrap gap-2">
+                    <input type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} className="app-input flex-1" />
+                    <input type="date" value={fechaTermino} onChange={(e) => setFechaTermino(e.target.value)} className="app-input flex-1" />
                   </div>
-                  <button onClick={handleCreateProyecto} className="px-4 py-2 rounded-lg bg-zinc-900 text-white text-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900">
+                  <button onClick={handleCreateProyecto} className="btn-primary text-sm">
                     Crear proyecto
                   </button>
                 </div>
               )}
 
               <div className="grid gap-3">
-                {proyectos.length === 0 && <p className="text-zinc-500 text-sm">No tienes proyectos aún. Crea el primero.</p>}
+                {proyectos.length === 0 && <p className="text-[var(--muted)] text-sm">No tienes proyectos aún. Crea el primero.</p>}
                 {proyectos.map((p) => (
                   editingProyecto === p.id_proyecto ? (
-                    <div key={p.id_proyecto} className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 space-y-3">
-                      <input value={editPTitulo} onChange={(e) => setEditPTitulo(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                      <textarea value={editPDesc} onChange={(e) => setEditPDesc(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                      <div className="flex gap-2">
-                        <input type="date" value={editPInicio} onChange={(e) => setEditPInicio(e.target.value)} className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                        <input type="date" value={editPTermino} onChange={(e) => setEditPTermino(e.target.value)} className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
+                    <div key={p.id_proyecto} className="app-card-flat p-4 space-y-3">
+                      <input value={editPTitulo} onChange={(e) => setEditPTitulo(e.target.value)} className="app-input" />
+                      <textarea value={editPDesc} onChange={(e) => setEditPDesc(e.target.value)} className="app-input" />
+                      <div className="flex flex-wrap gap-2">
+                        <input type="date" value={editPInicio} onChange={(e) => setEditPInicio(e.target.value)} className="app-input flex-1" />
+                        <input type="date" value={editPTermino} onChange={(e) => setEditPTermino(e.target.value)} className="app-input flex-1" />
                       </div>
-                      <select value={editPEstado} onChange={(e) => setEditPEstado(e.target.value)} className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50">
+                      <select value={editPEstado} onChange={(e) => setEditPEstado(e.target.value)} className="app-input">
                         <option value="PLANIFICADO">PLANIFICADO</option>
                         <option value="EN_CURSO">EN_CURSO</option>
                         <option value="FINALIZADO">FINALIZADO</option>
                         <option value="CANCELADO">CANCELADO</option>
                       </select>
-                      <div className="flex gap-2">
-                        <button onClick={() => saveEditProyecto(p.id_proyecto)} className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900">Guardar</button>
-                        <button onClick={() => setEditingProyecto(null)} className="px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 text-sm hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200">Cancelar</button>
+                      <div className="flex flex-wrap gap-2">
+                        <button onClick={() => saveEditProyecto(p.id_proyecto)} className="btn-primary text-sm">Guardar</button>
+                        <button onClick={() => setEditingProyecto(null)} className="btn-secondary text-sm">Cancelar</button>
                       </div>
                     </div>
                   ) : (
-                    <div key={p.id_proyecto} className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
+                    <div key={p.id_proyecto} className="app-card-flat p-4">
                       <div className="flex items-start justify-between">
                         <div>
-                          <div className="font-medium text-zinc-900 dark:text-zinc-50">{p.titulo}</div>
-                          <div className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">{p.descripcion || 'Sin descripción'}</div>
-                          <div className="text-xs text-zinc-500 mt-2">
+                          <div className="font-medium text-[var(--text)]">{p.titulo}</div>
+                          <div className="text-sm text-[var(--muted)] mt-1">{p.descripcion || 'Sin descripción'}</div>
+                          <div className="text-xs text-[var(--muted)] mt-2">
                             {new Date(p.fecha_inicio).toLocaleDateString()} → {new Date(p.fecha_termino).toLocaleDateString()} · {p.estado}
                           </div>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                           <button
                             onClick={() => { setSelectedProyecto(p.id_proyecto); setTab('eventos') }}
-                            className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900"
+                            className="btn-primary text-sm"
                           >
                             Ver eventos
                           </button>
                           <button
                             onClick={() => startEditProyecto(p)}
-                            className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-700"
+                            className="btn-primary text-sm"
                           >
                             Editar
                           </button>
@@ -312,7 +312,7 @@ export function DocentePanel() {
                               const ok = await deleteProyecto(token!, p.id_proyecto)
                               if (ok) setProyectos((prev) => prev.filter((x) => x.id_proyecto !== p.id_proyecto))
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-sm hover:bg-red-700"
+                            className="btn-danger text-sm"
                           >
                             Eliminar
                           </button>
@@ -327,95 +327,95 @@ export function DocentePanel() {
 
           {!loading && tab === 'eventos' && (
             <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Eventos del proyecto</h3>
+              <div className="flex flex-wrap justify-between items-center gap-2">
+                <h3 className="font-semibold text-[var(--text)]">Eventos del proyecto</h3>
                 <button
                   onClick={() => setShowCreateEvento((v) => !v)}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900"
+                  className="btn-primary text-sm"
                 >
                   {showCreateEvento ? 'Cancelar' : '+ Crear evento'}
                 </button>
               </div>
 
               {showCreateEvento && (
-                <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 space-y-3">
-                  <h4 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Crear evento con QR</h4>
-                  <input value={evNombre} onChange={(e) => setEvNombre(e.target.value)} placeholder="Nombre del evento" className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                  <textarea value={evDescripcion} onChange={(e) => setEvDescripcion(e.target.value)} placeholder="Descripción" className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                  <div className="flex gap-2">
-                    <input type="datetime-local" value={evInicio} onChange={(e) => setEvInicio(e.target.value)} className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                    <input type="datetime-local" value={evTermino} onChange={(e) => setEvTermino(e.target.value)} className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
+                <div className="app-card-flat p-4 space-y-3">
+                  <h4 className="text-sm font-medium text-[var(--text-soft)]">Crear evento con QR</h4>
+                  <input value={evNombre} onChange={(e) => setEvNombre(e.target.value)} placeholder="Nombre del evento" className="app-input" />
+                  <textarea value={evDescripcion} onChange={(e) => setEvDescripcion(e.target.value)} placeholder="Descripción" className="app-input" />
+                  <div className="flex flex-wrap gap-2">
+                    <input type="datetime-local" value={evInicio} onChange={(e) => setEvInicio(e.target.value)} className="app-input flex-1" />
+                    <input type="datetime-local" value={evTermino} onChange={(e) => setEvTermino(e.target.value)} className="app-input flex-1" />
                   </div>
-                  <div className="flex gap-2">
-                    <input type="number" value={evCupos} onChange={(e) => setEvCupos(Number(e.target.value))} placeholder="Cupos" className="w-24 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                    <input value={evRecinto} onChange={(e) => setEvRecinto(e.target.value)} placeholder="Recinto/Sala" className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
+                  <div className="flex flex-wrap gap-2">
+                    <input type="number" value={evCupos} onChange={(e) => setEvCupos(Number(e.target.value))} placeholder="Cupos" className="app-input w-24" />
+                    <input value={evRecinto} onChange={(e) => setEvRecinto(e.target.value)} placeholder="Recinto/Sala" className="app-input flex-1" />
                   </div>
-                  <button onClick={handleCreateEvento} className="px-4 py-2 rounded-lg bg-zinc-900 text-white text-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900">
+                  <button onClick={handleCreateEvento} className="btn-primary text-sm">
                     Crear evento
                   </button>
                 </div>
               )}
 
               <div className="space-y-3">
-                {eventos.length === 0 && <p className="text-zinc-500 text-sm">No hay eventos en este proyecto.</p>}
+                {eventos.length === 0 && <p className="text-[var(--muted)] text-sm">No hay eventos en este proyecto.</p>}
                 {eventos.map((e) => {
                   const m = metricas[e.id_evento]
                   if (editingEvento === e.id_evento) {
                     return (
-                      <div key={e.id_evento} className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 space-y-3">
-                        <input value={editENombre} onChange={(ev) => setEditENombre(ev.target.value)} placeholder="Nombre" className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                        <textarea value={editEDesc} onChange={(ev) => setEditEDesc(ev.target.value)} placeholder="Descripción" className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                        <div className="flex gap-2">
-                          <input type="datetime-local" value={editEInicio} onChange={(ev) => setEditEInicio(ev.target.value)} className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                          <input type="datetime-local" value={editETermino} onChange={(ev) => setEditETermino(ev.target.value)} className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
+                      <div key={e.id_evento} className="app-card-flat p-4 space-y-3">
+                        <input value={editENombre} onChange={(ev) => setEditENombre(ev.target.value)} placeholder="Nombre" className="app-input" />
+                        <textarea value={editEDesc} onChange={(ev) => setEditEDesc(ev.target.value)} placeholder="Descripción" className="app-input" />
+                        <div className="flex flex-wrap gap-2">
+                          <input type="datetime-local" value={editEInicio} onChange={(ev) => setEditEInicio(ev.target.value)} className="app-input flex-1" />
+                          <input type="datetime-local" value={editETermino} onChange={(ev) => setEditETermino(ev.target.value)} className="app-input flex-1" />
                         </div>
-                        <div className="flex gap-2">
-                          <input type="number" value={editECupos} onChange={(ev) => setEditECupos(Number(ev.target.value))} placeholder="Cupos" className="w-24 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
-                          <input value={editERecinto} onChange={(ev) => setEditERecinto(ev.target.value)} placeholder="Recinto/Sala" className="flex-1 px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50" />
+                        <div className="flex flex-wrap gap-2">
+                          <input type="number" value={editECupos} onChange={(ev) => setEditECupos(Number(ev.target.value))} placeholder="Cupos" className="app-input w-24" />
+                          <input value={editERecinto} onChange={(ev) => setEditERecinto(ev.target.value)} placeholder="Recinto/Sala" className="app-input flex-1" />
                         </div>
-                        <select value={editEEstado} onChange={(ev) => setEditEEstado(ev.target.value)} className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50">
+                        <select value={editEEstado} onChange={(ev) => setEditEEstado(ev.target.value)} className="app-input">
                           <option value="PROGRAMADO">PROGRAMADO</option>
                           <option value="EN_CURSO">EN_CURSO</option>
                           <option value="FINALIZADO">FINALIZADO</option>
                           <option value="CANCELADO">CANCELADO</option>
                         </select>
-                        <div className="flex gap-2">
-                          <button onClick={() => saveEditEvento(e.id_evento)} className="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900">Guardar</button>
-                          <button onClick={() => setEditingEvento(null)} className="px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 text-sm hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200">Cancelar</button>
+                        <div className="flex flex-wrap gap-2">
+                          <button onClick={() => saveEditEvento(e.id_evento)} className="btn-primary text-sm">Guardar</button>
+                          <button onClick={() => setEditingEvento(null)} className="btn-secondary text-sm">Cancelar</button>
                         </div>
                       </div>
                     )
                   }
                   return (
-                    <div key={e.id_evento} className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
-                      <div className="font-medium text-zinc-900 dark:text-zinc-50">{e.nombre}</div>
-                      <div className="text-sm text-zinc-600 dark:text-zinc-400">
+                    <div key={e.id_evento} className="app-card-flat p-4">
+                      <div className="font-medium text-[var(--text)]">{e.nombre}</div>
+                      <div className="text-sm text-[var(--muted)]">
                         {new Date(e.fecha_inicio).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · {e.recinto ?? 'Sin sala'} · Cupos: {e.cupos_maximos}
                       </div>
                       {m && (
-                        <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
-                          <div className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-2">
-                            <div className="text-xs text-zinc-500">Asistencia</div>
-                            <div className="font-semibold text-zinc-900 dark:text-zinc-50">{m.totalAsistencias}/{m.totalInscritos} ({m.porcentajeAsistencia}%)</div>
+                        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
+                          <div className="bg-[var(--surface-alt)] rounded-lg p-2">
+                            <div className="text-xs text-[var(--muted)]">Asistencia</div>
+                            <div className="font-semibold text-[var(--text)]">{m.totalAsistencias}/{m.totalInscritos} ({m.porcentajeAsistencia}%)</div>
                           </div>
-                          <div className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-2">
-                            <div className="text-xs text-zinc-500">Encuestas</div>
-                            <div className="font-semibold text-zinc-900 dark:text-zinc-50">{m.encuestasRespondidas}/{m.totalInscritos} ({m.porcentajeEncuestas}%)</div>
+                          <div className="bg-[var(--surface-alt)] rounded-lg p-2">
+                            <div className="text-xs text-[var(--muted)]">Encuestas</div>
+                            <div className="font-semibold text-[var(--text)]">{m.encuestasRespondidas}/{m.totalInscritos} ({m.porcentajeEncuestas}%)</div>
                           </div>
-                          <div className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-2">
-                            <div className="text-xs text-zinc-500">Satisfacción</div>
-                            <div className="font-semibold text-zinc-900 dark:text-zinc-50">{m.satisfaccionPromedio}/4</div>
+                          <div className="bg-[var(--surface-alt)] rounded-lg p-2">
+                            <div className="text-xs text-[var(--muted)]">Satisfacción</div>
+                            <div className="font-semibold text-[var(--text)]">{m.satisfaccionPromedio}/4</div>
                           </div>
-                          <div className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-2">
-                            <div className="text-xs text-zinc-500">Comentarios</div>
-                            <div className="font-semibold text-zinc-900 dark:text-zinc-50">{m.comentarios.length}</div>
+                          <div className="bg-[var(--surface-alt)] rounded-lg p-2">
+                            <div className="text-xs text-[var(--muted)]">Comentarios</div>
+                            <div className="font-semibold text-[var(--text)]">{m.comentarios.length}</div>
                           </div>
                         </div>
                       )}
                       {m && m.comentarios.length > 0 && (
                         <div className="mt-3">
-                          <div className="text-xs font-medium text-zinc-500 mb-1">Comentarios:</div>
-                          <ul className="text-xs text-zinc-600 dark:text-zinc-400 space-y-1">
+                          <div className="text-xs font-medium text-[var(--muted)] mb-1">Comentarios:</div>
+                          <ul className="text-xs text-[var(--muted)] space-y-1">
                             {m.comentarios.map((c, i) => <li key={i}>• {c}</li>)}
                           </ul>
                         </div>
@@ -423,13 +423,13 @@ export function DocentePanel() {
                       <div className="mt-3 flex gap-2">
                         <button
                           onClick={() => setQrEvento(qrEvento === e.id_evento ? null : e.id_evento)}
-                          className="text-xs px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200"
+                          className="btn-secondary text-xs"
                         >
                           {qrEvento === e.id_evento ? 'Ocultar QR' : 'Ver QR'}
                         </button>
                         <button
                           onClick={() => startEditEvento(e)}
-                          className="text-xs px-2 py-1 rounded-md bg-blue-600 text-white hover:bg-blue-700"
+                          className="btn-primary text-xs"
                         >
                           Editar
                         </button>
@@ -439,7 +439,7 @@ export function DocentePanel() {
                             const ok = await deleteEvento(token!, e.id_evento)
                             if (ok) setEventos((prev) => prev.filter((x) => x.id_evento !== e.id_evento))
                           }}
-                          className="text-xs px-2 py-1 rounded-md bg-red-600 text-white hover:bg-red-700"
+                          className="btn-danger text-xs"
                         >
                           Eliminar
                         </button>
@@ -468,15 +468,15 @@ export function DocentePanel() {
 
             return (
               <div className="space-y-4">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Informes de impacto</h3>
+                <div className="flex flex-wrap items-center justify-between gap-2 flex-wrap gap-2">
+                  <h3 className="font-semibold text-[var(--text)]">Informes de impacto</h3>
                   {proyectos.length > 1 && (
                     <div className="flex items-center gap-2">
-                      <label className="text-sm text-zinc-500">Proyecto:</label>
+                      <label className="text-sm text-[var(--muted)]">Proyecto:</label>
                       <select
                         value={selectedProyecto ?? ''}
                         onChange={(e) => setSelectedProyecto(Number(e.target.value))}
-                        className="px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50 text-sm"
+                        className="app-input text-sm"
                       >
                         {proyectos.map((p) => (
                           <option key={p.id_proyecto} value={p.id_proyecto}>{p.titulo}</option>
@@ -486,35 +486,35 @@ export function DocentePanel() {
                   )}
                 </div>
 
-                <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 space-y-2">
-                  <h4 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Resumen del proyecto</h4>
-                  <p className="text-xs text-zinc-500 mb-2">{proyecto?.titulo ?? 'Selecciona un proyecto'}</p>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
-                    <div className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-2">
-                      <div className="text-xs text-zinc-500">Eventos</div>
-                      <div className="font-semibold text-zinc-900 dark:text-zinc-50">{eventos.length}</div>
+                <div className="app-card-flat p-4 space-y-2">
+                  <h4 className="text-sm font-medium text-[var(--text-soft)]">Resumen del proyecto</h4>
+                  <p className="text-xs text-[var(--muted)] mb-2">{proyecto?.titulo ?? 'Selecciona un proyecto'}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
+                    <div className="bg-[var(--surface-alt)] rounded-lg p-2">
+                      <div className="text-xs text-[var(--muted)]">Eventos</div>
+                      <div className="font-semibold text-[var(--text)]">{eventos.length}</div>
                     </div>
-                    <div className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-2">
-                      <div className="text-xs text-zinc-500">Inscritos</div>
-                      <div className="font-semibold text-zinc-900 dark:text-zinc-50">{totalInscritos}</div>
+                    <div className="bg-[var(--surface-alt)] rounded-lg p-2">
+                      <div className="text-xs text-[var(--muted)]">Inscritos</div>
+                      <div className="font-semibold text-[var(--text)]">{totalInscritos}</div>
                     </div>
-                    <div className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-2">
-                      <div className="text-xs text-zinc-500">Asistencias</div>
-                      <div className="font-semibold text-zinc-900 dark:text-zinc-50">{totalAsistencias}</div>
+                    <div className="bg-[var(--surface-alt)] rounded-lg p-2">
+                      <div className="text-xs text-[var(--muted)]">Asistencias</div>
+                      <div className="font-semibold text-[var(--text)]">{totalAsistencias}</div>
                     </div>
-                    <div className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-2">
-                      <div className="text-xs text-zinc-500">Encuestas</div>
-                      <div className="font-semibold text-zinc-900 dark:text-zinc-50">{totalEncuestas}</div>
+                    <div className="bg-[var(--surface-alt)] rounded-lg p-2">
+                      <div className="text-xs text-[var(--muted)]">Encuestas</div>
+                      <div className="font-semibold text-[var(--text)]">{totalEncuestas}</div>
                     </div>
                   </div>
-                  <div className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-2 text-sm">
-                    <div className="text-xs text-zinc-500">Satisfacción promedio</div>
-                    <div className="font-semibold text-zinc-900 dark:text-zinc-50">{promedio}/4</div>
+                  <div className="bg-[var(--surface-alt)] rounded-lg p-2 text-sm">
+                    <div className="text-xs text-[var(--muted)]">Satisfacción promedio</div>
+                    <div className="font-semibold text-[var(--text)]">{promedio}/4</div>
                   </div>
                   {comentarios.length > 0 && (
                     <div className="mt-2">
-                      <div className="text-xs font-medium text-zinc-500 mb-1">Comentarios:</div>
-                      <ul className="text-xs text-zinc-600 dark:text-zinc-400 space-y-1">
+                      <div className="text-xs font-medium text-[var(--muted)] mb-1">Comentarios:</div>
+                      <ul className="text-xs text-[var(--muted)] space-y-1">
                         {comentarios.map((c, i) => <li key={i}>• {c}</li>)}
                       </ul>
                     </div>
@@ -522,10 +522,10 @@ export function DocentePanel() {
                 </div>
 
                 <textarea
-                  className="w-full min-h-[160px] px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-zinc-900 dark:text-zinc-50"
+                  className="app-input min-h-[160px]"
                   placeholder="Redacta aquí el informe de impacto del proyecto..."
                 />
-                <button className="px-4 py-2 rounded-lg bg-zinc-900 text-white text-sm hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900">
+                <button className="btn-primary text-sm">
                   Guardar informe
                 </button>
               </div>
