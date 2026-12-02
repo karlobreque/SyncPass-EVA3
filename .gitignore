@@ -29,3 +29,6 @@ Thumbs.db
 *.apk
 *.aab
 *.ap_
+
+# Credenciales locales: nunca versionar
+docs/comun/CREDENCIALES.md
