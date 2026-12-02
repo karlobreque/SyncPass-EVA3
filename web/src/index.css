@@ -1,55 +1,158 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/* Permite que las clases dark: de Tailwind respondan a data-theme. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ============================================================
+   Tema SyncPass · espejo de android/.../ui/theme/Color.kt
+   ============================================================ */
 @theme {
   --font-sans: "Montserrat", "Segoe UI", system-ui, -apple-system, sans-serif;
+
   --color-primary: #ff5c5c;
   --color-primary-dark: #ee5253;
   --color-primary-light: #ff8a80;
   --color-secondary: #2c2d35;
+  --color-secondary-deep: #1a1b22;
   --color-accent: #4a90d9;
+  --color-success: #159a63;
+  --color-warning: #b9770e;
+  --color-danger: #d64545;
+
+  --color-bg: #eef0f3;
   --color-surface: #ffffff;
-  --color-surface-alt: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-text: #1e293b;
-  --color-text-muted: #64748b;
-  --color-success: #16a34a;
-  --color-warning: #d97706;
-  --color-danger: #dc2626;
+  --color-surface-alt: #f6f7f9;
+  --color-border: #e8eaef;
+  --color-ink: #1a1d26;
+  --color-ink-soft: #3f4453;
+  --color-muted: #8b91a1;
+
+  --color-primary-soft: #fff0ee;
+  --color-success-soft: #e8f7ef;
+  --color-warning-soft: #fff5e6;
+  --color-info-soft: #ecf2ff;
+  --color-danger-soft: #fdecec;
 }
 
 :root {
   font-family: var(--font-sans);
-  line-height: 1.6;
+  line-height: 1.55;
   font-weight: 400;
   color-scheme: light;
-  --bg-mesh: radial-gradient(ellipse at 20% 80%, #2b4a3f 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 20%, #d48a73 0%, transparent 45%),
-    radial-gradient(ellipse at 50% 30%, #8c5270 0%, transparent 40%),
-    radial-gradient(ellipse at 80% 60%, #30486b 0%, transparent 50%),
-    linear-gradient(135deg, #1a1b22 0%, #2c2d35 100%);
+  --brand: #ff5c5c;
+  --brand-dark: #ee5253;
+  --brand-light: #ff8a80;
+  --secondary: #2c2d35;
+  --secondary-deep: #1a1b22;
+  --accent: #4a90d9;
+  --bg: #eef0f3;
+  --surface: #ffffff;
+  --surface-alt: #f6f7f9;
+  --border: #e8eaef;
+  --text: #1a1d26;
+  --text-soft: #3f4453;
+  --muted: #8b91a1;
+  --primary-soft: #fff0ee;
+  --success: #159a63;
+  --warning: #b9770e;
+  --danger: #d64545;
+  --success-soft: #e8f7ef;
+  --warning-soft: #fff5e6;
+  --info-soft: #ecf2ff;
+  --danger-soft: #fdecec;
+  --shadow-card: 0 18px 45px -28px rgba(16, 24, 40, .28), 0 2px 6px rgba(16, 24, 40, .04);
+}
+
+/* Paleta oscura: espejo de DarkColorScheme de Android. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --brand: #ff8a80;
+  --brand-dark: #ff6b6b;
+  --brand-light: #ffb4ab;
+  --secondary: #f4f5f8;
+  --secondary-deep: #0d0f14;
+  --bg: #12141a;
+  --surface: #1b1d25;
+  --surface-alt: #232630;
+  --border: #333743;
+  --text: #f4f5f8;
+  --text-soft: #d5d8e0;
+  --muted: #a5aab8;
+  --primary-soft: #3b1717;
+  --success: #6ee7b7;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --success-soft: #123b2a;
+  --warning-soft: #3b2a12;
+  --info-soft: #1e3a8a;
+  --danger-soft: #3b1717;
+  --shadow-card: 0 20px 55px -32px rgba(0, 0, 0, .85), 0 2px 8px rgba(0, 0, 0, .35);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
-  background: var(--bg-mesh);
+  overflow-x: hidden;
+  color: var(--text);
+  background:
+    radial-gradient(900px 500px at 8% -8%, rgba(255, 92, 92, .10), transparent 60%),
+    radial-gradient(700px 420px at 100% 0%, rgba(74, 144, 217, .08), transparent 55%),
+    var(--bg);
   background-attachment: fixed;
-  color: #ffffff;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#root {
-  min-height: 100vh;
+[data-theme="dark"] body {
+  background:
+    radial-gradient(900px 500px at 8% -8%, rgba(255, 138, 128, .08), transparent 60%),
+    radial-gradient(700px 420px at 100% 0%, rgba(74, 144, 217, .06), transparent 55%),
+    var(--bg);
 }
 
-/* Scrollbar sutil */
+[data-theme="dark"] .app-header {
+  background: rgba(27, 29, 37, .94);
+}
+
+[data-theme="dark"] .login-brand {
+  background:
+    radial-gradient(600px 420px at 18% 12%, rgba(255, 92, 92, .14), transparent 55%),
+    linear-gradient(155deg, #171922, #0d0f14);
+}
+
+/* Chips de estado con clases Tailwind heredadas */
+[data-theme="dark"] .bg-green-100 {
+  background: var(--success-soft) !important;
+}
+[data-theme="dark"] .text-green-700,
+[data-theme="dark"] .text-green-600 {
+  color: var(--success) !important;
+}
+[data-theme="dark"] .bg-amber-100 {
+  background: var(--warning-soft) !important;
+}
+[data-theme="dark"] .text-amber-700 {
+  color: var(--warning) !important;
+}
+[data-theme="dark"] .bg-green-50 {
+  background: var(--success-soft) !important;
+}
+[data-theme="dark"] .border-green-200 {
+  border-color: #1f5a43 !important;
+}
+
+/* Scrollbar sutil, como el mockup */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -58,24 +161,288 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 4px;
+  background: rgba(26, 29, 38, .16);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(26, 29, 38, .28);
 }
 
-/* Focus visible accesible */
 :focus-visible {
-  outline: 2px solid #ff5c5c;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
-/* Utilidades */
+/* ============================================================
+   Componentes base compartidos con Android / mockups
+   ============================================================ */
+.app-bg {
+  min-height: 100vh;
+  background: transparent;
+}
+
+.app-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.app-card-flat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.app-header {
+  background: rgba(255, 255, 255, .94);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #ff7a70, var(--brand), var(--brand-dark));
+  color: #fff;
+  border-radius: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px -8px rgba(238, 82, 83, .55);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  border-radius: 12px;
+  padding: .625rem 1rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .12s ease;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: linear-gradient(145deg, #ff6b6b, var(--brand-dark));
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(238, 82, 83, .7);
+}
+.btn-primary:hover {
+  filter: brightness(.96);
+}
+.btn-primary:active {
+  transform: scale(.99);
+}
+.btn-primary:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--text-soft);
+  border-color: var(--border);
+}
+.btn-secondary:hover {
+  background: #eef0f3;
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: #f7d4d4;
+}
+.btn-danger:hover {
+  background: #fbdcdc;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--border);
+}
+.btn-ghost:hover {
+  background: var(--surface-alt);
+  color: var(--text-soft);
+}
+
+.app-input,
+.app-select,
+select.app-input,
+textarea.app-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: .625rem .75rem;
+  color: var(--text);
+  font: inherit;
+  font-size: .8125rem;
+  outline: none;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.app-input::placeholder,
+textarea.app-input::placeholder {
+  color: var(--muted);
+}
+.app-input:focus,
+.app-select:focus,
+select.app-input:focus,
+textarea.app-input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(255, 92, 92, .14);
+}
+
+.pill-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  padding: .25rem;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.pill-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem .9rem;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: .8125rem;
+  font-weight: 600;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pill-tab:hover {
+  color: var(--text-soft);
+}
+.pill-tab-active {
+  background: var(--surface);
+  color: var(--brand-dark);
+  box-shadow: 0 2px 8px -2px rgba(16, 24, 40, .16);
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  font-size: .6875rem;
+  font-weight: 600;
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+.status-chip-success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.status-chip-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.status-chip-warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: .9rem;
+  box-shadow: 0 8px 22px -20px rgba(16, 24, 40, .35);
+}
+.metric-card .metric-label {
+  font-size: .625rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-weight: 700;
+  color: var(--muted);
+}
+.metric-card .metric-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  color: var(--text);
+  margin-top: .2rem;
+}
+
 .text-gradient {
   background: linear-gradient(135deg, #ff5c5c, #ff8a80);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+/* Login: panel oscuro del mockup + tarjeta clara de Android */
+.login-brand {
+  background:
+    radial-gradient(600px 420px at 18% 12%, rgba(255, 92, 92, .18), transparent 55%),
+    linear-gradient(155deg, var(--secondary), var(--secondary-deep));
+  color: #fff;
+}
+.login-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  color: #d7dae1;
+  font-size: .78rem;
+  line-height: 1.5;
+}
+.login-feature svg {
+  flex: none;
+  margin-top: .15rem;
+  color: #7bd8a4;
+}
+
+/* ============================================================
+   Responsive: móviles y tablets
+   ============================================================ */
+@media (max-width: 640px) {
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .btn-ghost {
+    white-space: normal;
+  }
+
+  .pill-tabs {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pill-tab {
+    flex: 0 0 auto;
+  }
+
+  .app-card {
+    border-radius: 16px;
+  }
+
+  .app-header .brand-mark {
+    flex: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-header {
+    position: sticky;
+  }
 }

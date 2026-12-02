@@ -1,8 +1,8 @@
 # Avances del proyecto
 
-> **Última actualización:** 2026-11-30
+> **Última actualización:** 2026-12-02
 > **Registro rápido de sesiones:** [`REGISTRO.md`](REGISTRO.md).
-> **Estado:** MVP funcional en modo local/demo, compilado y con pruebas unitarias en verde.
+> **Estado:** MVP `1.9.0` con backend Spring Boot, web React, Login MVVM y AAB firmado; pruebas unitarias en verde.
 > **Alcance de este informe:** qué se encontró, qué se implementó, cómo se verificó y qué queda pendiente para la entrega y la defensa.
 
 ---
@@ -15,16 +15,19 @@ El proyecto pasó de un cliente Android que dependía por completo de Supabase a
 | --- | --- |
 | Compilación debug | Correcta (`:app:assembleDebug`) |
 | APK generado | `app/build/outputs/apk/debug/app-debug.apk` (~37 MB) |
-| Pruebas unitarias | 73 ejecutadas, 0 fallos, 0 errores |
+| Pruebas unitarias | 78 ejecutadas, 0 fallos, 0 errores |
 | Cobertura JaCoCo (dominio) | 82,6% instrucciones · 78,6% ramas · 94,1% líneas |
-| Código principal | 53 archivos Kotlin · 12.719 líneas |
-| Código de pruebas | 11 archivos Kotlin · 1.128 líneas |
-| Documentación | 14 documentos + presentación HTML interactiva |
+| Código principal | 60 archivos Kotlin · 13.128 líneas |
+| Código de pruebas | 12 archivos Kotlin · 1.263 líneas |
+| Documentación | 14 documentos + mockups + transcripciones de guías |
 | Inyección de dependencias | Hilt 2.60.1 · `SyncPassApplication` · módulos Room/red/repositorio |
-| Web local (proyecto hermano) | Django 5.2 + Tailwind · `0.3.0` · 23 pruebas · SQLite |
+| Backend | Spring Boot `backend/` · contrato `/api/supabase/...` · H2 local / Supabase |
+| Web (`web/`) | React 19 + TypeScript + Vite + Tailwind · login Cognito |
 | Modo local | Operativo con seed ficticio y fallbacks del repositorio |
-| Etapa actual | **Pruebas locales:** se validan reglas y CRUD en Room antes de integrar Supabase |
-| Modo remoto | Supabase **offline** por ahora; integración y sincronización planificadas para una fase posterior |
+| Etapa actual | **Integración:** backend local verificado (17/17), API desplegada probada con los cinco roles |
+| Modo remoto | API Spring Boot + Supabase; falta cerrar credenciales de la base y desplegar `RolesFilter` |
+| Entrega firmada | AAB `1.9.0` firmado y verificado (`jar verified`) |
+| Login | `LoginViewModel` + `LoginUiState` + `AuthRepository` (MVVM) |
 | Captura de fechas | Selectores Material 3 + validación término ≥ inicio |
 | Responsables | Docentes y voluntarios por proyecto/evento (`responsable_cache`) + historial |
 | Ubicación GPS del evento | Configurable desde la tarjeta: ubicación actual o enlace de Google Maps |
@@ -33,6 +36,14 @@ El proyecto pasó de un cliente Android que dependía por completo de Supabase a
 | Perfiles demo | 22 usuarios, formato “Rol - Nombre Apellido” y correos `@syncpass.cl` |
 | Saludo personalizado | “Hola, Nombre” en los cuatro paneles |
 | Modo oscuro | Selector Automático/Claro/Oscuro persistente |
+
+### 1.1 Últimos cambios (`1.9.0`, 2026-12-02)
+
+- Login migrado a MVVM: la pantalla observa `LoginUiState` y delega en `LoginViewModel`; `AuthRepository` envuelve Cognito y se inyecta con Hilt.
+- AAB firmado con `signingConfigs` condicional; keystore y credenciales fuera de Git.
+- Backend Spring Boot con contrato compartido con la web, seguridad Cognito y autorización por rol.
+- Mockups y guías movidos a la raíz del monorepositorio (`mockups/`, `docs/guias/`).
+- 78 pruebas unitarias y 5 pruebas nuevas de `LoginViewModel`.
 
 ---
 

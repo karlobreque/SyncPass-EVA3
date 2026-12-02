@@ -2,8 +2,8 @@
 
 Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculación con el medio, inscripción de beneficiarios, acreditación de asistencia mediante QR y validación de presencia por GPS.
 
-> **Estado del entregable:** MVP funcional en modo local/demo. Todos los paneles operan con datos ficticios almacenados en Room. La integración remota con Supabase se activa automáticamente al configurar credenciales; la capa Spring Boot/EC2 está planificada y documentada, pero no forma parte del código de este repositorio.
-> **Versión actual:** `1.8.1` · rama `v3.1` · tag `v3.1`.
+> **Estado del entregable:** MVP `1.9.0` con Login MVVM, AAB firmado, backend Spring Boot (`../backend`) y web React en `../../web`. La app funciona en modo local/demo con Room y se sincroniza con la API cuando está configurada; Supabase queda como persistencia remota del backend.
+> **Versión actual:** `1.9.0` · rama `main` · tag `v1.9.0`.
 
 ---
 
@@ -46,6 +46,18 @@ Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculaci�
 
 APK generado en `app/build/outputs/apk/debug/app-debug.apk`.
 
+### Generar el AAB firmado
+
+Configurar `keystore.properties` a partir de `keystore.properties.example` y ejecutar:
+
+```bash
+./gradlew :app:bundleRelease
+jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+```
+
+AAB generado en `app/build/outputs/bundle/release/app-release.aab`. El keystore
+real no se versiona.
+
 ### Ver los mockups
 
 Abrir en el navegador:
@@ -64,17 +76,19 @@ El archivo incluye un toggle **Android / Web** y los QR se generan en el navegad
 ```
 
 Reporte HTML: `app/build/reports/jacoco/jacocoDebugUnitTestReport/html/index.html`.
+Estado actual: **78 pruebas**, 0 fallos; 82,6% instrucciones y 94,1% líneas en
+el perímetro de dominio medido.
 
 ---
 
 ## 3. Modo local/demo
 
-Si `SUPABASE_URL` y `SUPABASE_ANON_KEY` están vacíos (situación actual), la app:
+Si `SUPABASE_URL` y `SUPABASE_ANON_KEY` están vacíos, la app:
 
 1. Siembra datos ficticios en Room la primera vez que arranca.
-2. Permite iniciar sesión desde el bloque **Acceso rápido de demostración**.
+2. Permite iniciar sesión desde el bloque **Acceso rápido de demostración** o con una cuenta Cognito.
 3. Ejecuta altas, bajas, modificaciones, inscripciones, QR, asistencia, encuestas e informes contra la base local.
-4. Encola las operaciones en `pending_action` para sincronizarlas cuando exista backend remoto.
+4. Envía asistencias y encuestas a la API Spring Boot (`API_BASE_URL`) y conserva la cola `pending_action` para reintentos offline.
 
 ### Cuentas de demostración
 
@@ -115,6 +129,7 @@ Las cuentas institucionales de Cognito siguen disponibles desde el formulario no
 - Perfiles demo con formato **Rol - Nombre Apellido** y correos corporativos `@syncpass.cl`.
 - Saludo personalizado con el nombre del perfil en los cuatro paneles.
 - Modo oscuro con selector **Automático / Claro / Oscuro**, persistente entre sesiones.
+- El tema claro/oscuro se comparte visualmente con la web (`web/docs/DISENO.md`) y los mockups.
 - Gestión de usuarios y roles (administrador), con visibilidad global solo para el administrador.
 - CRUD de proyectos y eventos (docente), con responsables docentes/voluntarios, historial de asignaciones, región, comuna, radio cerrado y validación del período del proyecto.
 - Aislamiento por docente: cada docente ve solo sus proyectos y eventos; cada voluntario, solo sus eventos asignados.

@@ -9,15 +9,15 @@ la web `web/`).
 
 ## Requisitos
 
-- JDK 11 o superior (probado con JDK 25).
-- Android SDK con `compileSdk 37` y la imagen del emulador instalada (el AVD `Pixel_4` usa API 33 x86_64).
+- JDK 17 o superior (probado con JDK 27).
+- Android SDK con `compileSdk 37` y una imagen de emulador instalada (API 37 o superior recomendada).
 - KVM habilitado en Linux (`/dev/kvm`) para aceleración del emulador.
 
 ## Configuración de Supabase
 
 La app necesita `SUPABASE_URL` y `SUPABASE_ANON_KEY`. Puedes definirlas de cualquiera de estas formas:
 
-1. En `SyncPass-Movil/local.properties`:
+1. En `android/local.properties`:
 
 ```properties
 SUPABASE_URL=https://tu-proyecto.supabase.co
@@ -42,11 +42,12 @@ Luego compila de nuevo (`Build > Rebuild Project` o `./gradlew assembleDebug`).
 - WorkManager reintenta la cola en segundo plano cada 15 minutos y al encolar un registro nuevo.
 - El Dashboard muestra cuántos registros quedan pendientes.
 
-## Modo de pruebas local
+## Modo local y backend
 
-- La etapa actual trabaja con **Room** para validar reglas de negocio y CRUD.
-- **Supabase está offline** por ahora; la app opera con datos ficticios locales.
-- Cuando el modelo de Supabase esté disponible se agregará la sincronización de proyectos, eventos, responsables e historial.
+- Room es la fuente local: reglas, CRUD, caché y cola `pending_action`.
+- La API Spring Boot (`backend/`) recibe asistencias y encuestas; se configura con `API_BASE_URL`.
+- Supabase queda como persistencia remota del backend; si no hay credenciales, la app opera con datos ficticios locales.
+- El Dashboard muestra el estado de sincronización y los pendientes.
 
 ## Proyecto hermano y demo
 
@@ -77,8 +78,9 @@ Luego compila de nuevo (`Build > Rebuild Project` o `./gradlew assembleDebug`).
 
 ## Arquitectura
 
-- Los paneles usan ViewModels (`DocenteViewModel`, `VoluntarioViewModel`, `BeneficiarioViewModel`, `AdminViewModel`) y `StateFlow`.
-- **Hilt** inyecta el repositorio, Room y el cliente HTTP; los ViewModels se obtienen con `hiltViewModel()`.
+- Los paneles usan ViewModels (`LoginViewModel`, `DocenteViewModel`, `VoluntarioViewModel`, `BeneficiarioViewModel`, `AdminViewModel`) y `StateFlow`.
+- **Hilt** inyecta repositorios, Room y clientes HTTP; los ViewModels se obtienen con `hiltViewModel()`.
+- `AuthRepository` envuelve AWS Cognito; `LoginScreen` solo observa `LoginUiState`.
 - `SyncPassRepository` es una interfaz (`domain/repository`) con implementación en `data/repository`.
 - La implementación centraliza la caché Room y la capa remota `SupabaseDataSource` (Retrofit).
 - Room expone `Flow` para que proyectos, eventos, inscripciones e inscritos se actualicen sin recargar manualmente.
@@ -93,12 +95,20 @@ Después del login con Cognito, la app lee `cognito:groups` y muestra el panel c
 - **Voluntario:** eventos, lista de inscritos y escáner QR de asistencia.
 - **Beneficiario:** información personal, inscripción a eventos, pase QR y encuesta de satisfacción.
 
-## Compilar y ejecutar
+## Compilar, probar y firmar
 
 ```bash
-./gradlew assembleDebug   # genera el APK
-./gradlew installDebug    # lo instala en el dispositivo/emulador conectado
-~/Android/Sdk/emulator/emulator -avd Pixel_4   # arrancar el emulador (si no está corriendo)
+./gradlew assembleDebug          # APK debug
+./gradlew testDebugUnitTest      # 78 pruebas unitarias
+./gradlew jacocoDebugUnitTestReport
+./gradlew bundleRelease          # AAB firmado (requiere keystore.properties)
+./gradlew installDebug           # instalar en el dispositivo/emulador
+```
+
+AAB: `app/build/outputs/bundle/release/app-release.aab`.
+Verificar la firma con `jarsigner -verify` y `keytool -printcert -jarfile`.
+
+```bash
 ~/Android/Sdk/platform-tools/adb shell am start -n cl.kcorp.syncpass/.MainActivity
 ```
 

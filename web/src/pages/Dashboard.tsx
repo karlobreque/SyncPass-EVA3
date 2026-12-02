@@ -19,38 +19,39 @@ export function Dashboard() {
     'Usuario'
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-10 bg-[#2c2d35]/70 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-orange-400 flex items-center justify-center">
-              <span className="text-white font-bold text-sm">S</span>
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-white leading-tight">SyncPass</h1>
-              <p className="text-xs text-white/50">{role} · {name}</p>
+    <div className="app-bg min-h-screen">
+      <header className="app-header sticky top-0 z-10">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="brand-mark h-9 w-9 text-sm">S</div>
+            <div className="min-w-0">
+              <h1 className="text-lg font-bold leading-tight text-[var(--text)]">SyncPass</h1>
+              <p className="max-w-[52vw] truncate text-xs text-[var(--muted)] sm:max-w-none">{role} · {name}</p>
             </div>
           </div>
-          <button
-            onClick={() => {
-              auth.removeUser().then(() => {
-                window.location.href = logoutUrl
-              })
-            }}
-            className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-white/10 text-white text-sm hover:bg-white/20 transition-colors border border-white/10"
-          >
-            Salir
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="status-chip status-chip-success hidden sm:inline-flex">{role}</span>
+            <button
+              onClick={() => {
+                auth.removeUser().then(() => {
+                  window.location.href = logoutUrl
+                })
+              }}
+              className="btn-ghost py-1.5 text-xs"
+            >
+              Salir
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-6">
+      <main className="mx-auto max-w-6xl px-3 py-5 sm:px-4 sm:py-6">
         {role === 'Administrador' && <AdminPanel />}
         {role === 'Docente' && <DocentePanel />}
         {role === 'Voluntario' && <VoluntarioPanel />}
         {role === 'Beneficiario' && <BeneficiarioPanel />}
         {role === 'Desconocido' && (
-          <div className="text-center text-slate-500 mt-10">
+          <div className="mt-10 text-center text-[var(--muted)]">
             No se reconoció tu rol. Contacta al administrador.
           </div>
         )}
