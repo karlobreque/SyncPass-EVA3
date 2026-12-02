@@ -5,10 +5,9 @@
 > Fecha de revisión: 2026-12-02. Evidencia: código del monorepositorio
 > `SyncPass-EVA3`, no solo la documentación.
 >
-> **Actualización en curso:** rama `feature/login-mvvm-aab` con respaldo en
-> `respaldo/pre-login-mvvm` y tag `v1.9.0-pre-login`. Se están implementando
-> Login MVVM y firma AAB; al terminar se actualizan los estados de las guías 01
-> y 04.
+> **Actualización 2026-12-02:** Login MVVM y firma AAB implementados en la rama
+> `feature/login-mvvm-aab`, con respaldo en `respaldo/pre-login-mvvm` y tag
+> `v1.9.0-pre-login`. La versión de la app queda en `1.9.0`.
 
 ## 1. Guía 00a — Documentación del proyecto
 
@@ -35,17 +34,18 @@ enlacen a los documentos actuales.
 | Actividad | Estado | Evidencia / observación |
 | --- | --- | --- |
 | Formulario Compose + Material 3 | ✅ | `ui/login/LoginScreen.kt` |
-| Validación de email/contraseña | ✅ | Validaciones en `LoginScreen.kt` |
+| Validación de email/contraseña | ✅ | Validaciones en `LoginViewModel.kt` |
 | Estado de carga, error y ver contraseña | ✅ | `isLoading`, `errorMessage`, `passwordVisible` |
 | Variables de entorno / sin credenciales en duro | 🟡 | `app/build.gradle.kts` lee `local.properties` y `../web/.env`; no hay plugin `.env` |
 | DTO + `AuthApiService` con Retrofit | ❌ | Se reemplazó por AWS Cognito SDK (`CognitoAuthManager`) |
-| `AuthRepository` de dominio | ❌ | La autenticación va directo del Composable al manager |
-| `LoginUiState` + `LoginViewModel` | ❌ | El estado vive en `remember` dentro de `LoginScreen` |
+| `AuthRepository` de dominio | ✅ | `data/auth/AuthRepository.kt` + `DefaultAuthRepository` con Hilt |
+| `LoginUiState` + `LoginViewModel` | ✅ | `ui/login/LoginUiState.kt` y `LoginViewModel.kt`; `LoginScreen` solo observa estado |
 | Persistencia de sesión | 🟡 | La sesión la persiste el SDK de Cognito; no se usa DataStore |
 | Login institucional real | ✅ | Probado con Cognito: admin, docente, docente2, voluntario y beneficiario |
 
-**Brecha principal:** para cumplir MVVM estricto, extraer `LoginViewModel`,
-`LoginUiState` y un `AuthRepository` que envuelva `CognitoAuthManager`.
+**Adaptación:** la guía usa un endpoint REST `/api/auth/login`; el proyecto usa
+AWS Cognito (requisito de la rúbrica). La frontera `AuthRepository` permite
+cambiar de proveedor sin tocar la UI.
 
 ---
 
@@ -86,23 +86,22 @@ JVM (mappers, reglas y un ViewModel con repositorio falso).
 
 | Actividad | Estado | Evidencia / observación |
 | --- | --- | --- |
-| Crear keystore de subida | ❌ | No hay `.jks` ni carpeta `keystore/` |
-| `keystore.properties` fuera de Git | ❌ | No existe |
-| `signingConfigs` en `app/build.gradle.kts` | ❌ | Solo existe bloque `release` sin firma |
-| Generar `bundleRelease` | ❌ | Solo se ha generado APK debug |
-| Verificar firma con `jarsigner`/`keytool` | ❌ | Pendiente |
+| Crear keystore de subida | ✅ | `app/keystore/upload-keystore.jks` (local, ignorado por Git) |
+| `keystore.properties` fuera de Git | ✅ | `keystore.properties` local + `keystore.properties.example` versionado |
+| `signingConfigs` en `app/build.gradle.kts` | ✅ | Configuración condicional: si no hay keystore, el build no se rompe |
+| Generar `bundleRelease` | ✅ | `app/build/outputs/bundle/release/app-release.aab` (~17 MB) |
+| Verificar firma con `jarsigner`/`keytool` | ✅ | `jar verified`; certificado `CN=SyncPass EVA3` |
 | Subir a Google Play | ❌ | Fuera del alcance inmediato |
 
-**Qué falta para cerrar la guía:**
+**Nota:** el keystore generado es de **demostración** y no se commitea. Para una
+publicación real hay que reemplazarlo por la clave de subida definitiva.
 
-1. Generar el keystore (con datos reales del responsable).
-2. Crear `keystore.properties` y añadirlo a `.gitignore`.
-3. Configurar `signingConfigs` y `buildTypes.release`.
-4. Ejecutar `./gradlew :app:bundleRelease`.
-5. Verificar la huella del AAB contra el keystore.
-
-No se generó el keystore porque requiere nombre, organización, contraseñas y
-alias que debe definir el responsable de la entrega.
+```bash
+# Repetir la firma
+cd android
+./gradlew :app:bundleRelease
+jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+```
 
 ---
 
@@ -141,13 +140,23 @@ Dashboard y documentar 2–3 ADR.
 
 | Prioridad | Tarea | Impacto |
 | --- | --- | --- |
-| Alta | Firmar AAB (guía 04) | Entregable de Play/entrega final |
-| Alta | Extraer `LoginViewModel` + `LoginUiState` + `AuthRepository` | Cumple MVVM estricto en Login |
+| Alta | Reemplazar el keystore demo por la clave real de entrega | Publicación en Play |
 | Media | Añadir `NavHost` para Login/Home | Alinea la guía 02 y mejora navegación |
 | Media | DataStore para sesión/tema | Elimina estado en memoria y `SharedPreferences` |
 | Media | ADTs en los UiState principales | Menos estados imposibles |
 | Baja | Multi-módulo `core/features` | Refactor grande, poca ganancia inmediata |
 | Baja | `AGENTS.md` + ADR | Mejora el trabajo con IA y la defensa |
+
+## 9. Verificación de esta iteración (2026-12-02)
+
+| Comando / evidencia | Resultado |
+| --- | --- |
+| `./gradlew :app:compileDebugKotlin --offline` | ✅ |
+| `./gradlew :app:testDebugUnitTest --offline` | ✅ incluye `LoginViewModelTest` |
+| `./gradlew :app:bundleRelease` | ✅ AAB firmado |
+| `jarsigner -verify app-release.aab` | ✅ `jar verified` |
+| `keytool -printcert -jarfile app-release.aab` | ✅ `CN=SyncPass EVA3` |
+| Gitflow | `develop`, `feature/login-mvvm-aab`, tag `v1.9.0-pre-login` |
 
 > Para la defensa: poder explicar **por qué** se usó Cognito en vez de un
 > `/api/auth/login` propio, y **cómo** funciona la sincronización offline, vale

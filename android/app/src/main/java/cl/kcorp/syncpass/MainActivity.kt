@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
-import cl.kcorp.syncpass.data.auth.CognitoAuthManager
+import cl.kcorp.syncpass.data.auth.AuthRepository
 import cl.kcorp.syncpass.data.auth.DemoAuth
 import cl.kcorp.syncpass.data.auth.JwtUtils
 import cl.kcorp.syncpass.data.auth.SessionTokenStore
@@ -28,10 +28,15 @@ import cl.kcorp.syncpass.ui.theme.SyncPassTheme
 import cl.kcorp.syncpass.ui.theme.ThemeMode
 import cl.kcorp.syncpass.ui.theme.ThemePreferences
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.withTimeoutOrNull
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var authRepository: AuthRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         SyncScheduler.schedule(applicationContext)
@@ -59,7 +64,6 @@ class MainActivity : ComponentActivity() {
             }
 
             SyncPassTheme(darkTheme = darkTheme) {
-                val authManager = remember { CognitoAuthManager(this@MainActivity) }
                 var session by remember { mutableStateOf<UserSession?>(null) }
                 var restoringSession by remember { mutableStateOf(true) }
 
@@ -67,9 +71,9 @@ class MainActivity : ComponentActivity() {
                     SessionTokenStore.set(session?.tokens?.accessToken)
                 }
 
-                LaunchedEffect(authManager) {
+                LaunchedEffect(authRepository) {
                     val restored = withTimeoutOrNull(5_000) {
-                        authManager.restoreSession()?.getOrNull()
+                        authRepository.restoreSession()?.getOrNull()
                     }
                     session = restored?.let { JwtUtils.session(it) }
                     restoringSession = false
@@ -98,7 +102,7 @@ class MainActivity : ComponentActivity() {
                     else -> DashboardScreen(
                         session = current,
                         onLogout = {
-                            authManager.signOut()
+                            authRepository.signOut()
                             session = null
                             viewModelStore.clear()
                         },
