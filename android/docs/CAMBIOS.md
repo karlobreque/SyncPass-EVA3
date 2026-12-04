@@ -89,8 +89,15 @@
 | Backend detenido en emulador | ✅ Aviso “Sin conexión · Room” y datos del seed local visibles. |
 | Login móvil | ✅ Solo Cognito; sin bloque de acceso rápido. |
 | Proyecto creado desde la web | ✅ Visible en Android (`ProjectBeta1` + `eventobeta1`). |
-| Evento creado desde la web (UI real) | ✅ Visible en Android (Docente) y en Android (Voluntario), también tras pulsar “Actualizar” sin reiniciar la sesión. |
+| Evento creado desde la web (UI real) | ✅ Visible en Android (Docente) y en Android (Voluntario), también tras pulsar "Actualizar" sin reiniciar la sesión. |
+| Proyecto creado en Android | ✅ Visible en la web de Vercel. |
 | Perfiles demo `@syncpass.cl` | ✅ Se mantienen en Room y no se mezclan con usuarios del backend. |
+
+### Corregido (disponibilidad del backend)
+
+| Problema | Causa | Corrección |
+| --- | --- | --- |
+| En el despliegue real la app declaraba el backend caído y se quedaba en Room | La sonda solo miraba `/actuator/health`, que con Cognito + API Gateway no está expuesto (500) o exige token (401/403) | `RemoteAvailability` cae a un endpoint de datos cuando el health no sirve como señal y acepta 401/403 como "responde" |
 
 ### Nota
 
