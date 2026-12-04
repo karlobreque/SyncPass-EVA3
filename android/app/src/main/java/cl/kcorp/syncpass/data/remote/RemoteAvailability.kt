@@ -70,7 +70,7 @@ class DefaultRemoteAvailability @Inject constructor(
             }
 
             val alcanzable = withTimeoutOrNull(HEALTH_TIMEOUT_MS) {
-                runCatching { api.health().isSuccessful }.getOrDefault(false)
+                sondeaAlcance()
             } ?: false
 
             lastCheckAt = ahora
@@ -78,6 +78,30 @@ class DefaultRemoteAvailability @Inject constructor(
             _status.value = if (alcanzable) RemoteStatus.ONLINE else RemoteStatus.OFFLINE
             alcanzable
         }
+    }
+
+    /**
+     * Comprueba que el backend responde.
+     *
+     * No basta con mirar `/actuator/health`: en el despliegue con Cognito y
+     * API Gateway ese endpoint puede no estar expuesto (404/500) o exigir
+     * token (401/403). En ambos casos el backend **sí** está vivo, así que se
+     * cae a un endpoint de datos que existe en todos los entornos. Solo un 5xx
+     * en la sonda de datos (o un fallo de red) se considera caída real.
+     */
+    private suspend fun sondeaAlcance(): Boolean {
+        val salud = runCatching { api.health() }.getOrNull() ?: return false
+        if (salud.isSuccessful) return true
+        // El backend responde pero exige token: está arriba.
+        if (salud.code() == 401 || salud.code() == 403) return true
+        // El actuator no está expuesto en este despliegue: se prueba con datos.
+        if (salud.code() == 404 || salud.code() == 500) return sondeaConDatos()
+        return false
+    }
+
+    private suspend fun sondeaConDatos(): Boolean {
+        val datos = runCatching { api.roles() }.getOrNull() ?: return false
+        return datos.isSuccessful || datos.code() == 401 || datos.code() == 403
     }
 
     override fun markUnreachable() {

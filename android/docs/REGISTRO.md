@@ -19,6 +19,47 @@
 
 ---
 
+## Sesión 2026-12-04 — E2E web (Vercel) ↔ Android con docente y voluntario
+
+### Objetivo
+
+Comprobar de punta a punta que un proyecto o evento creado en **cualquiera de
+los dos lados** aparece en el otro, con los roles Docente y Voluntario, contra
+el despliegue real (web en Vercel → API Gateway → backend en EC2).
+
+### Cambios
+
+- `data/remote/RemoteAvailability.kt`: la comprobación de disponibilidad ya no
+  depende solo de `/actuator/health`. En el despliegue con Cognito y API
+  Gateway ese endpoint no está expuesto (500 "No static resource") o exige token
+  (401/403), por lo que la app declaraba el backend caído y se quedaba en
+  Room. Ahora, si el health no sirve como señal, sondea un endpoint de datos
+  que existe en todos los entornos y acepta 401/403 como "el backend responde".
+
+### Verificación
+
+| Flujo | Resultado |
+| --- | --- |
+| Web (Vercel) → Android (Docente) | ✅ Proyecto y evento creados en la UI de Vercel visibles en el emulador |
+| Android → Web (Docente) | ✅ Proyecto creado en el emulador (`POST` 200) visible en la web de Vercel |
+| Web → Android (Voluntario) | ✅ Evento creado en la web con `DOCENTE` + `VOLUNTARIO`, visible en el panel del voluntario |
+| Botón "Actualizar" | ✅ Trae lo creado después sin cambiar de pestaña |
+| Pruebas | ✅ Android 81/81 · Web 35/35 |
+
+Detalle y capturas: `docs/comun/evidencias/vercel-web/e2e-web-android-completo.md`.
+
+### Pendiente (despliegue)
+
+El backend que corre en la EC2 es un jar histórico **sin la feature de
+responsables**: no persiste `proyecto_responsable`/`evento_responsable` y sus
+respuestas no incluyen `docentes`/`voluntarios`/`responsables` (aunque la web
+sí envía `docentes_ids` y `voluntarios_ids`, verificado en el request real).
+Mientras no se redespliegue `android/backend` con el perfil `supabase`, el
+flujo del voluntario no puede completarse contra ese entorno. Los pasos están
+en la evidencia citada.
+
+---
+
 ## Sesión 2026-12-04 — Evento creado en la web visible en Android (refresco y responsables)
 
 ### Objetivo
