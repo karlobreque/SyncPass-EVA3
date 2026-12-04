@@ -24,7 +24,7 @@
 | ID | Prioridad | Pendiente | Criterio de cierre | Evidencia esperada |
 | --- | --- | --- | --- | --- |
 | P-05 | 🟡 | Capturar el health del servicio en EC2. El proceso ya está identificado: `cursos-0.1-SNAPSHOT.jar` (PID 2345, `:8080`). | `curl -s http://localhost:8080/api/health` responde `{"service":"cursos-api","status":"UP"}`. | `ec2-health.png` |
-| P-06 | ⚪ | Crear la unidad `syncpass-api.service` para tener `systemctl status`. | `systemctl status syncpass-api` en `active (running)`. | `ec2-servicio.png` |
+| P-06 | ⚪ | Crear la unidad `syncpass-api.service` para tener `systemctl status`. Se automatiza con `tools/instalar_unidad_syncpass.sh` (deja el secreto en `/etc/syncpass/syncpass.env`, 600). | `systemctl status syncpass-api` en `active (running)`. | `ec2-servicio.png` |
 | P-07 | 🟡 | Actualizar las capturas de Supabase después de cargar datos y habilitar RLS. | Capturas coherentes con P-01…P-03. | `supabase-*.png` |
 | P-08 | ⚪ | Verificar que la ruta `/api/health` del gateway siga respondiendo tras cualquier redeploy. | `GET /api/health` vía gateway responde `UP`. | `api-gateway-health.txt` |
 
