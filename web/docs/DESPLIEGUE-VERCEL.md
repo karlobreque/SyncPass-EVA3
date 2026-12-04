@@ -46,7 +46,10 @@ Se embeben en el bundle, así que **cambiarlas exige redesplegar**.
 | `VITE_COGNITO_USER_POOL_ID` | `us-east-1_lLYEkDgbK` | No (valor por defecto) |
 | `VITE_COGNITO_CLIENT_ID` | `5hd36m6qsssbl237dmalv18pv1` | No (valor por defecto) |
 | `VITE_COGNITO_DOMAIN` | `https://us-east-1llyekdgbk.auth.us-east-1.amazoncognito.com` | No (valor por defecto) |
-| `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` | — | No: solo utilidad legacy; si faltan, la web avisa en pantalla y sigue operando. |
+| `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` | `https://clxhnjoxszyzdhcjhxru.supabase.co` y la clave *publishable* del proyecto `syncpass4.0` | No: solo utilidad legacy. Los paneles leen la API, no Supabase directo. |
+
+> La clave *publishable* es pública a propósito (viaja en el bundle); la
+> protection real la da RLS y el backend, que es quien escribe en la base.
 
 Plantilla en [`web/.env.example`](../.env.example).
 
@@ -94,6 +97,12 @@ App clients → `5hd36m6qsssbl237dmalv18pv1`**:
   - `https://syncpasscl.vercel.app/`
   - `https://<tu-dominio-personalizado>/` (si usas uno)
 - **Allowed sign-out URLs** → agregar las mismas URLs.
+
+> **Ojo con la URL que muestra la CLI.** `vercel deploy` imprime una
+> `https://syncpass-<hash>-<cuenta>.vercel.app` que **cambia en cada
+> despliegue**. Registrarla no sirve: el alias de producción
+> (`https://syncpasscl.vercel.app/`) es el que usa la gente y el que hay que
+> autorizar. Si el login falla con `redirect_mismatch`, casi siempre es eso.
 
 Verificación rápida del enlistado (si devuelve `redirect_mismatch`, todavía
 falta registrarlo):
@@ -149,6 +158,22 @@ Lista de control:
 | Panel Docente | Proyectos y eventos de la API |
 | Panel Voluntario | Solo los eventos donde es responsable |
 | Panel Beneficiario | Eventos e inscripciones |
+| Cliente Supabase en el bundle | `VITE_SUPABASE_URL` y la clave *publishable* embebidas; `GET https://clxhnjoxszyzdhcjhxru.supabase.co/rest/v1/rol` responde 200 |
+
+### Datos del proyecto Supabase
+
+| Dato | Valor |
+| --- | --- |
+| Proyecto | `syncpass4.0` |
+| Project ref | `clxhnjoxszyzdhcjhxru` |
+| URL | `https://clxhnjoxszyzdhcjhxru.supabase.co` |
+| Tipo de clave | `publishable` (pública, va en el bundle) |
+| Esquema | `web/supabase/schema.sql`, `web/supabase/rls.sql`, `web/supabase/reset.sql` |
+
+La base la escribe el **backend**, no el navegador: para que los datos de la
+web terminen en Supabase, el backend debe arrancar con el perfil `supabase`
+(ver `android/backend/.env.example` con `SUPABASE_DB_URL`,
+`SUPABASE_DB_USER` y `SUPABASE_DB_PASSWORD`).
 
 ## 9. Problemas frecuentes
 
