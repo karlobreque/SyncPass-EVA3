@@ -6,8 +6,11 @@ import { QRCodeSVG } from 'qrcode.react'
 import {
   getOrCreateUsuario, getProyectosByCoordinador, createProyecto, updateProyecto, deleteProyecto,
   getEventosByProyecto, createEvento, updateEvento, deleteEvento, getMetricasEvento,
-  type Proyecto, type Evento, type MetricasEvento, type Usuario,
+  getDocentes, getVoluntarios,
+  type Proyecto, type Evento, type MetricasEvento, type Usuario, type Responsable,
 } from '../../lib/syncpassApi'
+import { REGIONES, comunasDe } from '../../lib/ubicacionesChile'
+import { ResponsablesMultiSelect } from '../molecules/ResponsablesMultiSelect'
 
 type Tab = 'proyectos' | 'eventos' | 'informes'
 
@@ -42,6 +45,8 @@ export function DocentePanel() {
   const [descripcion, setDescripcion] = useState('')
   const [fechaInicio, setFechaInicio] = useState('')
   const [fechaTermino, setFechaTermino] = useState('')
+  const [pDocentesIds, setPDocentesIds] = useState<number[]>([])
+  const [pVoluntariosIds, setPVoluntariosIds] = useState<number[]>([])
   const [showCreateProyecto, setShowCreateProyecto] = useState(false)
 
   // edición proyecto
@@ -59,7 +64,17 @@ export function DocentePanel() {
   const [evTermino, setEvTermino] = useState('')
   const [evCupos, setEvCupos] = useState(25)
   const [evRecinto, setEvRecinto] = useState('')
+  const [evDireccion, setEvDireccion] = useState('')
+  const [evRegion, setEvRegion] = useState<string | null>(null)
+  const [evComuna, setEvComuna] = useState<string | null>(null)
+  const [evRadio, setEvRadio] = useState(100)
+  const [evDocentesIds, setEvDocentesIds] = useState<number[]>([])
+  const [evVoluntariosIds, setEvVoluntariosIds] = useState<number[]>([])
   const [showCreateEvento, setShowCreateEvento] = useState(false)
+
+  /** Docentes y voluntarios disponibles para asignar (igual que en el móvil). */
+  const [docentes, setDocentes] = useState<Responsable[]>([])
+  const [voluntarios, setVoluntarios] = useState<Responsable[]>([])
 
   // edición evento
   const [editingEvento, setEditingEvento] = useState<number | null>(null)
@@ -72,6 +87,31 @@ export function DocentePanel() {
   const [editEEstado, setEditEEstado] = useState('PROGRAMADO')
 
   const [qrEvento, setQrEvento] = useState<number | null>(null)
+
+  useEffect(() => {
+    let mounted = true
+    async function load() {
+      setLoading(true)
+      setError(null)
+      if (!token) { setLoading(false); return }
+      try {
+        // Docentes y voluntarios disponibles: el backend solo los expone a
+        // usuarios autenticados, no hace falta ser administrador.
+        const [ds, vs] = await Promise.all([
+          getDocentes(token).catch(() => [] as Responsable[]),
+          getVoluntarios(token).catch(() => [] as Responsable[]),
+        ])
+        if (mounted) {
+          setDocentes(ds)
+          setVoluntarios(vs)
+        }
+      } catch (e) {
+        if (mounted) setError((e as Error).message)
+      }
+    }
+    if (token) load()
+    return () => { mounted = false }
+  }, [token])
 
   useEffect(() => {
     let mounted = true
@@ -117,6 +157,8 @@ export function DocentePanel() {
 
   const handleCreateProyecto = async () => {
     if (!usuario || !token || !titulo || !fechaInicio || !fechaTermino) return
+    // Si no se elige ningun docente, el creador queda como responsable.
+    const docentesSel = pDocentesIds.length > 0 ? pDocentesIds : [usuario.id_usuario]
     const p = await createProyecto(token, {
       titulo,
       descripcion: descripcion || null,
@@ -125,15 +167,16 @@ export function DocentePanel() {
       estado: 'PLANIFICADO',
       id_unidad: 1,
       id_area: 1,
-      // El creador queda como docente responsable: sin esto el proyecto no
-      // tiene responsables y Android no lo muestra en el panel del docente.
-      docentes_ids: [usuario.id_usuario],
-      voluntarios_ids: [],
+      // Responsables: sin esto el proyecto no tiene docentes ni voluntarios
+      // y Android no lo muestra en el panel del docente ni del voluntario.
+      docentes_ids: docentesSel,
+      voluntarios_ids: pVoluntariosIds,
     }, usuario.id_usuario)
     if (p) {
       setProyectos((prev) => [p, ...prev])
       setSelectedProyecto(p.id_proyecto)
       setTitulo(''); setDescripcion(''); setFechaInicio(''); setFechaTermino('')
+      setPDocentesIds([]); setPVoluntariosIds([])
       setShowCreateProyecto(false)
     }
   }
@@ -141,6 +184,14 @@ export function DocentePanel() {
   const handleCreateEvento = async () => {
     if (!selectedProyecto || !token || !evNombre || !evInicio || !evTermino) return
     const proyectoActual = proyectos.find((p) => p.id_proyecto === selectedProyecto)
+    // Si no se elige a nadie, el evento hereda los responsables del proyecto:
+    // asi el voluntario del proyecto ve tambien sus eventos.
+    const docentesSel = evDocentesIds.length > 0
+      ? evDocentesIds
+      : (proyectoActual?.docentes ?? []).map((d) => d.id_usuario)
+    const voluntariosSel = evVoluntariosIds.length > 0
+      ? evVoluntariosIds
+      : (proyectoActual?.voluntarios ?? []).map((v) => v.id_usuario)
     const e = await createEvento(token, {
       id_proyecto: selectedProyecto,
       nombre: evNombre,
@@ -149,20 +200,23 @@ export function DocentePanel() {
       fecha_termino: evTermino,
       cupos_maximos: evCupos,
       recinto: evRecinto || null,
-      direccion: null,
+      direccion: evDireccion || null,
+      region: evRegion || null,
+      comuna: evComuna || null,
       latitud: null,
       longitud: null,
-      radio_validacion_metros: 100,
+      radio_validacion_metros: evRadio,
       estado: 'PROGRAMADO',
-      // El evento hereda los responsables del proyecto (docente creador y
-      // voluntarios asignados). Sin esto el evento queda sin responsables y
-      // el voluntario no lo ve en Android.
-      docentes_ids: usuario ? [usuario.id_usuario] : [],
-      voluntarios_ids: (proyectoActual?.voluntarios ?? []).map((v) => v.id_usuario),
+      // Responsables: sin esto el evento queda sin responsables y el
+      // voluntario no lo ve en Android.
+      docentes_ids: docentesSel,
+      voluntarios_ids: voluntariosSel,
     })
     if (e) {
       setEventos((prev) => [...prev, e])
       setEvNombre(''); setEvDescripcion(''); setEvInicio(''); setEvTermino(''); setEvRecinto('')
+      setEvDireccion(''); setEvRegion(null); setEvComuna(null); setEvRadio(100)
+      setEvDocentesIds([]); setEvVoluntariosIds([])
       setQrEvento(e.id_evento)
       setShowCreateEvento(false)
     }
@@ -268,6 +322,18 @@ export function DocentePanel() {
                     <input type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} className="app-input flex-1" />
                     <input type="date" value={fechaTermino} onChange={(e) => setFechaTermino(e.target.value)} className="app-input flex-1" />
                   </div>
+                  <ResponsablesMultiSelect
+                    label="Docentes a cargo"
+                    items={docentes}
+                    selectedIds={pDocentesIds}
+                    onChange={setPDocentesIds}
+                  />
+                  <ResponsablesMultiSelect
+                    label="Voluntarios a cargo"
+                    items={voluntarios}
+                    selectedIds={pVoluntariosIds}
+                    onChange={setPVoluntariosIds}
+                  />
                   <button onClick={handleCreateProyecto} className="btn-primary text-sm">
                     Crear proyecto
                   </button>
@@ -369,7 +435,58 @@ export function DocentePanel() {
                   <div className="flex flex-wrap gap-2">
                     <input type="number" value={evCupos} onChange={(e) => setEvCupos(Number(e.target.value))} placeholder="Cupos" className="app-input w-24" />
                     <input value={evRecinto} onChange={(e) => setEvRecinto(e.target.value)} placeholder="Recinto/Sala" className="app-input flex-1" />
+                    <input value={evDireccion} onChange={(e) => setEvDireccion(e.target.value)} placeholder="Dirección" className="app-input flex-1" />
                   </div>
+                  <div className="flex flex-wrap gap-2">
+                    <select
+                      value={evRegion ?? ''}
+                      onChange={(e) => {
+                        const nueva = e.target.value || null
+                        setEvRegion(nueva)
+                        // Si la comuna no pertenece a la nueva region, se limpia.
+                        if (evComuna && !comunasDe(nueva).includes(evComuna)) setEvComuna(null)
+                      }}
+                      className="app-input flex-1"
+                    >
+                      <option value="">Selecciona la región</option>
+                      {REGIONES.map((r) => (
+                        <option key={r} value={r}>{r}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={evComuna ?? ''}
+                      onChange={(e) => setEvComuna(e.target.value || null)}
+                      className="app-input flex-1"
+                      disabled={!evRegion}
+                    >
+                      <option value="">{evRegion ? 'Selecciona la comuna' : 'Primero elige la región'}</option>
+                      {comunasDe(evRegion).map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={evRadio}
+                      onChange={(e) => setEvRadio(Number(e.target.value))}
+                      className="app-input w-40"
+                      title="Radio de validación GPS"
+                    >
+                      {[100, 200, 300, 400, 500].map((r) => (
+                        <option key={r} value={r}>{r} m</option>
+                      ))}
+                    </select>
+                  </div>
+                  <ResponsablesMultiSelect
+                    label="Docentes a cargo"
+                    items={docentes}
+                    selectedIds={evDocentesIds}
+                    onChange={setEvDocentesIds}
+                  />
+                  <ResponsablesMultiSelect
+                    label="Voluntarios a cargo"
+                    items={voluntarios}
+                    selectedIds={evVoluntariosIds}
+                    onChange={setEvVoluntariosIds}
+                  />
                   <button onClick={handleCreateEvento} className="btn-primary text-sm">
                     Crear evento
                   </button>
