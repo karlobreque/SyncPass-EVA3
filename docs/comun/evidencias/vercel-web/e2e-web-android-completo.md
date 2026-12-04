@@ -57,32 +57,64 @@ evento: #10 "E2E Evento Voluntario 063723" proy=2
 | `android-evento-web.png` | Evento creado en la web visible en el panel del docente de Android (flujo Web → Android). |
 | `android-voluntario-evento.png` | Evento `E2E Evento Voluntario 063723` creado en la web, visible en el panel del **voluntario** en Android. |
 
-## 5. Pendiente del lado del despliegue
+## 5. Despliegue del backend con la feature de responsables
 
-El backend que corre en la EC2 es un **jar histórico** (`cursos-0.1-SNAPSHOT.jar`)
-que **no persiste responsables**: sus respuestas no incluyen `docentes`,
-`voluntarios` ni `responsables`, y la web sí envía `docentes_ids`/`voluntarios_ids`
-(verificado en el request real). Mientras no se redespliegue el backend del
-repositorio (`android/backend`) con el perfil `supabase`, el flujo del
-**voluntario** no puede completarse contra ese entorno.
+El backend que corre en la EC2 era un jar histórico (`cursos-0.1-SNAPSHOT.jar`)
+**sin la feature de responsables**: no persistía `proyecto_responsable`/
+`evento_responsable` y sus respuestas no incluían `docentes`, `voluntarios` ni
+`responsables` (aunque la web sí enviaba `docentes_ids`/`voluntarios_ids`).
 
-Pasos sugeridos:
+Se resolvió en el backend real (`D:\proye5.0-syncpass\fs2-api-main`, proyecto
+Spring Boot `com.duoc.cursos`):
+
+| Cambio | Detalle |
+| --- | --- |
+| Tablas | `proyecto_responsable` y `evento_responsable` (las crea Hibernate con `ddl-auto: update`) |
+| Contrato | `Proyecto.docentes` / `Proyecto.voluntarios` y `Evento.responsables` con `id_usuario`, `nombre`, `correo`, `rol` |
+| Entrada | `docentes_ids` y `voluntarios_ids` al crear o actualizar (proyecto y evento) |
+| Herencia | Un evento sin responsables hereda los de su proyecto |
+| Por defecto | Un proyecto sin ids deja al coordinador como docente responsable |
+
+Dos detalles que costaron tiempo y conviene no repetir:
+
+1. Los ids de entrada **no** pueden llevar `@JsonIgnore`: con esa anotación
+   Jackson ignora la propiedad y nunca llega al setter (por eso solo se
+   guardaba el coordinador por defecto). Va `@JsonProperty(access = WRITE_ONLY)`.
+2. Con `orphanRemoval = true` en la colección inversa, si la colección del padre
+   no se sincroniza con las filas nuevas, Hibernate las borra al hacer flush.
+
+Despliegue en la EC2 (`ec2-100-56-227-171.compute-1.amazonaws.com`, usuario
+`ec2-user`):
 
 ```bash
-# 1) Backend actualizado
-cd android/backend && ./gradlew bootJar
-scp build/libs/*.jar ec2:/opt/syncpass/syncpass-api.jar
-
-# 2) En la EC2: perfil supabase (ver android/backend/.env.example)
-SPRING_PROFILES_ACTIVE=supabase
-SUPABASE_DB_URL=jdbc:postgresql://<pooler>:5432/postgres?sslmode=require
-SUPABASE_DB_USER=postgres
-SUPABASE_DB_PASSWORD=<password de la base>
-
-# 3) Migracion aditiva en Supabase (crea proyecto_responsable y evento_responsable)
-#    android/backend/src/main/resources/db/migracion_eva3.sql
-
-# 4) Reiniciar el servicio y verificar
-curl -s -H "Authorization: Bearer <token>" http://<host>:8080/api/supabase/proyectos | head -c 400
-#    debe incluir "docentes" y "voluntarios"
+./gradlew bootJar
+scp -i miclaveweb.pem build/libs/cursos-0.0.1-SNAPSHOT.jar \
+  ec2-user@ec2-100-56-227-171.compute-1.amazonaws.com:/home/ec2-user/cursos-0.0.1-SNAPSHOT.jar.new
+# en el servidor: backup del jar anterior, swap, reinicio y verificacion
+sudo fuser -k 8080/tcp; pkill -9 java; sleep 4
+nohup java -jar cursos-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
+curl -s http://localhost:8080/api/health
 ```
+
+Verificación tras el despliegue (a través del API Gateway, que es lo que usan
+la web y Android):
+
+```text
+proyecto: #25 "E2E Android Real 071125" coord=docente@duocuc.cl
+          docentes=[docente@duocuc.cl] voluntarios=[voluntario@duocuc.cl]
+evento:   #30 "E2E Evento Cierre 071429" proy=25
+          resp=[docente@duocuc.cl(DOCENTE), voluntario@duocuc.cl(VOLUNTARIO)]
+```
+
+### Cadena completa contra el despliegue real
+
+1. **Android** crea el proyecto `E2E Android Real 071125` con el voluntario
+   asignado → el backend guarda `docentes` y `voluntarios`.
+2. La **web en Vercel** muestra ese proyecto.
+3. La **web** crea el evento `E2E Evento Cierre 071429` dentro de él → hereda el
+   voluntario.
+4. El **voluntario** en Android ve ese evento en su panel.
+
+Para que el móvil llegue a ese backend, `API_BASE_URL` en `local.properties`
+debe apuntar a `http://<ip-ec2>:8080` (sin `/api`: las rutas ya lo incluyen) o
+al API Gateway `https://qap5hv2lia.execute-api.us-east-1.amazonaws.com`.

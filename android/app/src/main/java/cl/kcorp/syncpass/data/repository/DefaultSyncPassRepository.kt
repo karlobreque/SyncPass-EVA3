@@ -151,6 +151,17 @@ class DefaultSyncPassRepository @Inject constructor(
 
     private fun enc(value: String): String = URLEncoder.encode(value, "UTF-8")
 
+    /**
+     * Agrega un arreglo de ids al cuerpo de la peticion (por ejemplo
+     * `docentes_ids`). Es lo que usa el backend para guardar los responsables
+     * y que el panel del voluntario vea el proyecto o el evento.
+     */
+    private fun JsonObject.addIds(name: String, ids: List<Int>) {
+        val array = JsonArray()
+        ids.filter { it > 0 }.distinct().forEach { array.add(it) }
+        add(name, array)
+    }
+
     private fun <T> parseList(array: JsonArray, clazz: Class<T>): List<T> =
         array.mapNotNull { runCatching { gson.fromJson(it, clazz) }.getOrNull() }
 
@@ -983,6 +994,10 @@ class DefaultSyncPassRepository @Inject constructor(
                 addProperty("estado", estado)
                 if (!creadoPor.isNullOrBlank()) addProperty("creado_por", creadoPor)
                 addProperty("creado_en", creadoEn)
+                // Responsables: sin esto el proyecto queda sin docentes ni
+                // voluntarios en el backend y el voluntario no lo ve.
+                addIds("docentes_ids", asignados)
+                addIds("voluntarios_ids", voluntariosAsignados)
             }
             val creado = retryWithoutUnknownColumns(body) {
                 remote.insert("proyecto", body)
@@ -1071,6 +1086,8 @@ class DefaultSyncPassRepository @Inject constructor(
                 addProperty("fecha_termino", fechaTermino)
                 addProperty("estado", estado)
                 docentesIds.firstOrNull()?.let { addProperty("id_coordinador", it) }
+                addIds("docentes_ids", docentesIds)
+                addIds("voluntarios_ids", voluntariosIds)
             }
             val actualizado = retryWithoutUnknownColumns(body) {
                 remote.update("proyecto", "id_proyecto=eq.$idProyecto", body)
@@ -1261,6 +1278,10 @@ class DefaultSyncPassRepository @Inject constructor(
                 addProperty("estado", estado)
                 if (!creadoPor.isNullOrBlank()) addProperty("creado_por", creadoPor)
                 addProperty("creado_en", creadoEn)
+                // Responsables: sin esto el evento queda sin responsables en el
+                // backend y el voluntario no lo ve en su panel.
+                addIds("docentes_ids", docentesIds)
+                addIds("voluntarios_ids", voluntariosIds)
             }
             val creado = retryWithoutUnknownColumns(body) {
                 remote.insert("evento", body)
@@ -1374,6 +1395,8 @@ class DefaultSyncPassRepository @Inject constructor(
                 if (longitud == null) add("longitud", JsonNull.INSTANCE) else addProperty("longitud", longitud)
                 addProperty("radio_validacion_metros", radio)
                 addProperty("estado", estado)
+                addIds("docentes_ids", docentesIds)
+                addIds("voluntarios_ids", voluntariosIds)
             }
             val actualizado = retryWithoutUnknownColumns(body) {
                 remote.update("evento", "id_evento=eq.$idEvento", body)
