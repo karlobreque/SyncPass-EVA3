@@ -19,12 +19,17 @@
 - Documentación Android: [`../../android/docs/README.md`](../../android/docs/README.md)
 - Guías del curso: [`../../docs/guias/README.md`](../../docs/guias/README.md)
 - Documentación compartida: [`../../docs/comun/README.md`](../../docs/comun/README.md)
+- Pendientes del proyecto: [`../../docs/comun/PENDIENTES.md`](../../docs/comun/PENDIENTES.md)
 - Credenciales Cognito: [`../../docs/comun/README.md#credenciales`](../../docs/comun/README.md#credenciales)
 
 ## Estado
 
-- Login Cognito con `react-oidc-context`.
+- Login Cognito con `react-oidc-context` y **Context** de sesión (`OidcProvider` + `useAuth`).
+- Ruteo protegido con **Wouter**: `/`, `/dashboard`, `/admin`, `/docente`, `/voluntario`, `/beneficiario`.
+- Guardas de sesión (`RequireAuth`) y de rol (`RequireRole`).
+- Arquitectura **Atomic Design**: `ui`, `atoms`, `molecules`, `organisms` y `templates`.
 - Paneles por rol: Administrador, Docente, Voluntario y Beneficiario.
 - Consumo de la API `/api/supabase/...` con Bearer token.
-- Tema claro/oscuro alineado a Android (`1.9.0`).
+- Tests unitarios con **Vitest + Testing Library** y cobertura V8 (perímetro medido).
+- Tema claro/oscuro alineado a Android (`1.10.0`).
 - Responsive para móvil, tablet y escritorio.

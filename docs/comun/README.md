@@ -8,6 +8,9 @@ siguen dentro de `android/docs/` y `web/docs/`.
 | --- | --- |
 | [PROBLEMATICA.md](PROBLEMATICA.md) | Contexto, problema, actores y propuesta de valor. |
 | [RUBRICA_EVA3.md](RUBRICA_EVA3.md) | Rúbrica de la Prueba 3. |
+| [EVIDENCIAS_DESPLIEGUE.md](EVIDENCIAS_DESPLIEGUE.md) | Runbook y checklist para evidenciar EC2, API Gateway y Supabase. |
+| [PENDIENTES.md](PENDIENTES.md) | Registro central de pendientes del proyecto, priorizados y con criterio de cierre. |
+| [evidencias/](evidencias/) | Capturas y salidas de EC2, API Gateway, Supabase y cobertura. |
 
 
 ## Credenciales

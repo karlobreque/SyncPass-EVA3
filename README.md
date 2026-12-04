@@ -3,8 +3,8 @@
 Monorepositorio de trabajo para la Prueba 3. Reúne las dos aplicaciones que
 comparten el mismo backend y la misma base Supabase.
 
-> **Versiones:** Android `1.10.2` (notificaciones + background) · Web `1.9.1`
-> · repositorio/documentación `1.10.3`.
+> **Versiones:** Android `1.10.2` (notificaciones + background) · Web `1.10.0`
+> · repositorio/documentación `1.10.4`.
 
 ```text
 SyncPass-EVA3/
@@ -12,9 +12,10 @@ SyncPass-EVA3/
 │   └── backend/   # API REST Spring Boot (contrato /api/supabase/...)
 ├── web/       # Frontend React + TypeScript + Vite (Cognito + API REST)
 ├── docs/
-│   ├── comun/ # Problemática, rúbrica y cuentas Cognito compartidas
+│   ├── comun/ # Problemática, rúbrica, credenciales (no versionadas) y evidencias
 │   └── guias/ # Transcripciones de las guías Android/Kotlin y estado de actividades
-└── mockups/   # Mockups y trazabilidad visual compartidos (Android + Web)
+├── mockups/   # Mockups y trazabilidad visual compartidos (Android + Web)
+└── tools/     # Scripts de apoyo (recolección de evidencias de despliegue)
 ```
 
 > Este repositorio es una copia de trabajo independiente. Los repositorios
@@ -29,8 +30,11 @@ SyncPass-EVA3/
 | `android/backend/` | API Spring Boot, seguridad Cognito y esquema Supabase. | `android/backend/README.md` |
 | `web/` | Paneles por rol, login Cognito, tema claro/oscuro y consumo de la API. | `web/README.md`, `web/docs/README.md` |
 | `mockups/` | Presentación visual interactiva y trazabilidad de vistas Android/Web. | `mockups/README.md`, `mockups/MOCKUPS.md` |
-| `docs/comun/` | Problemática, rúbrica EVA3 y cuentas Cognito compartidas. | `docs/comun/README.md` |
+| `docs/comun/` | Problemática, rúbrica EVA3 y acceso a credenciales (no versionadas). | `docs/comun/README.md` |
 | `docs/guias/` | Transcripciones del PDF/capturas de las guías y estado de actividades. | `docs/guias/README.md`, `docs/guias/ESTADO_ACTIVIDADES.md` |
+
+> **Pendientes del proyecto:** el registro priorizado está en
+> [`docs/comun/PENDIENTES.md`](docs/comun/PENDIENTES.md).
 
 ## 2. Ejecutar la API
 
@@ -52,6 +56,8 @@ cd web
 npm ci
 npm run dev
 npm run build
+npm test
+npm run test:coverage
 ```
 
 Para usar la API Spring Boot:
@@ -74,7 +80,7 @@ Luego:
 ```bash
 cd android
 ./gradlew :app:assembleDebug
-./gradlew :app:testDebugUnitTest          # 78 pruebas
+./gradlew :app:testDebugUnitTest          # 82 pruebas
 ./gradlew :app:jacocoDebugUnitTestReport  # 82,6% instrucciones / 94,1% líneas
 ./gradlew :app:bundleRelease              # AAB firmado si existe keystore.properties
 ```
@@ -104,7 +110,7 @@ Están fuera de `android/` y `web/`, en la carpeta compartida `mockups/`:
 - `main`: versión estable del monorepositorio.
 - `feature/*`: trabajo por tema (Android, web o backend).
 - `release/*`: estabilización antes de etiquetar.
-- Tags: hitos entregables (`eva3-inicial`, `v1.9.0-pre-login`, `v1.9.0`, `v1.9.1`).
+- Tags: hitos entregables (`eva3-inicial`, `v1.9.0-pre-login`, `v1.9.0`, `v1.9.1`, `v1.10.2`, `v1.10.3`, `v1.10.4`).
 
 El detalle del flujo del monorepositorio está en `docs/GITFLOW.md`; el de la app
 en `android/docs/GITFLOW.md`.

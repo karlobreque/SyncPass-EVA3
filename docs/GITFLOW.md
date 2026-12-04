@@ -57,12 +57,12 @@ git push origin main develop --tags
 
 | Elemento | Valor |
 | --- | --- |
-| Base estable | `main` en `v1.9.0` (respaldo `v1.9.0-pre-login`) |
+| Base estable | `main` en `v1.10.4` (app Android `1.10.2`, web `1.10.0`) |
 | Integración | `develop` |
-| Feature en curso | `feature/web-theme-dark-responsive` |
+| Feature en curso | — (`develop` al día con `v1.10.4`) |
 | Respaldo | rama `respaldo/pre-login-mvvm` + tag `v1.9.0-pre-login` |
-| Release anterior | `v1.9.0` (Login MVVM + firma AAB + docs) |
-| Release actual | `v1.10.3` (dataset y flujo completo por rol) |
+| Release anterior | `v1.10.3` (dataset y flujo completo por rol) |
+| Release actual | `v1.10.4` (web `1.10.0`, evidencias y pendientes) |
 
 ## 6. Recuperación si algo falla
 

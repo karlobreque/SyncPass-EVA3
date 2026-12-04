@@ -1,0 +1,1 @@
+GET /supabase/roles -> HTTP 401

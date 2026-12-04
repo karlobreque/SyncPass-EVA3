@@ -1,7 +1,7 @@
 # Registro de trabajo
 
 > **Para qué sirve:** tener en un solo lugar qué se hizo, cuándo, en qué archivos y cómo se verificó. Se lee la sesión más reciente y no hace falta buscar en todo el proyecto.
-> **Última actualización:** 2026-12-02 (EVA3: backend Spring Boot, contrato compartido con la web y mockups en la raíz).
+> **Última actualización:** 2026-12-03 (web `1.10.0`, evidencias de despliegue y repo/docs `1.10.4`).
 > **Regla:** cada sesión agrega una entrada al inicio. No se reescribe el historial. El detalle normativo vive en `CAMBIOS.md`; las métricas completas viven en `AVANCES.md`.
 
 ---
@@ -13,6 +13,159 @@
 3. Si necesitas el detalle completo, abre el documento enlazado.
 4. Para continuar el trabajo, revisa **Pendientes**.
 5. Antes de tocar un archivo, confirma en `MAP.md` si es de trabajo o si no debe modificarse.
+
+---
+
+## Sesión 2026-12-03 — Release `v1.10.4`
+
+### Objetivo
+
+Publicar en `main` la web `1.10.0`, las evidencias de despliegue y el registro
+central de pendientes, para que los dos colaboradores puedan bajar la última
+versión desde el remoto.
+
+### Cambios
+
+- `main` y `develop` actualizados a `v1.10.4`; tag anotado `v1.10.4`.
+- `docs/comun/PENDIENTES.md` con bloqueantes, evidencia, pruebas, defensa y
+  release.
+- `README.md`, `CAMBIOS.md`, `GITFLOW.md` y `ESTADO_ACTIVIDADES.md`
+  sincronizados con la versión y el tag.
+
+### Verificación
+
+| Comando / evidencia | Resultado |
+| --- | --- |
+| `npm test` (web) | ✅ 35/35 |
+| `./gradlew :app:testDebugUnitTest` | ✅ 82 pruebas |
+| Push a `origin` | ✅ `main`, `develop` y tags |
+
+---
+
+## Sesión 2026-12-03 — Web 1.10.0 y evidencias de despliegue
+
+### Objetivo
+
+Cerrar la web con ruteo protegido, Atomic Design y pruebas, y reunir las
+evidencias de EC2, API Gateway y Supabase para la rúbrica.
+
+### Cambios
+
+- Web `1.10.0`: Wouter, guardas `RequireAuth`/`RequireRole`, capa Atomic Design
+  (`ui`, `atoms`, `molecules`, `organisms`, `templates`) y 35 pruebas Vitest.
+- Evidencias en `docs/comun/evidencias/`: instancia EC2, rutas/JWT de API
+  Gateway, integraciones hacia `34.227.221.114:8080`, tablas y RLS de Supabase.
+- `tools/evidencias_despliegue.sh` para recolectar salidas sin exponer secretos.
+- Repositorio/documentación pasa a `1.10.4`; la app Android sigue en `1.10.2`.
+
+### Verificación
+
+| Comando | Resultado |
+| --- | --- |
+| `npm test` (web) | ✅ 35/35 |
+| `npm run test:coverage` | ✅ 93,9% sentencias · 96,05% líneas |
+| `npm run build` | ✅ 82 módulos |
+| `npm run lint` | ✅ 0 errores, 3 advertencias |
+| API Gateway sin token | ✅ `401` |
+| Integraciones API Gateway → EC2 | ✅ `34.227.221.114:8080` |
+
+### Pendientes
+
+> Registro central: [`../../docs/comun/PENDIENTES.md`](../../docs/comun/PENDIENTES.md).
+
+- Captura de `systemctl status` + health del servicio en EC2.
+- Supabase: 11 tablas con 0 filas y RLS desactivado; aplicar esquema/seed,
+  alinear `proyecto_responsable`/`evento_responsable` y crear políticas.
+- Capturar el health del servicio en EC2: el proceso es
+  `cursos-0.1-SNAPSHOT.jar` (PID 2345, puerto `8080`), nombre histórico del
+  backend; el repo lo llama `syncpass-api`.
+
+---
+
+## Sesión 2026-12-03 — Revisión documental
+
+### Objetivo
+
+Alinear la documentación con el estado real del repositorio después de las
+entregas `1.10.2` y `1.10.3`, sin tocar código de la app.
+
+### Cambios
+
+- Versiones separadas: app Android `1.10.2` (`versionCode 8`) y
+  repositorio/documentación `1.10.3`.
+- `CAMBIOS.md` incorpora las entradas `1.10.1`, `1.10.2` y `1.10.3`, y los tags
+  nuevos en los hitos del repositorio.
+- Las sesiones `1.10.2` y `1.10.3` se movieron al inicio de este registro, como
+  exige la regla de lectura.
+- `ESTADO_ACTIVIDADES.md` actualiza la fecha, la versión y la verificación del
+  backend y del flujo E2E.
+- `docs/GITFLOW.md` refleja `main` en `v1.10.3` y `develop` al día.
+- `ALCANCE.md`, `REQUISITOS.md`, `METODOLOGIA.md` y `ARQUITECTURA.md` dejan de
+  decir que el backend no existe o que está pendiente: el backend está en
+  `android/backend/` y el API Gateway desplegado responde `401` sin token. Solo
+  queda confirmar la instancia EC2 definitiva.
+- Mockups actualizados a Android `1.10.2`; enlace roto de `AVANCES.md` corregido.
+- Web `1.10.0`: ruteo protegido con Wouter, estructura Atomic Design,
+  primitivas UI con Radix/CVA y 35 pruebas Vitest con cobertura V8.
+
+### Verificación
+
+| Comprobación | Resultado |
+| --- | --- |
+| Enlaces Markdown locales | ✅ 0 rotos |
+| Versiones en README, CAMBIOS y REGISTRO | ✅ Coherentes |
+| Orden de sesiones del registro | ✅ Más reciente primero |
+
+---
+
+## Sesión 2026-12-02 — Dataset y flujo completo (`1.10.3`)
+
+### Objetivo
+
+Agregar proyectos/eventos suficientes y validar un flujo completo por rol.
+
+### Dataset local
+
+- 9 usuarios, 3 proyectos docentes, 5 eventos.
+- Inscripción, asistencia validada y encuesta para el beneficiario.
+- Responsables docentes/voluntarios por proyecto y evento.
+
+### Flujo ejecutado
+
+| Rol | Acciones verificadas |
+| --- | --- |
+| Admin | Listar roles/usuarios, crear, editar y eliminar usuario. |
+| Docente | Crear proyecto, crear/editar evento y verificar persistencia. |
+| Docente2 | Ver su proyecto y crear un evento. |
+| Voluntario | Ver eventos asignados, registrar asistencia e idempotencia. |
+| Beneficiario | Inscribirse, responder encuesta y verificar persistencia. |
+
+Resultado: **21/21 PASS**. En esta entrega también se corrigió CORS
+(`/api/**` → `/**`) y se sembraron las cuentas Cognito reales en H2.
+
+---
+
+## Sesión 2026-12-02 — Fix de datos locales (`1.10.2`)
+
+### Problema
+
+El login con Cognito funcionaba, pero los paneles no mostraban datos.
+
+### Causa y corrección
+
+- CORS del backend estaba configurado como `/api/**`; con el context-path `/api`
+  no cubría `/supabase/**`. Se cambió a `/**`.
+- Las cuentas Cognito reales no existían en el seed H2. Se agregaron usuarios,
+  proyecto, evento e inscripción para `docente@duocuc.cl` y `je.aquino@duocuc.cl`.
+- En Android local, las cuentas Cognito se mapean a los perfiles demo de Room
+  (`docente@duocuc.cl` → `andres.morales@syncpass.cl`, etc.) para que muestren
+  proyectos/inscripciones.
+
+### Verificación
+
+- Web local: 9 usuarios, 1 proyecto docente, 1 inscripción de beneficiario.
+- Android: login `docente@duocuc.cl` muestra 2 proyectos y 3 eventos.
+- `POST_NOTIFICATIONS`, WorkManager y canal de sync siguen activos.
 
 ---
 
@@ -1159,54 +1312,3 @@ Mejorar la captura de fechas y horas, hacer explícita la relación proyecto–e
 - Pruebas unitarias y documentación inicial.
 
 Detalle completo en `CAMBIOS.md`, sección `9. 1.0.0-demo`.
-
----
-
-## Sesión 2026-12-02 — Fix de datos locales (`1.10.2`)
-
-### Problema
-
-El login con Cognito funcionaba, pero los paneles no mostraban datos.
-
-### Causa y corrección
-
-- CORS del backend estaba configurado como `/api/**`; con el context-path `/api`
-  no cubría `/supabase/**`. Se cambió a `/**`.
-- Las cuentas Cognito reales no existían en el seed H2. Se agregaron usuarios,
-  proyecto, evento e inscripción para `docente@duocuc.cl` y `je.aquino@duocuc.cl`.
-- En Android local, las cuentas Cognito se mapean a los perfiles demo de Room
-  (`docente@duocuc.cl` → `andres.morales@syncpass.cl`, etc.) para que muestren
-  proyectos/inscripciones.
-
-### Verificación
-
-- Web local: 9 usuarios, 1 proyecto docente, 1 inscripción de beneficiario.
-- Android: login `docente@duocuc.cl` muestra 2 proyectos y 3 eventos.
-- `POST_NOTIFICATIONS`, WorkManager y canal de sync siguen activos.
-
----
-
-## Sesión 2026-12-02 — Dataset y flujo completo (`1.10.3`)
-
-### Objetivo
-
-Agregar proyectos/eventos suficientes y validar un flujo completo por rol.
-
-### Dataset local
-
-- 9 usuarios, 3 proyectos docentes, 5 eventos.
-- Inscripción, asistencia validada y encuesta para el beneficiario.
-- Responsables docentes/voluntarios por proyecto y evento.
-
-### Flujo ejecutado
-
-| Rol | Acciones verificadas |
-| --- | --- |
-| Admin | Listar roles/usuarios, crear, editar y eliminar usuario. |
-| Docente | Crear proyecto, crear/editar evento y verificar persistencia. |
-| Docente2 | Ver su proyecto y crear un evento. |
-| Voluntario | Ver eventos asignados, registrar asistencia e idempotencia. |
-| Beneficiario | Inscribirse, responder encuesta y verificar persistencia. |
-
-Resultado: **21/21 PASS**. También se corrigió CORS (`/api/**` → `/**`) y se
-sembraron las cuentas Cognito reales en H2.

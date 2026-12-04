@@ -97,6 +97,8 @@ Comando:
 ```
 
 Reporte: `app/build/reports/jacoco/jacocoDebugUnitTestReport/html/index.html`.
+Evidencia versionada:
+[`../../docs/comun/evidencias/cobertura-android.png`](../../docs/comun/evidencias/cobertura-android.png).
 
 Resultado actual:
 
@@ -168,7 +170,7 @@ La IA se usó como **asistente de apoyo**, no como sustituto del criterio técni
 - Las versiones documentadas provienen de `libs.versions.toml` y `app/build.gradle.kts`.
 - Los porcentajes de cobertura provienen del XML generado por JaCoCo.
 - Los estados de la rúbrica se contrastaron con el código y se marcaron honestamente como parciales/pendientes.
-- No se documentó como implementado el backend Spring Boot/EC2 porque no existe en el repositorio.
+- El backend Spring Boot sí está en `backend/`; no se documentó como verificado el origen EC2 porque no hay evidencia directa desde el repositorio. El API Gateway desplegado responde `401` sin token, lo que confirma que el endpoint está protegido.
 
 ## 7. Gestión de riesgos
 
@@ -202,8 +204,11 @@ La IA se usó como **asistente de apoyo**, no como sustituto del criterio técni
 
 ## 10. Próximos pasos metodológicos
 
-1. Cerrar la brecha Spring Boot/EC2 con una iteración dedicada.
-2. Configurar Supabase y ejecutar pruebas de integración.
+1. Capturar el health del servicio en la EC2 (`cursos-0.1-SNAPSHOT.jar`,
+   `:8080`), documentar el nombre histórico y, si se quiere, crear la unidad
+   `syncpass-api.service`; validar el `RolesFilter` en producción.
+2. Validar Supabase con credenciales reales, aplicar la migración y ejecutar
+   pruebas de integración.
 3. Añadir pruebas instrumentadas de GPS y cámara.
 4. Preparar el guion de defensa individual con preguntas probables.
 5. Grabar la demo final con los flujos de [README.md](README.md#4-demostración-sugerida-58-minutos).

@@ -741,16 +741,19 @@ Docente → Informes → métricas agregadas
 | Error permanente de sync | Se descarta la acción y se continúa con las demás. |
 | Error transitorio | Se incrementa el intento y se reintenta. |
 
-## 14. Evolución hacia Spring Boot/EC2
+## 14. Estado de Spring Boot/EC2
 
-Para cumplir completamente la rúbrica se debe:
+La evolución ya está implementada en el repositorio:
 
-1. Crear una API Spring Boot con endpoints equivalentes a las tablas actuales.
-2. Desplegarla en EC2 detrás de HTTPS.
-3. Reemplazar `SupabaseClient` por un `Retrofit`/cliente HTTP apuntando a la API.
-4. Mantener el contrato JSON y la cola offline.
-5. Añadir autenticación con el token de Cognito en cada request.
-6. Configurar API Gateway si se decide usarlo.
-7. Añadir pruebas de integración y actualizar este documento.
+1. ✅ API Spring Boot en `android/backend/`.
+2. ✅ Endpoints `/api/supabase/...` equivalentes a las tablas actuales.
+3. ✅ App Android con Retrofit/`SyncPassBackendApi` apuntando a la API.
+4. ✅ Contrato JSON y cola offline conservados.
+5. ✅ Token de Cognito adjunto en cada request.
+6. ✅ API Gateway desplegado; responde `401` sin token e integra a la EC2.
+7. 🟡 Instancia EC2 confirmada (`i-075e326db78dd0985`, `34.227.221.114`) y
+   proceso `cursos-0.1-SNAPSHOT.jar` activo en `:8080`; `cursos-api` es el
+   nombre histórico del backend (el repo lo renombra a `syncpass-api`). Falta
+   capturar `curl /api/health` y, opcionalmente, dejarlo como servicio systemd.
 
-La arquitectura actual ya separa el DataSource remoto, por lo que el cambio queda acotado a `data/remote` y a la configuración de endpoints.
+La separación por `DataSource` mantiene acotado cualquier cambio de endpoint.

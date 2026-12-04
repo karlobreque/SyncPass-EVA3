@@ -45,10 +45,10 @@ y se declaran como variables CSS en `web/src/index.css`.
 | --- | --- | --- |
 | Login | `src/pages/Home.tsx` | Panel oscuro del mockup + tarjeta blanca, logo coral y botón Android. |
 | Dashboard | `src/pages/Dashboard.tsx` | Header blanco, logo coral y chip de rol. |
-| Admin | `src/components/panels/AdminPanel.tsx` | Tabs pill, botones coral y tabla clara. |
-| Docente | `src/components/panels/DocentePanel.tsx` | Tabs pill, formularios `app-input`, botones coral. |
-| Voluntario | `src/components/panels/VoluntarioPanel.tsx` | Tarjetas y botones del tema. |
-| Beneficiario | `src/components/panels/BeneficiarioPanel.tsx` | Tabs, encuesta y calificación con coral. |
+| Admin | `src/components/organisms/AdminPanel.tsx` | Tabs pill, botones coral y tabla clara. |
+| Docente | `src/components/organisms/DocentePanel.tsx` | Tabs pill, formularios `app-input`, botones coral. |
+| Voluntario | `src/components/organisms/VoluntarioPanel.tsx` | Tarjetas y botones del tema. |
+| Beneficiario | `src/components/organisms/BeneficiarioPanel.tsx` | Tabs, encuesta y calificación con coral. |
 
 ## 4. Verificación visual
 
