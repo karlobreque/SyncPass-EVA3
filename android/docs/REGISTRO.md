@@ -19,6 +19,75 @@
 
 ---
 
+## Sesión 2026-12-04 — Evento creado en la web visible en Android (refresco y responsables)
+
+### Objetivo
+
+Diagnosticar por qué un evento creado en la web no se veía en Android,
+reprocirlo de punta a punta (web → backend → Android) y corregirlo.
+
+### Diagnóstico
+
+Eran tres causas encadenadas:
+
+1. `SpringBackendDataSource.mapObjects` descartaba la respuesta del backend
+   (corregido upstream en `d36b9a9`, bajado con `git pull`).
+2. La app **nunca refrescaba**: `DocenteViewModel.refreshEventos()` existía
+   desde antes pero **no tenía ninguna llamada**, así que un evento nuevo en la
+   web solo aparecía al reiniciar la app.
+3. La web creaba proyecto/evento **sin responsables**: el backend no generaba
+   filas en `proyecto_responsable`/`evento_responsable`, por lo que el
+   voluntario nunca veía el evento y Android mostraba "Sin responsables
+   asignados".
+
+### Cambios
+
+- `DocenteViewModel`, `VoluntarioViewModel`, `BeneficiarioViewModel`: nuevo
+  `refresh(session)` que vuelve a leer los datos del backend.
+- `DocentePanel`, `VoluntarioPanel`, `BeneficiarioPanel`: botón "Actualizar",
+  refresco al entrar a la pestaña de datos y al volver a la app
+  (`LifecycleResumeEffect`).
+- `web/src/lib/syncpassApi.ts`: los tipos admiten `docentes_ids`,
+  `voluntarios_ids`, `docentes` y `voluntarios`.
+- `web/src/components/organisms/DocentePanel.tsx`: el proyecto nuevo asigna al
+  creador como docente responsable y el evento hereda los voluntarios del
+  proyecto.
+- `ui/login/LoginScreen.kt` + `ui/login/LoginViewModel.kt`: el aviso "Sesión
+  iniciada" se mantiene 6 s (`LoginViewModel.AVISO_SESION_MS`) antes de
+  continuar al panel; antes se borraba en el mismo fotograma y no se alcanzaba
+  a leer.
+
+### Archivos
+
+- `android/app/src/main/java/cl/kcorp/syncpass/ui/panels/DocentePanel.kt`
+- `android/app/src/main/java/cl/kcorp/syncpass/ui/panels/DocenteViewModel.kt`
+- `android/app/src/main/java/cl/kcorp/syncpass/ui/panels/VoluntarioPanel.kt`
+- `android/app/src/main/java/cl/kcorp/syncpass/ui/panels/VoluntarioViewModel.kt`
+- `android/app/src/main/java/cl/kcorp/syncpass/ui/panels/BeneficiarioPanel.kt`
+- `android/app/src/main/java/cl/kcorp/syncpass/ui/panels/BeneficiarioViewModel.kt`
+- `android/app/src/test/java/cl/kcorp/syncpass/ui/panels/DocenteViewModelTest.kt` (nuevo)
+- `android/app/src/test/java/cl/kcorp/syncpass/FakeSyncPassRepository.kt`
+- `android/app/src/main/java/cl/kcorp/syncpass/ui/login/LoginScreen.kt`
+- `android/app/src/main/java/cl/kcorp/syncpass/ui/login/LoginViewModel.kt`
+- `web/src/lib/syncpassApi.ts`
+- `web/src/components/organisms/DocentePanel.tsx`
+- `docs/comun/evidencias/android-1.11.0/e2e-web-android-refresh.md` (nuevo)
+
+### Verificación
+
+- E2E real con la UI de la web (login Cognito + formulario de evento): el
+  evento creado aparece en Android (docente) y en Android (voluntario).
+- Botón "Actualizar": trae el evento creado después sin cambiar de pestaña.
+- Android `testDebugUnitTest`: 81/81. Web `npm test`: 35/35.
+
+### Nota del entorno
+
+En este equipo el emulador (API 37 + `netsim`) no enruta `10.0.2.2` desde la
+app (el socket queda en `SYN-SENT`); la prueba online se hizo con la IP del
+host en la red local (`API_BASE_URL` en `local.properties`, no versionado).
+
+---
+
 ## Sesión 2026-12-04 — Android `1.11.0`: backend compartido y fallback a Room
 
 ### Objetivo

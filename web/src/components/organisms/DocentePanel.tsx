@@ -123,6 +123,10 @@ export function DocentePanel() {
       estado: 'PLANIFICADO',
       id_unidad: 1,
       id_area: 1,
+      // El creador queda como docente responsable: sin esto el proyecto no
+      // tiene responsables y Android no lo muestra en el panel del docente.
+      docentes_ids: [usuario.id_usuario],
+      voluntarios_ids: [],
     }, usuario.id_usuario)
     if (p) {
       setProyectos((prev) => [p, ...prev])
@@ -134,6 +138,7 @@ export function DocentePanel() {
 
   const handleCreateEvento = async () => {
     if (!selectedProyecto || !token || !evNombre || !evInicio || !evTermino) return
+    const proyectoActual = proyectos.find((p) => p.id_proyecto === selectedProyecto)
     const e = await createEvento(token, {
       id_proyecto: selectedProyecto,
       nombre: evNombre,
@@ -147,6 +152,11 @@ export function DocentePanel() {
       longitud: null,
       radio_validacion_metros: 100,
       estado: 'PROGRAMADO',
+      // El evento hereda los responsables del proyecto (docente creador y
+      // voluntarios asignados). Sin esto el evento queda sin responsables y
+      // el voluntario no lo ve en Android.
+      docentes_ids: usuario ? [usuario.id_usuario] : [],
+      voluntarios_ids: (proyectoActual?.voluntarios ?? []).map((v) => v.id_usuario),
     })
     if (e) {
       setEventos((prev) => [...prev, e])

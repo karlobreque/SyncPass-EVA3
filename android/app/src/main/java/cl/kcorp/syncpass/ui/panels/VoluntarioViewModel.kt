@@ -45,10 +45,25 @@ class VoluntarioViewModel @Inject constructor(
     val state: StateFlow<VoluntarioUiState> = _state.asStateFlow()
 
     private var processing = false
+    private var loadedEmail: String? = null
     private var eventosJob: Job? = null
     private var inscritosJob: Job? = null
 
     fun loadEventos(session: UserSession) {
+        if (loadedEmail == session.email) return
+        loadedEmail = session.email
+        cargarEventos(session)
+    }
+
+    /**
+     * Relee los eventos asignados al voluntario. Sin esto, un evento creado
+     * desde la web no aparecia hasta reiniciar la sesion de la app.
+     */
+    fun refresh(session: UserSession) {
+        cargarEventos(session)
+    }
+
+    private fun cargarEventos(session: UserSession) {
         viewModelScope.launch {
             _state.update { it.copy(loading = true) }
             val usuario = repository.getOrCreateUsuario(

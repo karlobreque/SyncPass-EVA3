@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import cl.kcorp.syncpass.data.auth.UserSession
@@ -85,6 +86,19 @@ fun DocentePanel(session: UserSession) {
         viewModel.load(session)
     }
 
+    // Al volver a la app (o al cambiar de pestana) se relee el backend para que
+    // los proyectos y eventos creados desde la web queden visibles de inmediato.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh(session)
+        onPauseOrDispose { }
+    }
+
+    LaunchedEffect(tab) {
+        if (tab == 1 || tab == 2) {
+            viewModel.refresh(session)
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
             PillTabRow(
@@ -116,6 +130,7 @@ fun DocentePanel(session: UserSession) {
                 eventosPorProyecto = state.eventosPorProyecto,
                 loading = state.loading,
                 error = state.error,
+                onRefresh = { viewModel.refresh(session) },
                 onOpenEventos = { idProyecto ->
                     viewModel.selectProyecto(idProyecto)
                     tab = 2
@@ -135,6 +150,7 @@ fun DocentePanel(session: UserSession) {
                 error = state.error,
                 docentes = state.docentes,
                 voluntarios = state.voluntarios,
+                onRefresh = { viewModel.refresh(session) },
                 onVerHistorial = viewModel::cargarHistorial,
                 onCreate = viewModel::createEvento,
                 onUpdate = viewModel::updateEvento,
@@ -459,6 +475,7 @@ private fun ProyectosTab(
     eventosPorProyecto: Map<Int, Int>,
     loading: Boolean,
     error: String?,
+    onRefresh: () -> Unit,
     onOpenEventos: (Int) -> Unit,
     onVerHistorial: (String, Int, String) -> Unit,
     onCreate: (String, String?, String, String, List<Int>, List<Int>) -> Unit,
@@ -486,14 +503,18 @@ private fun ProyectosTab(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             ) {
                 Text(
                     text = "Proyectos",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
-                Button(onClick = { showCreate = !showCreate }, enabled = usuario != null) {
-                    Text(if (showCreate) "Cancelar" else "+ Crear")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onRefresh) { Text("Actualizar") }
+                    Button(onClick = { showCreate = !showCreate }, enabled = usuario != null) {
+                        Text(if (showCreate) "Cancelar" else "+ Crear")
+                    }
                 }
             }
         }
@@ -862,6 +883,7 @@ private fun EventosTab(
     error: String?,
     docentes: List<DocenteRef>,
     voluntarios: List<DocenteRef>,
+    onRefresh: () -> Unit,
     onVerHistorial: (String, Int, String) -> Unit,
     onCreate: (Int, EventoInput) -> Unit,
     onUpdate: (Evento, EventoInput) -> Unit,
@@ -907,14 +929,18 @@ private fun EventosTab(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 ) {
                     Text(
                         text = "Eventos",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
-                    Button(onClick = { showCreate = !showCreate }) {
-                        Text(if (showCreate) "Cancelar" else "+ Crear")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = onRefresh) { Text("Actualizar") }
+                        Button(onClick = { showCreate = !showCreate }) {
+                            Text(if (showCreate) "Cancelar" else "+ Crear")
+                        }
                     }
                 }
             }
