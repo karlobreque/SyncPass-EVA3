@@ -29,10 +29,22 @@ public class InscripcionController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Inscripcion>> inscribir(@RequestBody Map<String, Long> body) {
-        Long idUsuario = Long.valueOf(body.get("idUsuario").toString());
-        Long idEvento = Long.valueOf(body.get("idEvento").toString());
+    public ResponseEntity<ApiResponse<Inscripcion>> inscribir(@RequestBody Map<String, Object> body) {
+        // La web manda idUsuario/idEvento y la app id_usuario/id_evento:
+        // se aceptan ambos estilos para no romper ningun cliente.
+        Long idUsuario = numero(body, "idUsuario", "id_usuario");
+        Long idEvento = numero(body, "idEvento", "id_evento");
         return ResponseEntity.ok(ApiResponse.ok(service.inscribir(idUsuario, idEvento), "Inscripción exitosa"));
+    }
+
+    private Long numero(Map<String, Object> body, String... claves) {
+        for (String clave : claves) {
+            Object valor = body.get(clave);
+            if (valor != null) {
+                return Long.valueOf(valor.toString());
+            }
+        }
+        throw new IllegalArgumentException("Falta " + claves[0]);
     }
 
     @DeleteMapping("/{idUsuario}/{idEvento}")

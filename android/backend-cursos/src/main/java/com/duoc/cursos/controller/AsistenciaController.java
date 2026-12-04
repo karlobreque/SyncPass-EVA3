@@ -13,7 +13,9 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/supabase/asistencias")
+// Se aceptan las dos rutas: la que usa la web y la que usa la app Android
+// (/api/supabase/sync/asistencias) para la cola offline.
+@RequestMapping({"/api/supabase/asistencias", "/api/supabase/sync/asistencias"})
 @RequiredArgsConstructor
 public class AsistenciaController {
 
@@ -27,9 +29,25 @@ public class AsistenciaController {
     @PostMapping
     @PreAuthorize("hasRole('ADMINISTRADOR') or hasRole('VOLUNTARIO')")
     public ResponseEntity<ApiResponse<Asistencia>> registrar(@RequestBody Map<String, Object> body) {
-        Long idInscripcion = Long.valueOf(body.get("idInscripcion").toString());
-        BigDecimal lat = body.get("latitud") != null ? new BigDecimal(body.get("latitud").toString()) : null;
-        BigDecimal lng = body.get("longitud") != null ? new BigDecimal(body.get("longitud").toString()) : null;
+        // La web manda idInscripcion y la app id_inscripcion: se aceptan ambos.
+        Long idInscripcion = numero(body, "idInscripcion", "id_inscripcion");
+        BigDecimal lat = decimal(body, "latitud");
+        BigDecimal lng = decimal(body, "longitud");
         return ResponseEntity.ok(ApiResponse.ok(service.registrar(idInscripcion, lat, lng), "Asistencia registrada"));
+    }
+
+    private Long numero(Map<String, Object> body, String... claves) {
+        for (String clave : claves) {
+            Object valor = body.get(clave);
+            if (valor != null) {
+                return Long.valueOf(valor.toString());
+            }
+        }
+        throw new IllegalArgumentException("Falta " + claves[0]);
+    }
+
+    private BigDecimal decimal(Map<String, Object> body, String clave) {
+        Object valor = body.get(clave);
+        return valor != null ? new BigDecimal(valor.toString()) : null;
     }
 }

@@ -34,6 +34,8 @@ export function DocentePanel() {
   const [metricas, setMetricas] = useState<Record<number, MetricasEvento>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  /** Aviso de una accion (por ejemplo, un borrado que no se pudo hacer). */
+  const [aviso, setAviso] = useState<string | null>(null)
 
   // form proyecto
   const [titulo, setTitulo] = useState('')
@@ -243,6 +245,7 @@ export function DocentePanel() {
         <div className="px-4 py-4 sm:px-6 sm:py-5">
           {loading && <p className="text-[var(--muted)] text-sm">Cargando...</p>}
           {error && <p className="text-[var(--danger)] text-sm">Error al cargar datos: {error}</p>}
+          {aviso && <p className="text-[var(--danger)] text-sm">{aviso}</p>}
 
           {!loading && tab === 'proyectos' && (
             <div className="space-y-4">
@@ -320,7 +323,14 @@ export function DocentePanel() {
                             onClick={async () => {
                               if (!confirm('¿Eliminar este proyecto y sus eventos?')) return
                               const ok = await deleteProyecto(token!, p.id_proyecto)
-                              if (ok) setProyectos((prev) => prev.filter((x) => x.id_proyecto !== p.id_proyecto))
+                              if (ok) {
+                                setProyectos((prev) => prev.filter((x) => x.id_proyecto !== p.id_proyecto))
+                                setAviso(null)
+                              } else {
+                                // Antes el fallo solo se veía en la consola del
+                                // navegador: ahora se avisa en pantalla.
+                                setAviso('No se pudo eliminar el proyecto. Intenta de nuevo.')
+                              }
                             }}
                             className="btn-danger text-sm"
                           >
@@ -447,7 +457,12 @@ export function DocentePanel() {
                           onClick={async () => {
                             if (!confirm('¿Eliminar este evento?')) return
                             const ok = await deleteEvento(token!, e.id_evento)
-                            if (ok) setEventos((prev) => prev.filter((x) => x.id_evento !== e.id_evento))
+                            if (ok) {
+                              setEventos((prev) => prev.filter((x) => x.id_evento !== e.id_evento))
+                              setAviso(null)
+                            } else {
+                              setAviso('No se pudo eliminar el evento. Intenta de nuevo.')
+                            }
                           }}
                           className="btn-danger text-xs"
                         >
