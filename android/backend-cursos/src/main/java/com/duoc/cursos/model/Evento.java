@@ -65,6 +65,17 @@ public class Evento {
     @Column(name = "direccion", length = 200)
     private String direccion;
 
+    /**
+     * Region del catalogo cerrado de Chile que usan la web y la app Android.
+     * Antes se enviaba desde ambos clientes pero el backend no la guardaba.
+     */
+    @Column(name = "region", length = 100)
+    private String region;
+
+    /** Comuna del catalogo cerrado de Chile (web y Android). */
+    @Column(name = "comuna", length = 100)
+    private String comuna;
+
     @Column(name = "latitud", precision = 9, scale = 6)
     private BigDecimal latitud;
 

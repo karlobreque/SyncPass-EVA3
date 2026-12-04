@@ -76,6 +76,11 @@ public class EventoService {
         if (datos.getCuposMaximos() != null) e.setCuposMaximos(datos.getCuposMaximos());
         if (datos.getRecinto() != null) e.setRecinto(datos.getRecinto());
         if (datos.getDireccion() != null) e.setDireccion(datos.getDireccion());
+        if (datos.getRegion() != null) e.setRegion(datos.getRegion());
+        if (datos.getComuna() != null) e.setComuna(datos.getComuna());
+        if (datos.getRadioValidacionMetros() != null) e.setRadioValidacionMetros(datos.getRadioValidacionMetros());
+        if (datos.getLatitud() != null) e.setLatitud(datos.getLatitud());
+        if (datos.getLongitud() != null) e.setLongitud(datos.getLongitud());
         if (datos.getEstado() != null) e.setEstado(datos.getEstado());
         Evento guardado = eventoRepo.save(e);
 

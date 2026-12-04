@@ -40,8 +40,10 @@ public class ResponsableService {
     /**
      * Reemplaza los responsables de un proyecto.
      *
-     * La colección del proyecto se sincroniza con las filas nuevas: si no,
-     * Hibernate las borra por {@code orphanRemoval} al hacer flush.
+     * La coleccion del proyecto se vacia y se vuelve a llenar sobre la misma
+     * instancia: con {@code orphanRemoval} Hibernate falla ("A collection with
+     * orphan deletion was no longer referenced by the owning entity instance")
+     * si se reemplaza la referencia de la coleccion por otra lista.
      */
     @Transactional
     public void reemplazarProyecto(Long idProyecto, List<Long> docentesIds, List<Long> voluntariosIds) {
@@ -49,14 +51,11 @@ public class ResponsableService {
         if (proyecto == null) {
             return;
         }
-        List<ProyectoResponsable> actuales = new ArrayList<>(proyecto.getFilasResponsables());
+        // Se vacia y se hace flush para que las filas viejas se borren antes de
+        // insertar las nuevas (puede repetirse un usuario en ambos conjuntos).
         proyecto.getFilasResponsables().clear();
-        if (!actuales.isEmpty()) {
-            proyectoRepo.deleteAll(actuales);
-            proyectoRepo.flush();
-        }
+        proyectoRepo.flush();
 
-        List<ProyectoResponsable> filas = new ArrayList<>();
         for (Map.Entry<Long, String> asignacion : asignaciones(docentesIds, voluntariosIds).entrySet()) {
             SupabaseUsuario usuario = usuarioRepo.findById(asignacion.getKey()).orElse(null);
             if (usuario == null) {
@@ -66,11 +65,7 @@ public class ResponsableService {
             fila.setProyecto(proyecto);
             fila.setUsuario(usuario);
             fila.setRol(asignacion.getValue());
-            filas.add(fila);
-        }
-        proyecto.setFilasResponsables(filas);
-        if (!filas.isEmpty()) {
-            proyectoRepo.saveAll(filas);
+            proyecto.getFilasResponsables().add(fila);
         }
         proyectos.save(proyecto);
     }
@@ -82,14 +77,9 @@ public class ResponsableService {
         if (evento == null) {
             return;
         }
-        List<EventoResponsable> actuales = new ArrayList<>(evento.getFilasResponsables());
         evento.getFilasResponsables().clear();
-        if (!actuales.isEmpty()) {
-            eventoRepo.deleteAll(actuales);
-            eventoRepo.flush();
-        }
+        eventoRepo.flush();
 
-        List<EventoResponsable> filas = new ArrayList<>();
         for (Map.Entry<Long, String> asignacion : asignaciones(docentesIds, voluntariosIds).entrySet()) {
             SupabaseUsuario usuario = usuarioRepo.findById(asignacion.getKey()).orElse(null);
             if (usuario == null) {
@@ -99,11 +89,7 @@ public class ResponsableService {
             fila.setEvento(evento);
             fila.setUsuario(usuario);
             fila.setRol(asignacion.getValue());
-            filas.add(fila);
-        }
-        evento.setFilasResponsables(filas);
-        if (!filas.isEmpty()) {
-            eventoRepo.saveAll(filas);
+            evento.getFilasResponsables().add(fila);
         }
         eventos.save(evento);
     }

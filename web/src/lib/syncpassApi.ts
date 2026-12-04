@@ -184,14 +184,39 @@ export async function deleteProyecto(token: string, id: number): Promise<boolean
 
 // ---- Responsables disponibles ----
 
+/**
+ * Candidatos a responsables de un proyecto o de un evento, con el mismo
+ * contrato que consume Android: `id_usuario`, `nombre`, `correo` y `rol`.
+ *
+ * El backend expone `/supabase/docentes` y `/supabase/voluntarios`. Mientras
+ * ese jar no esté desplegado (el endpoint responde 500 "No static resource"),
+ * se cae al listado de usuarios y se filtra por rol, para que el formulario
+ * no quede sin personas para elegir.
+ */
+async function responsablesPorRol(token: string, endpoint: string, rol: string): Promise<Responsable[]> {
+  try {
+    return await apiFetch<Responsable[]>(endpoint, token)
+  } catch {
+    const usuarios = await apiFetch<Usuario[]>('/supabase/usuarios', token).catch(() => [] as Usuario[])
+    return usuarios
+      .filter((u) => (u.rol?.nombre ?? u.rol_nombre ?? '').trim().toUpperCase() === rol)
+      .map((u) => ({
+        id_usuario: u.id_usuario,
+        nombre: u.nombre_mostrar?.trim() ? u.nombre_mostrar : u.nombre_usuario,
+        correo: u.correo,
+        rol,
+      }))
+  }
+}
+
 /** Docentes que se pueden asignar como responsables. */
 export async function getDocentes(token: string): Promise<Responsable[]> {
-  return apiFetch<Responsable[]>('/supabase/docentes', token)
+  return responsablesPorRol(token, '/supabase/docentes', 'DOCENTE')
 }
 
 /** Voluntarios que se pueden asignar como responsables. */
 export async function getVoluntarios(token: string): Promise<Responsable[]> {
-  return apiFetch<Responsable[]>('/supabase/voluntarios', token)
+  return responsablesPorRol(token, '/supabase/voluntarios', 'VOLUNTARIO')
 }
 
 // ---- Eventos ----

@@ -84,7 +84,16 @@ export function DocentePanel() {
   const [editETermino, setEditETermino] = useState('')
   const [editECupos, setEditECupos] = useState(25)
   const [editERecinto, setEditERecinto] = useState('')
+  const [editEDireccion, setEditEDireccion] = useState('')
+  const [editERegion, setEditERegion] = useState<string | null>(null)
+  const [editEComuna, setEditEComuna] = useState<string | null>(null)
+  const [editERadio, setEditERadio] = useState(100)
   const [editEEstado, setEditEEstado] = useState('PROGRAMADO')
+  // Responsables al editar (igual que en Android: se pueden cambiar).
+  const [editPDocentesIds, setEditPDocentesIds] = useState<number[]>([])
+  const [editPVoluntariosIds, setEditPVoluntariosIds] = useState<number[]>([])
+  const [editEDocentesIds, setEditEDocentesIds] = useState<number[]>([])
+  const [editEVoluntariosIds, setEditEVoluntariosIds] = useState<number[]>([])
 
   const [qrEvento, setQrEvento] = useState<number | null>(null)
 
@@ -229,6 +238,8 @@ export function DocentePanel() {
     setEditPInicio(p.fecha_inicio?.slice(0, 10) || '')
     setEditPTermino(p.fecha_termino?.slice(0, 10) || '')
     setEditPEstado(p.estado)
+    setEditPDocentesIds((p.docentes ?? []).map((d) => d.id_usuario))
+    setEditPVoluntariosIds((p.voluntarios ?? []).map((v) => v.id_usuario))
   }
 
   const saveEditProyecto = async (id: number) => {
@@ -238,6 +249,8 @@ export function DocentePanel() {
       fecha_inicio: editPInicio,
       fecha_termino: editPTermino,
       estado: editPEstado,
+      docentes_ids: editPDocentesIds,
+      voluntarios_ids: editPVoluntariosIds,
     })
     if (updated) {
       setProyectos((prev) => prev.map((p) => (p.id_proyecto === id ? updated : p)))
@@ -253,7 +266,21 @@ export function DocentePanel() {
     setEditETermino(e.fecha_termino?.slice(0, 16) || '')
     setEditECupos(e.cupos_maximos)
     setEditERecinto(e.recinto || '')
+    setEditEDireccion(e.direccion || '')
+    setEditERegion(e.region ?? null)
+    setEditEComuna(e.comuna ?? null)
+    setEditERadio(e.radio_validacion_metros ?? 100)
     setEditEEstado(e.estado)
+    setEditEDocentesIds(
+      (e.responsables ?? [])
+        .filter((r) => (r.rol || '').toUpperCase() === 'DOCENTE')
+        .map((r) => r.id_usuario),
+    )
+    setEditEVoluntariosIds(
+      (e.responsables ?? [])
+        .filter((r) => (r.rol || '').toUpperCase() === 'VOLUNTARIO')
+        .map((r) => r.id_usuario),
+    )
   }
 
   const saveEditEvento = async (id: number) => {
@@ -264,7 +291,13 @@ export function DocentePanel() {
       fecha_termino: editETermino,
       cupos_maximos: editECupos,
       recinto: editERecinto || null,
+      direccion: editEDireccion || null,
+      region: editERegion,
+      comuna: editEComuna,
+      radio_validacion_metros: editERadio,
       estado: editEEstado,
+      docentes_ids: editEDocentesIds,
+      voluntarios_ids: editEVoluntariosIds,
     })
     if (updated) {
       setEventos((prev) => prev.map((e) => (e.id_evento === id ? updated : e)))
@@ -357,8 +390,28 @@ export function DocentePanel() {
                         <option value="FINALIZADO">FINALIZADO</option>
                         <option value="CANCELADO">CANCELADO</option>
                       </select>
+                      <ResponsablesMultiSelect
+                        label="Docentes a cargo"
+                        items={docentes}
+                        selectedIds={editPDocentesIds}
+                        onChange={setEditPDocentesIds}
+                        hint="Elige al menos un docente a cargo."
+                      />
+                      <ResponsablesMultiSelect
+                        label="Voluntarios a cargo"
+                        items={voluntarios}
+                        selectedIds={editPVoluntariosIds}
+                        onChange={setEditPVoluntariosIds}
+                        hint="Opcional."
+                      />
                       <div className="flex flex-wrap gap-2">
-                        <button onClick={() => saveEditProyecto(p.id_proyecto)} className="btn-primary text-sm">Guardar</button>
+                        <button
+                          onClick={() => saveEditProyecto(p.id_proyecto)}
+                          className="btn-primary text-sm"
+                          disabled={editPDocentesIds.length === 0}
+                        >
+                          Guardar
+                        </button>
                         <button onClick={() => setEditingProyecto(null)} className="btn-secondary text-sm">Cancelar</button>
                       </div>
                     </div>
@@ -370,6 +423,9 @@ export function DocentePanel() {
                           <div className="text-sm text-[var(--muted)] mt-1">{p.descripcion || 'Sin descripción'}</div>
                           <div className="text-xs text-[var(--muted)] mt-2">
                             {new Date(p.fecha_inicio).toLocaleDateString()} → {new Date(p.fecha_termino).toLocaleDateString()} · {p.estado}
+                          </div>
+                          <div className="text-xs text-[var(--muted)] mt-1">
+                            Docentes: {(p.docentes ?? []).map((d) => d.nombre).join(', ') || '—'} · Voluntarios: {(p.voluntarios ?? []).map((v) => v.nombre).join(', ') || '—'}
                           </div>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -509,6 +565,44 @@ export function DocentePanel() {
                         <div className="flex flex-wrap gap-2">
                           <input type="number" value={editECupos} onChange={(ev) => setEditECupos(Number(ev.target.value))} placeholder="Cupos" className="app-input w-24" />
                           <input value={editERecinto} onChange={(ev) => setEditERecinto(ev.target.value)} placeholder="Recinto/Sala" className="app-input flex-1" />
+                          <input value={editEDireccion} onChange={(ev) => setEditEDireccion(ev.target.value)} placeholder="Dirección" className="app-input flex-1" />
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <select
+                            value={editERegion ?? ''}
+                            onChange={(ev) => {
+                              const nueva = ev.target.value || null
+                              setEditERegion(nueva)
+                              if (editEComuna && !comunasDe(nueva).includes(editEComuna)) setEditEComuna(null)
+                            }}
+                            className="app-input flex-1"
+                          >
+                            <option value="">Selecciona la región</option>
+                            {REGIONES.map((r) => (
+                              <option key={r} value={r}>{r}</option>
+                            ))}
+                          </select>
+                          <select
+                            value={editEComuna ?? ''}
+                            onChange={(ev) => setEditEComuna(ev.target.value || null)}
+                            className="app-input flex-1"
+                            disabled={!editERegion}
+                          >
+                            <option value="">{editERegion ? 'Selecciona la comuna' : 'Primero elige la región'}</option>
+                            {comunasDe(editERegion).map((c) => (
+                              <option key={c} value={c}>{c}</option>
+                            ))}
+                          </select>
+                          <select
+                            value={editERadio}
+                            onChange={(ev) => setEditERadio(Number(ev.target.value))}
+                            className="app-input w-40"
+                            title="Radio de validación GPS"
+                          >
+                            {[100, 200, 300, 400, 500].map((r) => (
+                              <option key={r} value={r}>{r} m</option>
+                            ))}
+                          </select>
                         </div>
                         <select value={editEEstado} onChange={(ev) => setEditEEstado(ev.target.value)} className="app-input">
                           <option value="PROGRAMADO">PROGRAMADO</option>
@@ -516,8 +610,28 @@ export function DocentePanel() {
                           <option value="FINALIZADO">FINALIZADO</option>
                           <option value="CANCELADO">CANCELADO</option>
                         </select>
+                        <ResponsablesMultiSelect
+                          label="Docentes a cargo"
+                          items={docentes}
+                          selectedIds={editEDocentesIds}
+                          onChange={setEditEDocentesIds}
+                          hint="Elige al menos un responsable (docente o voluntario)."
+                        />
+                        <ResponsablesMultiSelect
+                          label="Voluntarios a cargo"
+                          items={voluntarios}
+                          selectedIds={editEVoluntariosIds}
+                          onChange={setEditEVoluntariosIds}
+                          hint="Opcional."
+                        />
                         <div className="flex flex-wrap gap-2">
-                          <button onClick={() => saveEditEvento(e.id_evento)} className="btn-primary text-sm">Guardar</button>
+                          <button
+                            onClick={() => saveEditEvento(e.id_evento)}
+                            className="btn-primary text-sm"
+                            disabled={editEDocentesIds.length + editEVoluntariosIds.length === 0}
+                          >
+                            Guardar
+                          </button>
                           <button onClick={() => setEditingEvento(null)} className="btn-secondary text-sm">Cancelar</button>
                         </div>
                       </div>
@@ -529,6 +643,15 @@ export function DocentePanel() {
                       <div className="text-sm text-[var(--muted)]">
                         {new Date(e.fecha_inicio).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} · {e.recinto ?? 'Sin sala'} · Cupos: {e.cupos_maximos}
                       </div>
+                      <div className="text-xs text-[var(--muted)] mt-1">
+                        {[e.comuna, e.region].filter(Boolean).join(', ') || 'Sin ubicación'}
+                        {e.direccion ? ` · ${e.direccion}` : ''} · Radio {e.radio_validacion_metros} m
+                      </div>
+                      {(e.responsables?.length ?? 0) > 0 && (
+                        <div className="text-xs text-[var(--muted)] mt-1">
+                          A cargo: {(e.responsables ?? []).map((r) => `${r.nombre} (${r.rol})`).join(', ')}
+                        </div>
+                      )}
                       {m && (
                         <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
                           <div className="bg-[var(--surface-alt)] rounded-lg p-2">
