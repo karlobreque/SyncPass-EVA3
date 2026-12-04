@@ -2,15 +2,15 @@
 
 > **Leyenda:** ✅ Hecho · 🟡 Adaptado/Parcial · ❌ Pendiente · ⚪ No aplica
 >
-> Fecha de revisión: 2026-12-03. Evidencia: código del monorepositorio
+> Fecha de revisión: 2026-12-04. Evidencia: código del monorepositorio
 > `SyncPass-EVA3`, no solo la documentación.
 >
-> **Actualización 2026-12-03:** app Android `1.10.2` (`versionCode 8`), web
-> `1.10.0` y repositorio/documentación `1.10.4`. Se sumaron el dataset demo
-> ampliado, las cuentas Cognito en el backend local, el flujo E2E por rol
-> (21/21) y la web con ruteo protegido, Atomic Design y 35 pruebas. También se
-> recolectaron evidencias de EC2, API Gateway y Supabase. La base de login MVVM
-> + AAB firmado sigue vigente (tag `v1.9.0`).
+> **Actualización 2026-12-04:** app Android `1.11.0` (`versionCode 9`), web
+> `1.10.0` y repositorio/documentación `1.10.4`. Android consume el backend
+> compartido con la web (`SpringBackendDataSource`), comprueba el health y cae a
+> Room/SQLite si la API no responde. El login quedó solo con Cognito (se retiró
+> el acceso rápido) y la suite bajó a 78 pruebas al eliminar `DemoAuthTest`.
+> La base de login MVVM + AAB firmado sigue vigente (tag `v1.9.0`).
 
 ## 1. Guía 00a — Documentación del proyecto
 
@@ -23,7 +23,7 @@
 | `ARCHITECTURE.md` (C4) | ✅ | `../../android/docs/ARQUITECTURA.md` (C1, C2, C3) |
 | `DATA_FLOW.md` (offline-first) | ✅ | `ARQUITECTURA.md` + `DefaultSyncPassRepository` + `SyncWorker` |
 | `DATABASE.md` (Room) | ✅ | `ARQUITECTURA.md` + `data/local/Entities.kt` |
-| `API_ENDPOINTS.md` | ✅ | `../../android/backend/README.md` + `SupabaseApi`/`SyncPassBackendApi` |
+| `API_ENDPOINTS.md` | ✅ | `../../android/backend/README.md` + `SyncPassBackendApi`/`SpringBackendDataSource` |
 | `DESIGN_SYSTEM.md` | 🟡 | `../../mockups/MOCKUPS.md` + `ui/components/Common.kt` |
 
 **Brecha:** los nombres no son idénticos a los de la guía; el contenido sí está
@@ -44,7 +44,7 @@ enlacen a los documentos actuales.
 | `AuthRepository` de dominio | ✅ | `data/auth/AuthRepository.kt` + `DefaultAuthRepository` con Hilt |
 | `LoginUiState` + `LoginViewModel` | ✅ | `ui/login/LoginUiState.kt` y `LoginViewModel.kt`; `LoginScreen` solo observa estado |
 | Persistencia de sesión | 🟡 | La sesión la persiste el SDK de Cognito; no se usa DataStore |
-| Login institucional real | ✅ | Probado con Cognito: admin, docente, docente2, voluntario y beneficiario |
+| Login institucional real | ✅ | Probado con Cognito: admin, docente, docente2, voluntario y beneficiario. Sin accesos directos en la UI. |
 
 **Adaptación:** la guía usa un endpoint REST `/api/auth/login`; el proyecto usa
 AWS Cognito (requisito de la rúbrica). La frontera `AuthRepository` permite
@@ -77,7 +77,7 @@ cambiar de proveedor sin tocar la UI.
 | `@Dao` | ✅ | `data/local/SyncPassDao.kt` |
 | `@Database` | ✅ | `data/local/SyncPassDatabase.kt`, versión 10 |
 | Repository + ViewModel + Flow | ✅ | `DefaultSyncPassRepository`, ViewModels con `StateFlow` |
-| Room como fuente local/offline-first | ✅ | Caché + `pending_action` + `SyncWorker` |
+| Room como fuente local/offline-first | ✅ | Caché + `pending_action` + `SyncWorker` + `RemoteAvailability`/fallback |
 | Ejemplo TodoList | ⚪ | Se implementó el dominio real de SyncPass, más completo |
 
 **Brecha menor:** no hay pruebas instrumentadas de Room; las pruebas actuales son
@@ -150,13 +150,16 @@ Dashboard y documentar 2–3 ADR.
 | Baja | Multi-módulo `core/features` | Refactor grande, poca ganancia inmediata |
 | Baja | `AGENTS.md` + ADR | Mejora el trabajo con IA y la defensa |
 
-## 9. Verificación de esta iteración (2026-12-03)
+## 9. Verificación de esta iteración (2026-12-04)
 
 | Comando / evidencia | Resultado |
 | --- | --- |
 | `./gradlew :app:compileDebugKotlin` | ✅ |
-| `./gradlew :app:testDebugUnitTest` | ✅ 82 pruebas |
-| `./gradlew :app:bundleRelease` | ✅ AAB firmado |
+| `./gradlew :app:testDebugUnitTest` | ✅ 78 pruebas |
+| `./gradlew :app:jacocoDebugUnitTestReport` | ✅ 82,4% instrucciones · 94,0% líneas |
+| Backend arriba + health | ✅ 200 y lecturas de usuarios/proyectos/eventos |
+| Backend detenido | ✅ Room + aviso “Sin conexión · Room” |
+| `./gradlew :app:bundleRelease` | ✅ AAB firmado (1.10.2; pendiente regenerar para 1.11.0) |
 | `jarsigner -verify app-release.aab` | ✅ `jar verified` |
 | `keytool -printcert -jarfile app-release.aab` | ✅ `CN=SyncPass EVA3` |
 | Backend `./gradlew test` + flujo por rol | ✅ 21/21 comprobaciones |

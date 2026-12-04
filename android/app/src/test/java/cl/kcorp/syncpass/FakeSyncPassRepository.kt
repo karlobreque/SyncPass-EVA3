@@ -11,8 +11,11 @@ import cl.kcorp.syncpass.data.model.Proyecto
 import cl.kcorp.syncpass.data.model.Rol
 import cl.kcorp.syncpass.data.model.Usuario
 import cl.kcorp.syncpass.data.model.UsuarioItem
+import cl.kcorp.syncpass.domain.repository.RemoteStatus
 import cl.kcorp.syncpass.domain.repository.SyncPassRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 
 /**
@@ -26,6 +29,9 @@ class FakeSyncPassRepository(
     private val eventos: List<Evento> = emptyList(),
     private val inscripciones: List<Inscripcion> = emptyList(),
 ) : SyncPassRepository {
+
+    override val remoteStatus: StateFlow<RemoteStatus> =
+        MutableStateFlow(RemoteStatus.LOCAL_ONLY)
 
     override suspend fun getOrCreateUsuario(email: String, nombre: String, role: Role): Usuario? = usuario
 

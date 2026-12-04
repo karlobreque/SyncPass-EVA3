@@ -4,8 +4,9 @@ Cliente Android en Kotlin + Jetpack Compose conectado a AWS Cognito (login), a l
 API REST Spring Boot (`backend/`) y, opcionalmente, a Supabase (mismos datos que
 la web `web/`).
 
-> **Versión actual:** `1.10.2` · Login MVVM, AAB firmado, notificaciones de
-> sincronización y backend Spring Boot. Los mockups están en `../mockups/`.
+> **Versión actual:** `1.11.0` · Backend compartido con la web, fallback
+> automático a Room/SQLite cuando la API no responde, login MVVM, AAB firmado y
+> notificaciones de sincronización. Los mockups están en `../mockups/`.
 
 ## Requisitos
 
@@ -36,16 +37,27 @@ Luego compila de nuevo (`Build > Rebuild Project` o `./gradlew assembleDebug`).
 
 ## Modo offline
 
-- Proyectos, eventos, inscripciones, inscritos y usuarios se guardan en Room.
+- La app consume la misma API Spring Boot que la web (`API_BASE_URL`).
+- Antes de cada consulta se comprueba el `health` del backend (con caché de
+  10 s y timeout de 3 s). Si la API no responde, Room/SQLite pasa a ser la
+  fuente de datos aunque el dispositivo tenga wifi o 5G.
+- Proyectos, eventos, inscripciones, inscritos y usuarios se leen desde Room
+  cuando el backend está caído; las lecturas exitosas se cachean para la
+  siguiente desconexión.
+- Las altas, ediciones y bajas también se guardan en Room cuando no hay
+  backend disponible.
 - Las asistencias y encuestas registradas sin conexión quedan en una cola local.
 - Al recuperar la conexión, el Dashboard intenta sincronizar automáticamente cada 30 segundos.
 - WorkManager reintenta la cola en segundo plano cada 15 minutos y al encolar un registro nuevo.
-- El Dashboard muestra cuántos registros quedan pendientes.
+- El Dashboard muestra cuántos registros quedan pendientes y un aviso
+  “Sin conexión · Room” cuando se está usando la base local.
 
 ## Modo local y backend
 
 - Room es la fuente local: reglas, CRUD, caché y cola `pending_action`.
 - La API Spring Boot (`backend/`) recibe asistencias y encuestas; se configura con `API_BASE_URL`.
+- El APK **debug** permite HTTP para el backend local (`10.0.2.2`, `localhost`).
+  El build **release** debe apuntar a HTTPS (EC2/API Gateway).
 - Supabase queda como persistencia remota del backend; si no hay credenciales, la app opera con datos ficticios locales.
 - El Dashboard muestra el estado de sincronización y los pendientes.
 
@@ -60,7 +72,9 @@ Luego compila de nuevo (`Build > Rebuild Project` o `./gradlew assembleDebug`).
 - Cada proyecto y evento puede tener varios **docentes y voluntarios responsables**.
 - Los responsables se agregan o quitan al editar; cada cambio queda en el **Historial de responsables** con fecha y actor.
 - La gestión de perfiles de docentes y voluntarios se realiza en **Administrador → Usuarios**.
-- En el **acceso rápido de demostración** se puede elegir el rol y uno de los perfiles ficticios disponibles.
+- El login ya **no muestra accesos directos**: solo se entra con una cuenta Cognito.
+  Los perfiles `@syncpass.cl` quedan como respaldo local (`demoAlias`) cuando la
+  API no responde y no se eligen desde la pantalla de login.
 
 ## Fechas de los eventos
 
@@ -99,7 +113,7 @@ Después del login con Cognito, la app lee `cognito:groups` y muestra el panel c
 
 ```bash
 ./gradlew assembleDebug          # APK debug
-./gradlew testDebugUnitTest      # 82 pruebas unitarias
+./gradlew testDebugUnitTest      # 78 pruebas unitarias
 ./gradlew jacocoDebugUnitTestReport
 ./gradlew bundleRelease          # AAB firmado (requiere keystore.properties)
 ./gradlew installDebug           # instalar en el dispositivo/emulador

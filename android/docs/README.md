@@ -93,42 +93,33 @@ El archivo incluye un toggle **Android / Web** y los QR se generan en el navegad
 ```
 
 Reporte HTML: `app/build/reports/jacoco/jacocoDebugUnitTestReport/html/index.html`.
-Estado actual: **82 pruebas**, 0 fallos; 82,6% instrucciones y 94,1% líneas en
+Estado actual: **78 pruebas**, 0 fallos; 82,4% instrucciones y 94,0% líneas en
 el perímetro de dominio medido.
 
 ---
 
 ## 3. Modo local/demo
 
-Si `SUPABASE_URL` y `SUPABASE_ANON_KEY` están vacíos, la app:
+La app consume la API Spring Boot compartida con la web. Si `API_BASE_URL` está
+configurada pero el health no responde, o si no hay backend configurado:
 
 1. Siembra datos ficticios en Room la primera vez que arranca.
-2. Permite iniciar sesión desde el bloque **Acceso rápido de demostración** o con una cuenta Cognito.
+2. Mantiene el login Cognito y asocia el correo a un perfil local de respaldo.
 3. Ejecuta altas, bajas, modificaciones, inscripciones, QR, asistencia, encuestas e informes contra la base local.
 4. Envía asistencias y encuestas a la API Spring Boot (`API_BASE_URL`) y conserva la cola `pending_action` para reintentos offline.
 
-### Cuentas de demostración
-
-| Rol | Correo | Panel |
-| --- | --- | --- |
-| Administrador | `vicente.rojas@syncpass.cl` | Usuarios y roles |
-| Docente | `andres.morales@syncpass.cl` | Proyectos, eventos, QR e informes |
-| Voluntario | `matias.contreras@syncpass.cl` | Escáner QR y validación GPS |
-| Beneficiario | `jorge.aquino@syncpass.cl` | Inscripciones, pase QR y encuesta |
-
-> Todos los perfiles demo usan el dominio corporativo `@syncpass.cl` y se listan como **Rol - Nombre Apellido**.
-
-Las cuentas institucionales de Cognito siguen disponibles desde el formulario normal. Ver [users.md](users.md).
+> El login **no muestra accesos directos**; los perfiles `@syncpass.cl` son solo
+> el dataset local de respaldo. Ver [users.md](users.md).
 
 ---
 
 ## 4. Demostración sugerida (5–8 minutos)
 
-1. **Login demo**: elegir el rol y un perfil ficticio (por ejemplo, Voluntario) y mostrar su panel.
+1. **Login con Cognito**: entrar con una cuenta del rol que se quiera mostrar.
 2. **Crear o editar un evento** eligiendo región, comuna y radio (20/40/60/80/100 m). No se piden coordenadas ni ubicación actual.
 3. **Configurar la ubicación GPS** del evento desde su tarjeta: **“Usar mi ubicación actual”** o pegar un enlace de Google Maps. Es opcional.
-4. **Login demo** como Beneficiario, inscribirse al evento y abrir el **pase QR**.
-5. **Login demo** como Voluntario, abrir el escáner del evento con GPS.
+4. **Login con Cognito Beneficiario**, inscribirse al evento y abrir el **pase QR**.
+5. **Login con Cognito Voluntario**, abrir el escáner del evento con GPS.
 6. Mostrar el estado **“Ubicación validada”** con distancia y precisión.
 7. Escanear el QR del beneficiario: la asistencia queda registrada.
 8. Si el evento tiene coordenadas y el teléfono está fuera del radio, el registro se **bloquea** con el mensaje de distancia.
@@ -142,7 +133,7 @@ Las cuentas institucionales de Cognito siguen disponibles desde el formulario no
 ## 5. Funcionalidades implementadas
 
 - Autenticación con AWS Cognito y sesión persistente.
-- Acceso demo local por rol cuando no hay backend.
+- Fallback a Room cuando el backend no responde.
 - Perfiles demo con formato **Rol - Nombre Apellido** y correos corporativos `@syncpass.cl`.
 - Saludo personalizado con el nombre del perfil en los cuatro paneles.
 - Modo oscuro con selector **Automático / Claro / Oscuro**, persistente entre sesiones.
@@ -158,7 +149,7 @@ Las cuentas institucionales de Cognito siguen disponibles desde el formulario no
 - Resumen docente con bloques diferenciados por color: próximo evento, proyectos activos y detalle por evento.
 - Dataset con eventos pasados de métricas contrastantes (muy buenas y muy malas) y futuros solo programados, para análisis y toma de decisiones.
 - Proyecto compartido por dos docentes (`104`) para probar responsables múltiples y visibilidad compartida.
-- Grabación automática de la demo en MP4 vertical de ~90 s, por segmentos y sin mostrar el acceso demo.
+- Grabación automática de la demo en MP4 vertical de ~90 s, por segmentos y sin mostrar el login.
 - Persistencia offline con Room y cola explícita de sincronización.
 - Notificaciones locales de sincronización pendiente, completada o con error (Android 13+ pide permiso).
 - Inyección de dependencias con **Hilt**: Room, OkHttp y el repositorio se construyen en módulos y se inyectan en los ViewModels.
@@ -194,7 +185,7 @@ El detalle y el plan de cierre están en [ALCANCE.md](ALCANCE.md) y [archivo/AVA
 SyncPass-Movil/
 ├── app/src/main/java/cl/kcorp/syncpass/
 │   ├── data/
-│   │   ├── auth/         # Cognito, JWT, sesión y acceso demo
+│   │   ├── auth/         # Cognito, JWT y sesión
 │   │   ├── local/        # Room: entidades, DAO, seed y mappers
 │   │   ├── location/     # GPS y validador Haversine puro
 │   │   ├── model/        # Modelos de dominio
@@ -207,7 +198,7 @@ SyncPass-Movil/
 │   ├── ui/
 │   │   ├── components/   # Componentes reutilizables
 │   │   ├── dashboard/    # Contenedor por rol y sincronización
-│   │   ├── login/        # Login Cognito + acceso demo
+│   │   ├── login/        # Login Cognito
 │   │   ├── panels/       # Paneles Admin/Docente/Voluntario/Beneficiario
 │   │   ├── scanner/      # Cámara + ML Kit
 │   │   └── theme/        # Tema Compose

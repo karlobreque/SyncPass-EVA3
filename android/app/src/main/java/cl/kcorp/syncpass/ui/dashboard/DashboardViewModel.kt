@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import cl.kcorp.syncpass.data.remote.BackendConfig
 import cl.kcorp.syncpass.data.remote.SupabaseConfig
 import cl.kcorp.syncpass.data.sync.SyncScheduler
+import cl.kcorp.syncpass.domain.repository.RemoteStatus
 import cl.kcorp.syncpass.domain.repository.SyncPassRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -22,6 +23,7 @@ data class DashboardUiState(
     val pendingSync: Int = 0,
     val syncing: Boolean = false,
     val syncMessage: String? = null,
+    val remoteStatus: RemoteStatus = RemoteStatus.LOCAL_ONLY,
 )
 
 @HiltViewModel
@@ -34,6 +36,11 @@ class DashboardViewModel @Inject constructor(
     val state: StateFlow<DashboardUiState> = _state.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            repository.remoteStatus.collect { status ->
+                _state.update { it.copy(remoteStatus = status) }
+            }
+        }
         viewModelScope.launch {
             while (isActive) {
                 syncNowInternal()

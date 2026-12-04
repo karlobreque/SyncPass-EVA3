@@ -18,7 +18,7 @@ Prioridad: **M** = Must, **S** = Should, **C** = Could.
 | --- | --- | --- | --- |
 | RF-01 | Iniciar sesión con credenciales institucionales mediante AWS Cognito. | M | Implementado |
 | RF-02 | Restaurar la sesión del usuario sin volver a pedir credenciales. | M | Implementado |
-| RF-03 | Permitir acceso local de demostración por rol cuando no hay backend disponible. | M | Implementado |
+| RF-03 | Permitir continuar en modo local con Room cuando no hay backend disponible, sin exponer perfiles en el login. | M | Implementado |
 | RF-04 | Mostrar un panel distinto según el rol autenticado. | M | Implementado |
 | RF-05 | Gestionar usuarios y roles desde el panel administrador. | M | Implementado |
 | RF-06 | Crear, editar, listar y eliminar proyectos. | M | Implementado |
@@ -57,7 +57,7 @@ Prioridad: **M** = Must, **S** = Should, **C** = Could.
 | RF-39 | Impedir que un evento se programe fuera del período de fechas del proyecto. | M | Implementado |
 | RF-40 | Abrir la pestaña Eventos del proyecto desde su tarjeta e indicar si aún no tiene eventos. | M | Implementado |
 | RF-41 | Asignar docentes y voluntarios como responsables de proyectos y eventos, permitiendo agregarlos o quitarlos y consultar el historial. | M | Implementado |
-| RF-42 | Elegir el rol y el perfil ficticio en el acceso rápido de demostración. | S | Implementado |
+| RF-42 | Mantener el login solo con Cognito, sin accesos directos a perfiles ficticios. | S | Implementado |
 | RF-43 | Configurar, cambiar o quitar las coordenadas GPS de un evento desde su tarjeta, con la ubicación actual o un enlace de Google Maps, sin exigirlas al crear el evento. | S | Implementado |
 | RF-44 | Cambiar el tema entre Automático, Claro y Oscuro, y conservar la preferencia al reiniciar. | S | Implementado |
 | RF-45 | Mostrar un saludo con el nombre del perfil en los paneles de Administrador, Docente, Voluntario y Beneficiario. | C | Implementado |
@@ -79,7 +79,7 @@ Prioridad: **M** = Must, **S** = Should, **C** = Could.
 | RNF-10 | Resiliencia | Fallback local ante fallas de red o backend. | Repositorio devuelve caché/estado local sin crash. |
 | RNF-11 | Privacidad | Minimizar datos personales y usar datos ficticios en demo. | Seed sin PII real; solo correo/nombre para operar. |
 | RNF-12 | Observabilidad | Estado de sincronización visible. | Contador de pendientes y mensaje de resultado. |
-| RNF-13 | Cobertura | Cobertura de pruebas ≥ 30%. | JaCoCo: 82,6% instrucciones / 94,1% líneas en lógica de dominio. |
+| RNF-13 | Cobertura | Cobertura de pruebas ≥ 30%. | JaCoCo: 82,4% instrucciones / 94,0% líneas en lógica de dominio. |
 | RNF-14 | Apariencia | Respetar el tema del sistema y permitir forzar claro u oscuro. | Preferencia persistida; barras del sistema acordes al tema. |
 
 ## 4. Reglas de negocio
@@ -115,7 +115,7 @@ Prioridad: **M** = Must, **S** = Should, **C** = Could.
 - **Actor:** Usuario registrado.
 - **Precondición:** Usuario habilitado en Cognito.
 - **Flujo principal:** ingresa correo y contraseña → Cognito valida → se decodifican grupos del JWT → se abre el panel del rol.
-- **Alternativas:** contraseña temporal → cambio obligatorio; backend caído → acceso demo local por rol.
+- **Alternativas:** contraseña temporal → cambio obligatorio; backend caído → modo Room con alias local.
 - **Postcondición:** sesión activa y rol identificado.
 
 ### CU-02 — Crear evento con región, comuna y radio
@@ -193,7 +193,7 @@ Prioridad: **M** = Must, **S** = Should, **C** = Could.
 | Requerimiento | Implementación principal | Prueba / evidencia |
 | --- | --- | --- |
 | RF-01, RF-02 | `CognitoAuthManager`, `JwtUtils`, `MainActivity` | Manual con cuentas Cognito. |
-| RF-03, RF-22, RF-23 | `DemoAuth`, `LocalSeed`, `LoginScreen`, `DashboardScreen` | Login demo y seed verificados en build. |
+| RF-03, RF-22, RF-23 | `LocalSeed`, `DefaultSyncPassRepository`, `LoginScreen`, `DashboardScreen` | Fallback a Room y seed verificados. |
 | RF-04, RF-05 | `DashboardScreen`, `AdminPanel`, `AdminViewModel` | Manual. |
 | RF-06, RF-07, RF-08, RF-33, RF-34 | `DocentePanel`, `DocenteViewModel`, `SyncPassRepository`, `responsable_cache` | Manual; formulario con región/comuna, responsables y radio cerrado. |
 | RF-09, RF-43 | `UbicacionEventoDialog`, `CoordenadasParser`, `SyncPassRepository.updateEventoUbicacion`, `DocentePanel` | `UbicacionEventoTest` (22 casos) + manual. |
@@ -201,7 +201,7 @@ Prioridad: **M** = Must, **S** = Should, **C** = Could.
 | RF-39 | `FechaValidator`, `SyncPassRepository`, `DocentePanel` | `FechaValidatorTest` (12 casos, 5 de período de proyecto). |
 | RF-40 | `ProyectosTab`, `EventosTab`, `DocenteViewModel` | Manual con proyecto con eventos y proyecto vacío. |
 | RF-41 | `Responsables.kt`, `ResponsableEntity`, `ResponsableHistorialEntity`, repositorio y `DocentePanel` | `ResponsablesTest` (3 casos) + manual. |
-| RF-42 | `DemoAuth`, `LoginScreen`, `MainActivity` | `DemoAuthTest` (4 casos). |
+| RF-42 | `LoginScreen`, `MainActivity` | Login solo Cognito; sin accesos directos en la UI. |
 | RF-43 | `UbicacionEventoDialog`, `CoordenadasEvento`, `UbicacionEventoValidator`, `SyncPassRepository.updateEventoUbicacion` | `UbicacionEventoTest` (22 casos) + manual. |
 | RF-10, RF-11 | `QrCode`, `QrScannerScreen`, `VoluntarioViewModel` | Manual con dos dispositivos o captura de QR. |
 | RF-12, RF-13, RF-14 | `LocationValidator`, `LocationProvider`, `VoluntarioViewModel` | `LocationValidatorTest` (12 casos). |
@@ -212,4 +212,4 @@ Prioridad: **M** = Must, **S** = Should, **C** = Could.
 | RF-35 | Campos `creadoPor`/`creadoEn` y `asistenciaRegistradoPor`/`asistenciaFecha` | `MappersTest` (7 casos). |
 | RF-36 | `LiveClock` en `DashboardScreen` | Manual. |
 | RF-29 | Implementado en `backend/`; API Gateway verificado | Ver `ALCANCE.md` y `../backend/README.md`. |
-| RNF-13 | JaCoCo en `app/build.gradle.kts` | Reporte 82,6% instrucciones / 94,1% líneas. |
+| RNF-13 | JaCoCo en `app/build.gradle.kts` | Reporte 82,4% instrucciones / 94,0% líneas. |

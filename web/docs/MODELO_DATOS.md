@@ -8,12 +8,12 @@ Supabase. Los tipos viven en `src/lib/syncpassApi.ts`.
 | Tipo | Campos clave | Uso |
 | --- | --- | --- |
 | `Rol` | `id_rol`, `nombre`, `descripcion` | Catálogo de roles. |
-| `Usuario` | `id_usuario`, `id_rol`, `rol_nombre`, `nombre_usuario`, `nombre_mostrar`, `correo`, `estado` | Login y administración. |
-| `Proyecto` | `id_proyecto`, `id_coordinador`, `id_unidad`, `id_area`, `titulo`, `fecha_inicio`, `fecha_termino`, `estado` | Gestión docente. |
-| `Evento` | `id_evento`, `id_proyecto`, `nombre`, `fecha_inicio`, `fecha_termino`, `cupos_maximos`, `recinto`, `direccion`, `latitud`, `longitud`, `radio_validacion_metros`, `estado` | Gestión docente/voluntario. |
+| `Usuario` | `id_usuario`, `id_rol`, `rol_nombre`, `nombre_usuario`, `nombre_mostrar`, `correo`, `estado`, `fecha_creacion` | Login y administración. |
+| `Proyecto` | `id_proyecto`, `id_coordinador`, `id_unidad`, `id_area`, `titulo`, `descripcion`, `fecha_inicio`, `fecha_termino`, `estado`, `docentes`, `voluntarios` | Gestión docente. |
+| `Evento` | `id_evento`, `id_proyecto`, `nombre`, `descripcion`, `fecha_inicio`, `fecha_termino`, `cupos_maximos`, `recinto`, `direccion`, `region`, `comuna`, `latitud`, `longitud`, `radio_validacion_metros`, `estado`, `responsables` | Gestión docente/voluntario. |
 | `Inscripcion` | `id_inscripcion`, `id_usuario`, `id_evento`, `estado`, `fecha_inscripcion`, `asistencia`, `encuesta` | Beneficiario e informes. |
-| `Asistencia` | `id_asistencia`, `id_inscripcion`, `fecha_marcacion`, `estado_validacion`, `estado_sincronizacion` | Voluntario e informes. |
-| `Encuesta` | `id_encuesta`, `id_inscripcion`, `calificacion`, `utilidad`, `comentarios`, `fecha_respuesta` | Beneficiario e informes. |
+| `Asistencia` | `id_asistencia`, `id_inscripcion`, `fecha_marcacion`, `latitud`, `longitud`, `estado_validacion`, `estado_sincronizacion`, `identificador_operacion`, `registrado_por` | Voluntario e informes. |
+| `Encuesta` | `id_encuesta`, `id_inscripcion`, `calificacion`, `utilidad`, `comentarios`, `fecha_respuesta`, `estado_sincronizacion`, `identificador_operacion` | Beneficiario e informes. |
 | `MetricasEvento` | `totalInscritos`, `totalAsistencias`, `porcentajeAsistencia`, `encuestasRespondidas`, `satisfaccionPromedio` | Informes. |
 
 ## 2. Formato del contrato
@@ -32,8 +32,10 @@ Supabase. Los tipos viven en `src/lib/syncpassApi.ts`.
 | POST | `/supabase/usuarios/me` | Crear el usuario de Cognito si no existe. |
 | GET | `/supabase/roles` | Catálogo de roles. |
 | GET/POST/PUT/DELETE | `/supabase/usuarios[/{id}]` | Administración. |
+| GET | `/supabase/proyectos` | Catálogo de proyectos. |
 | GET | `/supabase/proyectos/coordinador/{id}` | Proyectos del docente. |
 | POST/PUT/DELETE | `/supabase/proyectos[/{id}]` | CRUD de proyectos. |
+| GET | `/supabase/eventos` | Catálogo de eventos. |
 | GET | `/supabase/eventos/proyecto/{id}` | Eventos del proyecto. |
 | POST/PUT/DELETE | `/supabase/eventos[/{id}]` | CRUD de eventos. |
 | GET | `/supabase/inscripciones/usuario/{id}` | Inscripciones del beneficiario. |
@@ -50,6 +52,8 @@ Supabase. Los tipos viven en `src/lib/syncpassApi.ts`.
 ```text
 Rol 1 ── N Usuario
 Usuario 1 ── N Proyecto (coordinador)
+Usuario N ── N Proyecto (proyecto_responsable: DOCENTE/VOLUNTARIO)
+Usuario N ── N Evento (evento_responsable: DOCENTE/VOLUNTARIO)
 Proyecto 1 ── N Evento
 Usuario N ── N Evento (inscripción)
 Inscripción 1 ── 1 Asistencia
@@ -63,5 +67,9 @@ Inscripción 1 ── 1 Encuesta
 - Las métricas se calculan en el frontend a partir de inscripciones,
   asistencias y encuestas del evento.
 - Las respuestas de proyectos/eventos pueden incluir objetos anidados
-  (`coordinador`, `unidad`, `area`, `proyecto`); la web solo usa los campos que
+  (`coordinador`, `unidad`, `area`, `proyecto`) y los responsables
+  (`docentes`, `voluntarios`, `responsables`); la web solo usa los campos que
   necesita.
+- `proyecto_responsable` y `evento_responsable` forman parte del esquema
+  canónico del backend; la instancia Supabase desplegada debe aplicar la
+  migración para tenerlos (P-02).

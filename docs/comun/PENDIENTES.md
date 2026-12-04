@@ -1,8 +1,9 @@
 # Pendientes del proyecto SyncPass EVA3
 
-> **Última actualización:** 2026-12-03.
+> **Última actualización:** 2026-12-04.
 > **Estado:** `main` y `develop` en `v1.10.4`; web `1.10.0`, app Android
-> `1.10.2` y repositorio/documentación `1.10.4`.
+> `1.11.0` (backend compartido + fallback a Room) y repositorio/documentación
+> `1.10.4`.
 > **Leyenda:** 🔴 bloqueante para la rúbrica · 🟡 importante · ⚪ opcional.
 >
 > Este es el registro central. El detalle de cada evidencia vive en
@@ -14,7 +15,7 @@
 | ID | Prioridad | Pendiente | Criterio de cierre | Evidencia esperada |
 | --- | --- | --- | --- | --- |
 | P-01 | 🔴 | Cargar datos en Supabase: aplicar `backend/src/main/resources/db/migracion_eva3.sql` (base existente) o `db/supabase_schema.sql` (base nueva) y ejecutar el seed `backend/src/main/resources/data.sql`. | Tablas con filas > 0 y datos visibles en la web/Android. | `supabase-tablas.png` actualizada + `supabase-conteos.txt` |
-| P-02 | 🔴 | Alinear el esquema de Supabase con el repo: agregar `proyecto_responsable` y `evento_responsable`; decidir si se eliminan `usuarios` y `usuario_roles` legacy. | Esquema igual al de `db/supabase_schema.sql`. | Captura de tablas/columnas |
+| P-02 | 🔴 | Aplicar en la instancia Supabase la migración que agrega `proyecto_responsable` y `evento_responsable`; decidir si se eliminan `usuarios` y `usuario_roles` legacy. El repo ya tiene el esquema canónico. | Esquema desplegado igual al de `db/supabase_schema.sql`. | Captura de tablas/columnas |
 | P-03 | 🔴 | Habilitar RLS en las 11 tablas y crear políticas acordes a los roles; documentar si el acceso es por JDBC o por PostgREST. | `RLS ENABLED` + políticas visibles. | `supabase-rls-1/2/3.png` actualizadas |
 | P-04 | 🔴 | Evidenciar la conexión backend ↔ Supabase: arrancar con `SPRING_PROFILES_ACTIVE=supabase` y consultar con token Cognito. | `GET /api/supabase/eventos` responde datos reales. | `backend-supabase.json` (sin token) |
 
@@ -40,6 +41,8 @@
 | P-11 | ⚪ | Pruebas instrumentadas Compose para GPS/cámara/sincronización. | Suite instrumentada ejecutada. | Reporte |
 | P-12 | 🟡 | Preparar el guion de defensa individual: MVVM, offline-first, GPS, Cognito y C4. | Guion escrito y ensayado. | `docs/defensa.md` |
 | P-13 | ⚪ | Backlog funcional: exportación PDF/CSV, recordatorios push y panel de auditoría. | Priorizado para post-MVP. | — |
+| P-16 | 🟡 | Cola de sincronización para CRUD hechos offline (proyectos, eventos y usuarios). Hoy se guardan en Room, pero solo asistencias y encuestas se reenvían. | Altas/ediciones offline aparecen en el backend al recuperar conexión. | Prueba offline → online + fila en `pending_action` |
+| P-17 | 🟡 | Regenerar `app-release.aab` con la versión `1.11.0` y verificar firma. | AAB firmado de 1.11.0. | `jarsigner -verify` + `keytool -printcert` |
 
 ## 4. Release y repositorio
 
@@ -58,6 +61,8 @@
 - [ ] Capturas de Supabase actualizadas (P-07).
 - [ ] Responsive web capturado (P-09).
 - [ ] Guion de defensa preparado (P-12).
+- [ ] Cola de CRUD offline (P-16).
+- [ ] AAB 1.11.0 regenerado (P-17).
 - [x] `main`/`develop` en `v1.10.4` y tag publicado.
 
 ## 6. Ya cerrado
@@ -65,7 +70,9 @@
 | Evidencia | Estado |
 | --- | --- |
 | Web `1.10.0`: Wouter, guardas, Atomic Design, 35 pruebas y cobertura 93,9% | ✅ |
-| Android: 82 pruebas y JaCoCo 82,6% instrucciones / 94,1% líneas | ✅ |
+| Android `1.11.0`: backend compartido, health check y fallback a Room | ✅ |
+| Android: 78 pruebas y JaCoCo 82,4% instrucciones / 94,0% líneas | ✅ |
+| Login móvil solo con Cognito; acceso rápido retirado | ✅ |
 | Instancia EC2 `i-075e326db78dd0985` y proceso `cursos-0.1-SNAPSHOT.jar` en `:8080` | ✅ |
 | API Gateway sin token responde `401` e integra a `34.227.221.114:8080` | ✅ |
 | Documentación sincronizada a `1.10.4` y rutas de mockups corregidas | ✅ |

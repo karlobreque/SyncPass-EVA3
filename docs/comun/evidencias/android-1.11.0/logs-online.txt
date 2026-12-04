@@ -1,0 +1,17 @@
+# Logcat Android 1.11.0 — health y lecturas al backend
+
+12-04 02:32:56.745  4316  4399 I okhttp.OkHttpClient: --> GET http://127.0.0.1:8081/api/actuator/health
+12-04 02:32:56.753  4316  4399 I okhttp.OkHttpClient: <-- 200 http://127.0.0.1:8081/api/actuator/health (7ms, unknown-length body)
+12-04 02:33:26.761  4316  4399 I okhttp.OkHttpClient: --> GET http://127.0.0.1:8081/api/actuator/health
+12-04 02:33:26.770  4316  4399 I okhttp.OkHttpClient: <-- 200 http://127.0.0.1:8081/api/actuator/health (8ms, unknown-length body)
+12-04 02:33:56.780  4316  4399 I okhttp.OkHttpClient: --> GET http://127.0.0.1:8081/api/actuator/health
+12-04 02:33:56.788  4316  4399 I okhttp.OkHttpClient: <-- 200 http://127.0.0.1:8081/api/actuator/health (7ms, unknown-length body)
+12-04 02:34:26.796  4316  4399 I okhttp.OkHttpClient: --> GET http://127.0.0.1:8081/api/actuator/health
+12-04 02:34:26.802  4316  4399 I okhttp.OkHttpClient: <-- 200 http://127.0.0.1:8081/api/actuator/health (5ms, unknown-length body)
+
+12-04 02:22:56.406  4316  4399 I okhttp.OkHttpClient: --> GET http://127.0.0.1:8081/api/supabase/usuarios
+12-04 02:22:56.415  4316  4399 I okhttp.OkHttpClient: <-- 200 http://127.0.0.1:8081/api/supabase/usuarios (9ms, 1926-byte body)
+12-04 02:22:56.426  4316  4399 I okhttp.OkHttpClient: --> GET http://127.0.0.1:8081/api/supabase/usuarios
+12-04 02:22:56.433  4316  4399 I okhttp.OkHttpClient: <-- 200 http://127.0.0.1:8081/api/supabase/usuarios (6ms, 1926-byte body)
+12-04 02:22:56.456  4316  4399 I okhttp.OkHttpClient: --> GET http://127.0.0.1:8081/api/supabase/eventos
+12-04 02:22:56.468  4316  4399 I okhttp.OkHttpClient: <-- 200 http://127.0.0.1:8081/api/supabase/eventos (12ms, 3763-byte body)

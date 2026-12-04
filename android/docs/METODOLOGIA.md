@@ -27,10 +27,11 @@ Levantamiento → Diseño → Implementación → Validación → Documentación
 | 1 | Modo local/demo. | Seed ficticio, Room y fallbacks del repositorio. |
 | 2 | Validación GPS. | Validador Haversine, proveedor GPS y bloqueo por radio. |
 | 3 | Experiencia de acreditación. | Estado GPS en escáner y bloqueo por distancia. |
-| 4 | Sincronización explícita y acceso demo. | Botón “Sincronizar ahora”, banner local y login por rol. |
+| 4 | Sincronización explícita. | Botón “Sincronizar ahora” y banner local. |
 | 5 | Calidad y documentación. | Tests, JaCoCo, docs C4/alcance/mockups y bitácora. |
 | 6 | Configuración de eventos sin GPS. | Región/comuna, radio cerrado y retiro de latitud/longitud del formulario. |
-| 7 | Perfiles demo y responsables. | Selector de perfil por rol, responsables docentes/voluntarios e historial. |
+| 7 | Perfiles demo y responsables. | Responsables docentes/voluntarios e historial. |
+| 8 | Backend compartido y offline real. | `SpringBackendDataSource`, health check y fallback a Room; login solo Cognito. |
 
 El detalle de cada sesión está en [archivo/AVANCES.md](archivo/AVANCES.md).
 
@@ -76,13 +77,12 @@ Se priorizó la lógica de dominio pura:
 | `UbicacionesChileTest` | Catálogo de 16 regiones y sus comunas. |
 | `FechaValidatorTest` | Rango término ≥ inicio, formatos ISO y eventos dentro del período del proyecto. |
 | `DateTimeUtilsTest` | Conversión ISO ↔ millis, formatos y reloj. |
-| `DemoAuthTest` | Perfiles demo, roles y sesión. |
 | `ResponsablesTest` | Altas, bajas y cambios de rol de responsables. |
 | `MappersTest` | Round-trip modelo ↔ entidad y campos opcionales. |
 | `ExampleUnitTest` | Sanidad del entorno de pruebas. |
 | `AdminViewModelTest` | `AdminViewModel` con un repositorio falso y `Dispatchers.Main` de prueba. |
 
-**Total:** 73 casos, 0 fallos.
+**Total:** 78 casos, 0 fallos.
 
 Comando:
 
@@ -104,14 +104,14 @@ Resultado actual:
 
 | Métrica | Cobertura |
 | --- | --- |
-| Instrucciones | 82,6% |
-| Ramas | 78,6% |
-| Líneas | 94,1% |
-| Complejidad | 69,7% |
-| Métodos | 71,4% |
-| Clases | 81,8% |
+| Instrucciones | 82,4% |
+| Ramas | 79,4% |
+| Líneas | 94,0% |
+| Complejidad | 65,5% |
+| Métodos | 69,2% |
+| Clases | 86,2% |
 
-**Perímetro medido:** lógica de dominio testeable en JVM (validador GPS, fechas, snapshots, cuentas demo, modelos, mappers y utilidades de fecha/hora). Se excluyen pantallas Compose y `LocationProvider` porque dependen de Android/GPS real y requieren pruebas instrumentadas.
+**Perímetro medido:** lógica de dominio testeable en JVM (validador GPS, fechas, snapshots, modelos, mappers y utilidades de fecha/hora). Se excluyen pantallas Compose y `LocationProvider` porque dependen de Android/GPS real y requieren pruebas instrumentadas.
 
 > **Nota de transparencia:** si se incluyera toda la app en JaCoCo, el porcentaje
 > global baja (≈6,8% instrucciones / 12,9% líneas) porque las pantallas Compose y
@@ -123,12 +123,12 @@ Resultado actual:
 
 | Escenario | Resultado esperado |
 | --- | --- |
-| Login demo por cada rol | Abre el panel correcto. |
+| Login Cognito por cada rol | Abre el panel correcto. |
+| Backend detenido | La app sigue con Room y muestra “Sin conexión · Room”. |
 | Crear evento con región/comuna y radio | Las listas dependientes funcionan y el radio solo ofrece 20/40/60/80/100 m. |
 | Crear evento sin GPS | El evento queda sin coordenadas y no se pide ubicación actual. |
 | Programar evento fuera del proyecto | El guardado se bloquea con el mensaje del período permitido. |
 | Programar evento el último día del proyecto | Se permite cualquier hora de ese día. |
-| Elegir perfil demo por rol | Se listan al menos dos perfiles del rol seleccionado. |
 | Asignar y quitar responsables | La tarjeta refleja el equipo actual y el historial registra ambos movimientos. |
 | Escanear QR dentro del radio | Asistencia `VALIDADA`. |
 | Escanear QR fuera del radio | Bloqueo con distancia y radio. |

@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +25,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,10 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
@@ -57,9 +51,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.kcorp.syncpass.data.auth.AuthTokens
-import cl.kcorp.syncpass.data.auth.DemoAuth
-import cl.kcorp.syncpass.data.auth.Role
-import cl.kcorp.syncpass.data.remote.SupabaseConfig
 import cl.kcorp.syncpass.ui.components.ThemeModeSelector
 import cl.kcorp.syncpass.ui.theme.BrandPrimary
 import cl.kcorp.syncpass.ui.theme.BrandPrimaryDark
@@ -71,7 +62,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun LoginScreen(
     onLoginSuccess: (AuthTokens) -> Unit = {},
-    onDemoAccess: (DemoAuth.DemoAccount) -> Unit = {},
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     onThemeModeChange: (ThemeMode) -> Unit = {},
     viewModel: LoginViewModel = hiltViewModel(),
@@ -348,11 +338,6 @@ fun LoginScreen(
                 }
             }
 
-            if (!SupabaseConfig.isConfigured) {
-                Spacer(modifier = Modifier.height(18.dp))
-                DemoAccessCard(onDemoAccess = onDemoAccess)
-            }
-
             Text(
                 text = "Acceso seguro mediante AWS Cognito",
                 style = MaterialTheme.typography.labelSmall,
@@ -441,96 +426,6 @@ private fun AuthSuccessContent(
         }
         TextButton(onClick = onLogout) {
             Text("Cerrar sesión", color = MaterialTheme.colorScheme.error)
-        }
-    }
-}
-
-@Composable
-private fun DemoAccessCard(onDemoAccess: (DemoAuth.DemoAccount) -> Unit) {
-    var selectedRole by remember { mutableStateOf(Role.ADMINISTRADOR) }
-    val roles = Role.entries.filter { it != Role.DESCONOCIDO }
-    val cuentas = DemoAuth.accountsFor(selectedRole)
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.8f)),
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Text(
-                text = "Acceso rápido de demostración",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = "Elige un rol y luego un perfil ficticio para probar sus permisos sin depender de Supabase ni EC2.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-            )
-
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(roles) { role ->
-                    if (role == selectedRole) {
-                        Button(
-                            onClick = { selectedRole = role },
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Text(role.label)
-                        }
-                    } else {
-                        OutlinedButton(
-                            onClick = { selectedRole = role },
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Text(role.label)
-                        }
-                    }
-                }
-            }
-
-            Text(
-                text = if (cuentas.size == 1) {
-                    "1 perfil disponible para ${selectedRole.label}"
-                } else {
-                    "${cuentas.size} perfiles disponibles para ${selectedRole.label}"
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 10.dp, bottom = 2.dp),
-            )
-
-            cuentas.forEach { account ->
-                OutlinedButton(
-                    onClick = { onDemoAccess(account) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.Start,
-                    ) {
-                        Text(
-                            text = account.displayName,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            text = account.email,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = account.description,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
         }
     }
 }

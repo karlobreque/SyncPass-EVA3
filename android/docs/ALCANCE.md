@@ -10,7 +10,7 @@ Entregar una aplicación Android nativa que permita gestionar el ciclo básico d
 
 | Módulo | Incluido en el MVP |
 | --- | --- |
-| Autenticación | Login Cognito, restauración de sesión y acceso demo local por rol. |
+| Autenticación | Login Cognito, restauración de sesión y fallback local por alias cuando la API no responde. |
 | Administración | Listado, alta, edición y baja de usuarios; catálogo de roles. |
 | Proyectos | CRUD de proyectos con fechas, estado y responsable. |
 | Eventos | CRUD de eventos, cupos, recinto, dirección, región, comuna, responsables docentes/voluntarios y radio GPS cerrado (20/40/60/80/100 m), validando que queden dentro del período del proyecto. Las coordenadas se configuran después del alta. |
@@ -22,11 +22,11 @@ Entregar una aplicación Android nativa que permita gestionar el ciclo básico d
 | Informes | Asistencias, faltantes, porcentajes, encuestas, promedio y comentarios. |
 | Offline-first | Room, cola `pending_action`, WorkManager y botón de sincronización. |
 | Notificaciones locales | Aviso de sincronización pendiente, completada o con error desde WorkManager. |
-| Demo local | Seed ficticio y acceso rápido sin Supabase/EC2. |
+| Modo local | Seed ficticio, Room y fallback automático; sin selector de perfiles en el login. |
 
 ### 2.2 Vistas incluidas
 
-- Login institucional y acceso demo.
+- Login institucional con Cognito (sin accesos directos).
 - Dashboard por rol.
 - Panel Administrador: usuarios y roles.
 - Panel Docente: resumen, proyectos, eventos e informes.
@@ -77,8 +77,8 @@ Ver wireframes y trazabilidad en [MOCKUPS.md](../../mockups/MOCKUPS.md).
 | `/docs/ARQUITECTURA.md` con C4 (C1, C2, C3) | **Implementado** | Diagramas Mermaid y explicación de contenedores/componentes. |
 | `/docs/ALCANCE.md` con RF, RNF, casos de uso y flujos | **Implementado** | Este documento + `REQUISITOS.md`. |
 | Mockups de todas las vistas y trazabilidad | **Implementado** | `../../mockups/MOCKUPS.md` con wireframes y estado por vista. |
-| Unit tests | **Implementado** | 82 pruebas JUnit Android + pruebas de integración y permisos del backend Spring Boot. |
-| Cobertura JaCoCo ≥ 30% | **Implementado** | 82,6% instrucciones y 94,1% líneas en el perímetro JVM declarado. La UI Compose requiere pruebas instrumentadas; ver `METODOLOGIA.md`. |
+| Unit tests | **Implementado** | 78 pruebas JUnit Android + pruebas de integración y permisos del backend Spring Boot. |
+| Cobertura JaCoCo ≥ 30% | **Implementado** | 82,4% instrucciones y 94,0% líneas en el perímetro JVM declarado. La UI Compose requiere pruebas instrumentadas; ver `METODOLOGIA.md`. |
 | Defensa individual | **Pendiente** | Preparar explicación de MVVM, offline-first, GPS, Cognito y C4. |
 
 ## 6. Criterios de aceptación del MVP
@@ -86,8 +86,8 @@ Ver wireframes y trazabilidad en [MOCKUPS.md](../../mockups/MOCKUPS.md).
 El MVP se considera aceptado cuando:
 
 1. La app compila y genera APK debug sin errores.
-2. Se puede iniciar sesión con Cognito o con el acceso demo.
-3. Se puede elegir rol y perfil ficticio en el acceso demo.
+2. Se puede iniciar sesión con Cognito.
+3. Si la API no responde, la app usa Room y conserva los datos cacheados.
 4. Cada rol accede únicamente a su panel.
 5. El docente puede crear un evento con región, comuna, al menos un responsable y radio permitido, sin exigir GPS, siempre que quede dentro del período del proyecto.
 6. El docente puede cambiar los responsables de un proyecto o evento y consultar el historial de cambios.
@@ -148,7 +148,7 @@ Todo cambio debe:
 
 | ID | Requerimiento |
 | --- | --- |
-| RF-01 | Iniciar sesión con Cognito o acceso demo local por rol. |
+| RF-01 | Iniciar sesión con Cognito; si la API no responde, continuar con Room. |
 | RF-02 | Gestionar usuarios y roles (administrador). |
 | RF-03 | Crear, editar y eliminar proyectos. |
 | RF-04 | Crear, editar y eliminar eventos dentro del período del proyecto. |
@@ -174,7 +174,7 @@ Todo cambio debe:
 
 | ID | Caso de uso | Actor |
 | --- | --- | --- |
-| CU-01 | Iniciar sesión / acceso demo | Todos |
+| CU-01 | Iniciar sesión (Cognito) | Todos |
 | CU-02 | Gestionar usuarios y roles | Administrador |
 | CU-03 | Gestionar proyectos, eventos y responsables | Docente |
 | CU-04 | Acreditar asistencia con QR + GPS | Voluntario |

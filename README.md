@@ -3,8 +3,8 @@
 Monorepositorio de trabajo para la Prueba 3. Reúne las dos aplicaciones que
 comparten el mismo backend y la misma base Supabase.
 
-> **Versiones:** Android `1.10.2` (notificaciones + background) · Web `1.10.0`
-> · repositorio/documentación `1.10.4`.
+> **Versiones:** Android `1.11.0` (backend compartido + fallback a Room) ·
+> Web `1.10.0` · repositorio/documentación `1.10.4`.
 
 ```text
 SyncPass-EVA3/
@@ -80,8 +80,8 @@ Luego:
 ```bash
 cd android
 ./gradlew :app:assembleDebug
-./gradlew :app:testDebugUnitTest          # 82 pruebas
-./gradlew :app:jacocoDebugUnitTestReport  # 82,6% instrucciones / 94,1% líneas
+./gradlew :app:testDebugUnitTest          # 78 pruebas
+./gradlew :app:jacocoDebugUnitTestReport  # 82,4% instrucciones / 94,0% líneas
 ./gradlew :app:bundleRelease              # AAB firmado si existe keystore.properties
 ```
 

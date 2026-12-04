@@ -12,6 +12,7 @@ import cl.kcorp.syncpass.data.model.Rol
 import cl.kcorp.syncpass.data.model.Usuario
 import cl.kcorp.syncpass.data.model.UsuarioItem
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Contrato de datos de SyncPass.
@@ -20,6 +21,9 @@ import kotlinx.coroutines.flow.Flow
  * Así se pueden sustituir Room/Supabase por un repositorio falso en pruebas.
  */
 interface SyncPassRepository {
+
+    /** Estado de la fuente remota; permite avisar en la UI que se usa Room. */
+    val remoteStatus: StateFlow<RemoteStatus>
 
     suspend fun getOrCreateUsuario(email: String, nombre: String, role: Role): Usuario?
 

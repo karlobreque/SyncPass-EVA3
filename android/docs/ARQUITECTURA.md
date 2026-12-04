@@ -61,7 +61,9 @@ flowchart TB
         vm["ViewModels<br/>StateFlow + UiState"]
         repo["SyncPassRepository<br/>Fuente de verdad"]
         room[("Room / SQLite<br/>caché + pending_action")]
-        remote["Remote DataSource<br/>BackendSyncDataSource (Retrofit)<br/>SupabaseDataSource (respaldo)"]
+        springRemote["SpringBackendDataSource<br/>Retrofit / API compartida"]
+        supabaseRemote["SupabaseDataSource<br/>respaldo PostgREST"]
+        availability["RemoteAvailability<br/>health + estado online/offline"]
         auth["Auth<br/>CognitoAuthManager + JwtUtils + SessionTokenStore"]
         loc["LocationProvider<br/>LocationManager"]
         scan["QrScannerScreen<br/>CameraX + ML Kit"]
@@ -76,17 +78,19 @@ flowchart TB
     ui --> vm
     vm --> repo
     repo --> room
-    repo --> remote
+    repo --> springRemote
+    repo --> supabaseRemote
+    repo --> availability
     vm --> auth
     vm --> loc
     ui --> scan
     scan -->|"QR leído"| vm
     worker --> repo
     auth -->|"HTTPS"| cognito
-    remote -->|"HTTPS/JSON + Bearer"| gateway
+    springRemote -->|"HTTPS/JSON + Bearer"| gateway
     gateway -->|"Valida JWT"| cognito
     gateway -->|"/api/*"| ec2
-    remote -.->|"PostgREST (respaldo)"| supabase
+    supabaseRemote -.->|"PostgREST (respaldo)"| supabase
     ec2 -->|"JDBC"| supabase
 ```
 
@@ -99,7 +103,8 @@ flowchart TB
 | SyncPassRepository | Única puerta de acceso a datos; remoto con fallback local. | Interfaz + `DefaultSyncPassRepository` `@Singleton` inyectado por Hilt. |
 | Room | Caché offline, seed y cola de pendientes. | Room 2.8.5. |
 | API Gateway | Recibe HTTPS, valida el JWT de Cognito y enruta `/api/{proxy+}` a EC2. | API Gateway + Cognito Authorizer. |
-| Remote DataSource | Escrituras y sincronización contra la API Spring Boot; Supabase/PostgREST como respaldo. | Retrofit + OkHttp + Gson. |
+| Remote DataSource | CRUD y sincronización contra la API Spring Boot; Supabase/PostgREST como respaldo. | Retrofit + OkHttp + Gson. |
+| RemoteAvailability | Comprueba `/api/actuator/health` y decide si se usa remoto o Room. | Kotlin + OkHttp (timeout 5 s, caché 10 s). |
 | Auth | Login Cognito, decodificación JWT y sesión. | AWS SDK 2.77.0. |
 | LocationProvider | Lectura GPS con precisión y antigüedad. | `LocationManager`. |
 | QrScannerScreen | Vista de cámara y decodificación QR. | CameraX + ML Kit. |
@@ -108,14 +113,22 @@ flowchart TB
 ### 3.2 Flujo de datos resumido
 
 ```text
-Usuario → Compose → ViewModel → Repository ─┬→ Room (siempre)
-                                            ├→ API Spring Boot (si hay red/config)
+Usuario → Compose → ViewModel → Repository ─┬→ RemoteAvailability (health)
+                                            ├→ Room (fuente offline)
+                                            ├→ API Spring Boot (si health OK)
                                             └→ Supabase/PostgREST (respaldo)
                                        ↓
                               StateFlow → Compose
 ```
 
-El repositorio escribe primero en Room cuando la operación es local o cuando el remoto falla. Si hay remoto, intenta la operación contra la API Spring Boot y actualiza la caché; si la API no está configurada, usa Supabase. Las operaciones diferidas se guardan en `pending_action` y se envían por `/api/supabase/sync/lote` o por los alias de asistencias/encuestas.
+El repositorio comprueba `RemoteAvailability` antes de salir a la red: si el
+health de la API no responde, usa Room aunque el dispositivo tenga wifi/5G. Si
+hay remoto, intenta la operación contra la API Spring Boot y actualiza la caché;
+si la API no está configurada, usa Supabase. Las asistencias y encuestas
+diferidas se guardan en `pending_action` y se envían por los alias
+`/api/supabase/sync/asistencias` y `/sync/encuestas`. Los CRUD de proyectos,
+eventos y usuarios se guardan en Room cuando no hay backend, pero todavía no se
+encolan para sincronización remota (ver ADR-14).
 
 ---
 
@@ -155,9 +168,11 @@ flowchart LR
         dao["SyncPassDao"]
         db[("SyncPassDatabase")]
         seed["LocalSeed"]
+        springRemote["SpringBackendDataSource<br/>(contrato API web)"]
         remote["SupabaseDataSource<br/>(respaldo)"]
-        backendRemote["BackendSyncDataSource<br/>(Retrofit)"]
+        backendRemote["BackendSyncDataSource<br/>(asistencias/encuestas)"]
         backendApi["SyncPassBackendApi"]
+        availability["RemoteAvailability<br/>(health)"]
         client["SupabaseClient"]
         api["SupabaseApi (Retrofit)"]
         config["SupabaseConfig / BackendConfig"]
@@ -189,12 +204,16 @@ flowchart LR
     mLogin --> cognito
 
     repo --> dao
+    repo --> springRemote
     repo --> remote
     repo --> backendRemote
+    repo --> availability
     repo --> seed
     repo --> mappers
     repo --> models
     authRepo --> cognito
+    springRemote --> backendApi
+    springRemote --> availability
     backendRemote --> backendApi
     remote --> client
     client --> api
@@ -206,16 +225,18 @@ flowchart LR
 
 | Componente | Rol | Depende de |
 | --- | --- | --- |
-| `MainActivity` | Decide login vs. dashboard y restaura sesión. | AuthRepository, JwtUtils, DemoAuth. |
+| `MainActivity` | Decide login vs. dashboard y restaura sesión. | AuthRepository, JwtUtils. |
 | `LoginViewModel` | Valida credenciales, gestiona carga/error y desafío de contraseña. | AuthRepository. |
 | `AuthRepository` | Frontera de autenticación; hoy envuelve Cognito. | CognitoAuthManager. |
-| `DashboardScreen` | Contenedor por rol, aviso local y sincronización manual. | DashboardViewModel. |
+| `DashboardScreen` | Contenedor por rol, aviso “Sin conexión · Room” y sincronización manual. | DashboardViewModel. |
 | `AdminViewModel` | CRUD de usuarios y roles. | SyncPassRepository. |
 | `DocenteViewModel` | Proyectos, eventos, QR e informes. | SyncPassRepository. |
 | `VoluntarioViewModel` | Escaneo, validación GPS y acreditación. | Repository, LocationValidator. |
 | `BeneficiarioViewModel` | Inscripciones, QR y encuestas. | SyncPassRepository. |
-| `SyncPassRepository` | Orquesta remoto/local, caché, flujos y cola. | Room, BackendSyncDataSource, SupabaseDataSource, Gson. |
-| `BackendSyncDataSource` | Envía asistencias, encuestas y lotes a la API Spring Boot. | SyncPassBackendApi, SessionTokenStore. |
+| `SyncPassRepository` | Orquesta remoto/local, caché, flujos y cola. | Room, SpringBackendDataSource, SupabaseDataSource, BackendSyncDataSource, RemoteAvailability, Gson. |
+| `SpringBackendDataSource` | Adapta el contrato PostgREST a `/api/supabase/...` y cachea responsables remotos. | SyncPassBackendApi, RemoteAvailability. |
+| `BackendSyncDataSource` | Envía asistencias y encuestas a la API Spring Boot. | SyncPassBackendApi, SessionTokenStore. |
+| `RemoteAvailability` | Comprueba el health y expone `ONLINE/OFFLINE/LOCAL_ONLY`. | SyncPassBackendApi, ConnectivityManager. |
 | `SyncPassBackendApi` | Contrato Retrofit del backend `/api/supabase/...`. | Retrofit, Gson. |
 | `SupabaseDataSource` | Respaldo directo contra PostgREST. | SupabaseClient. |
 | `SupabaseApi` | Contrato Retrofit de PostgREST. | OkHttp, Gson. |
@@ -240,11 +261,12 @@ cl.kcorp.syncpass
 ├── MainActivity.kt
 ├── SyncPassApplication.kt   @HiltAndroidApp + seed inicial
 ├── data
-│   ├── auth          AuthRepository, CognitoAuthManager, JwtUtils, DemoAuth, SessionTokenStore
+│   ├── auth          AuthRepository, CognitoAuthManager, JwtUtils, SessionTokenStore
 │   ├── local         Entities, SyncPassDao, SyncPassDatabase, LocalSeed, Mappers
 │   ├── location      LocationProvider, LocationValidator
 │   ├── model         Models (Usuario, Proyecto, Evento, Inscripcion, etc.)
-│   ├── remote        SyncPassBackendApi, BackendSyncDataSource, BackendConfig,
+│   ├── remote        SyncPassBackendApi, SpringBackendDataSource, BackendSyncDataSource,
+│   │                 RemoteAvailability, BackendConfig,
 │   │                 SupabaseApi, SupabaseClient, SupabaseDataSource, SupabaseConfig
 │   ├── repository    DefaultSyncPassRepository
 │   └── sync          SyncScheduler, SyncWorker
@@ -253,7 +275,7 @@ cl.kcorp.syncpass
 │   ├── NetworkModule       OkHttp con logging debug
 │   └── RepositoryModule    Interfaz → implementación
 ├── domain
-│   └── repository    SyncPassRepository (contrato)
+│   └── repository    SyncPassRepository (contrato) + RemoteStatus
 └── ui
     ├── components    Common, QrCode
     ├── dashboard     DashboardScreen, DashboardViewModel
@@ -269,8 +291,8 @@ cl.kcorp.syncpass
 SyncPassApplication (@HiltAndroidApp)
         │
         ├── DatabaseModule ──► SyncPassDatabase ──► SyncPassDao
-        ├── NetworkModule  ──► OkHttpClient ──► SupabaseClient
-        └── RepositoryModule ──► SyncPassRepository + AuthRepository
+        ├── NetworkModule  ──► OkHttpClient ──► SupabaseClient / SyncPassBackendApi
+        └── RepositoryModule ──► SyncPassRepository + RemoteAvailability + AuthRepository
                                       ▲
                                       │ @Inject constructor
                             DefaultSyncPassRepository / DefaultAuthRepository
@@ -295,17 +317,19 @@ responsable_cache ┘                 │
                                     ▲
                                     │
                           SyncPassRepository
+                          ├── RemoteAvailability (health)
                           ├── Room (escritura y caché)
-                          └── SupabaseDataSource
+                          ├── SpringBackendDataSource ──► SyncPassBackendApi
+                          └── SupabaseDataSource (respaldo)
                                     │
-                              SupabaseClient
-                                    │
-                               SupabaseApi (Retrofit)
+                              SupabaseClient ──► SupabaseApi (Retrofit)
 ```
 
 - Las consultas `Flow` emiten al cambiar la tabla; la UI se actualiza sin llamar `load()` otra vez.
 - `combinar`/`combine` une proyectos o eventos con sus responsables para que un cambio de asignación también se refleje.
-- `SupabaseDataSource` es la frontera de red: el repositorio no conoce Retrofit ni OkHttp.
+- `SpringBackendDataSource` es la frontera principal: traduce el contrato
+  PostgREST al backend `/api/supabase/...`; `SupabaseDataSource` queda como respaldo.
+- `RemoteAvailability` decide si se sale a la red o se usa Room.
 - `SupabaseApi` usa `@Url` porque PostgREST arma consultas dinámicas con `select`, `eq`, `in`, `order`, etc.
 
 ---
@@ -331,6 +355,7 @@ erDiagram
         int idUnidad
         int idArea
         string titulo
+        string descripcion
         string fechaInicio
         string fechaTermino
         string estado
@@ -360,16 +385,19 @@ erDiagram
         int idEvento PK
         int idProyecto FK
         string nombre
+        string descripcion
         string fechaInicio
         string fechaTermino
         int cuposMaximos
         string recinto
+        string direccion
         string region
         string comuna
         double latitud
         double longitud
         int radioValidacionMetros
         string estado
+        string proyectoTitulo
         string creadoPor
         string creadoEn
     }
@@ -378,10 +406,12 @@ erDiagram
         int idUsuario
         int idEvento
         string estado
+        string fechaInscripcion
         string asistenciaEstado
         string asistenciaRegistradoPor
         string asistenciaFecha
         int encuestaCalificacion
+        string encuestaUtilidad
         string encuestaComentarios
     }
     INSCRITO_CACHE {
@@ -389,6 +419,8 @@ erDiagram
         int idEvento
         int idUsuario
         string nombre
+        string correo
+        string estado
         boolean asistio
         string asistenciaRegistradoPor
         string asistenciaFecha
@@ -418,18 +450,26 @@ erDiagram
 | Tabla | Campos principales |
 | --- | --- |
 | `rol` | `id_rol`, `nombre`, `descripcion` |
-| `usuario` | `id_usuario`, `id_rol`, `nombre_usuario`, `nombre_mostrar`, `correo`, `estado` |
-| `proyecto` | `id_proyecto`, `id_coordinador`, `titulo`, `fecha_inicio`, `fecha_termino`, `estado`, `creado_por`, `creado_en` |
-| `proyecto_docente` | Reemplazada localmente por `responsable_cache`; el esquema remoto aún no tiene responsables ni historial. |
-| `evento` | `id_evento`, `id_proyecto`, `nombre`, `fecha_inicio`, `fecha_termino`, `cupos_maximos`, `region`, `comuna`, `latitud`, `longitud`, `radio_validacion_metros`, `creado_por`, `creado_en` |
+| `usuario` | `id_usuario`, `id_rol`, `nombre_usuario`, `nombre_mostrar`, `correo`, `estado`, `cognito_sub`, `fecha_creacion` |
+| `unidad_vecinal` | `id_unidad`, `nombre`, `direccion_referencial`, `latitud`, `longitud` |
+| `area_tematica` | `id_area`, `nombre`, `descripcion` |
+| `proyecto` | `id_proyecto`, `id_coordinador`, `id_unidad`, `id_area`, `titulo`, `descripcion`, `fecha_inicio`, `fecha_termino`, `estado`, `creado_por`, `creado_en` |
+| `proyecto_responsable` | `id_proyecto`, `id_usuario`, `rol`, `asignado_en`, `asignado_por` |
+| `evento` | `id_evento`, `id_proyecto`, `nombre`, `descripcion`, `fecha_inicio`, `fecha_termino`, `cupos_maximos`, `recinto`, `direccion`, `region`, `comuna`, `latitud`, `longitud`, `radio_validacion_metros`, `estado`, `creado_por`, `creado_en` |
+| `evento_responsable` | `id_evento`, `id_usuario`, `rol`, `asignado_en`, `asignado_por` |
 | `inscripcion` | `id_inscripcion`, `id_usuario`, `id_evento`, `estado`, `fecha_inscripcion` |
-| `asistencia` | `id_asistencia`, `id_inscripcion`, `fecha_marcacion`, `latitud`, `longitud`, `estado_validacion`, `identificador_operacion`, `registrado_por` |
-| `encuesta` | `id_inscripcion`, `calificacion`, `utilidad`, `comentarios` |
+| `asistencia` | `id_asistencia`, `id_inscripcion`, `fecha_marcacion`, `latitud`, `longitud`, `estado_validacion`, `estado_sincronizacion`, `identificador_operacion`, `registrado_por` |
+| `encuesta` | `id_encuesta`, `id_inscripcion`, `calificacion`, `utilidad`, `comentarios`, `fecha_respuesta`, `estado_sincronizacion`, `identificador_operacion` |
 
+> El esquema canónico del repo (`backend/src/main/resources/db/supabase_schema.sql`)
+> incluye `proyecto_responsable` y `evento_responsable`. La instancia Supabase
+> desplegada todavía puede no tener aplicada la migración (ver P-02 en
+> `docs/comun/PENDIENTES.md`). Android envía los responsables al backend y
+> cachea en `responsable_cache` los que vienen en las respuestas remotas.
+> El historial (`responsable_historial`) sigue siendo local.
+>
 > Las columnas de auditoría se escriben de forma *best-effort*: si el esquema remoto aún no
 > las tiene, `retryWithoutUnknownColumns` retira la columna y la operación continúa.
-> Los responsables (`responsable_cache`) y su historial (`responsable_historial`) son
-> **solo locales** por ahora; no se envían a Supabase.
 
 ### 6.3 Estados
 
@@ -465,10 +505,11 @@ erDiagram
 | Historial | `responsable_historial` registra acción `AGREGADO`/`ELIMINADO`, persona, rol, fecha y actor. |
 | Eliminación | Al borrar un usuario se retiran sus asignaciones actuales; el historial conserva el nombre registrado. |
 
-> **Fase actual: pruebas locales.** Supabase está offline; por ahora se validan el CRUD,
-> los responsables y el historial contra Room. Cuando el modelo de Supabase esté disponible,
-> se agregarán las tablas remotas y la sincronización correspondiente. Esto se mantiene
-> como deuda técnica documentada y no bloquea la demo.
+> **Estado actual.** El backend y su esquema canónico ya incluyen
+> `proyecto_responsable` y `evento_responsable`. Android envía las listas de
+> responsables al crear/editar y cachea en `responsable_cache` las que devuelve
+> el remoto. La instancia Supabase desplegada aún debe aplicar la migración
+> (P-02); el historial de cambios sigue siendo local.
 
 La base Room sube a **versión 10**; `fallbackToDestructiveMigration` reconstruye la
 caché y el seed vuelve a sembrar los datos demo.
@@ -569,11 +610,12 @@ Un GPS urbano puede informar ±30 m. Si el asistente está a 110 m de un evento 
 
 ### 8.1 Estrategia
 
-1. **Lectura:** el repositorio intenta remoto; si falla o no está configurado, usa Room.
-2. **Escritura:** si hay remoto, intenta la operación y actualiza Room; si falla por conectividad, escribe local y encola.
+1. **Lectura:** `RemoteAvailability` comprueba el health; si responde, consulta la API y cachea en Room; si no, usa Room directamente.
+2. **Escritura:** si hay remoto, intenta la operación y actualiza Room; ante un error de conectividad escribe local. Asistencias y encuestas se encolan; los CRUD de proyectos/eventos/usuarios quedan solo en Room (deuda documentada).
 3. **Cola:** `pending_action` guarda tipo, clave idempotente, payload JSON y reintentos.
 4. **Sincronización:** WorkManager y el botón manual drenan la cola.
 5. **IDs:** los registros creados offline usan IDs negativos; los remotos son positivos.
+6. **Demo:** los perfiles `@syncpass.cl` viven solo en Room y no se mezclan con usuarios del backend.
 
 ### 8.2 Flujo de sincronización
 
@@ -583,10 +625,11 @@ sequenceDiagram
     participant VM as DashboardViewModel
     participant R as SyncPassRepository
     participant DB as Room
-    participant S as Supabase
+    participant S as API Spring Boot
 
     U->>VM: Sincronizar ahora
     VM->>R: syncPending()
+    R->>R: RemoteAvailability.isAvailable()
     R->>DB: pendingActions()
     loop Cada acción
         R->>S: POST asistencia/encuesta
@@ -643,7 +686,7 @@ sequenceDiagram
 
 - Roles: `Administrador`, `Docente`, `Voluntario`, `Beneficiario`.
 - Si no hay grupo reconocido → `DESCONOCIDO` y mensaje de contacto.
-- Si Supabase no está configurado, el login demo construye una `UserSession` local con el correo ficticio correspondiente.
+- Si la API no responde, el correo Cognito se asocia a un perfil local (`demoAlias`) para continuar con Room. El login ya no muestra accesos directos.
 - La restauración de sesión usa el SDK de Cognito con timeout de 5 s.
 
 ---
@@ -707,14 +750,16 @@ Docente → Informes → métricas agregadas
 | ADR-03 | Room como caché y cola | Solo SharedPreferences | Consultas tipadas y relaciones. |
 | ADR-04 | Validador Haversine puro | `Location.distanceBetween` dentro del ViewModel | Testeable en JVM y sin Android. |
 | ADR-05 | IDs negativos offline | UUID como PK | Mantiene tipos `Int` y compatibilidad con el backend. |
-| ADR-06 | Supabase/PostgREST directo | API Spring Boot desde el inicio | Menor tiempo al MVP; deuda técnica asumida. |
+| ADR-06 | API Spring Boot como remoto principal y Supabase/PostgREST como respaldo | Mantener solo PostgREST directo | Android y web comparten contrato; Supabase queda como salida de emergencia. |
 | ADR-07 | WorkManager + botón manual | Solo background | La rúbrica exige sincronización explícita. |
-| ADR-08 | Acceso demo local | Mock de Cognito | Permite evaluar sin nube y sin alterar el login real. |
+| ADR-08 | Fallback local por alias de correo | Mock completo de Cognito | Mantiene el login real y permite operar con Room cuando la API no responde. |
 | ADR-09 | Datos ficticios en seed | Datos reales | Restricción académica y privacidad. |
 | ADR-10 | Hilt para inyección | Repositorio `object` global e `init(context)` | Elimina estado global, facilita pruebas y centraliza Room/red. |
 | ADR-11 | Repositorio como interfaz | Depender de la clase concreta | Permite dobles de prueba y cambia la implementación sin tocar ViewModels. |
 | ADR-12 | DAO con `Flow` | Recargar listas manualmente | La UI reacciona a Room y se elimina código de refresco. |
 | ADR-13 | Retrofit con `@Url` | OkHttp manual o endpoints fijos | Tipa las llamadas sin perder las consultas dinámicas de PostgREST. |
+| ADR-14 | Health check + fallback a Room | Intentar la red y esperar timeouts | Detecta API caída con wifi activo y evita bloquear la UI. |
+| ADR-15 | Login solo Cognito | Acceso rápido a perfiles ficticios | Un único flujo de identidad; los perfiles `@syncpass.cl` quedan como respaldo local. |
 
 ---
 
@@ -722,7 +767,8 @@ Docente → Informes → métricas agregadas
 
 - Autenticación delegada a Cognito; no se almacenan contraseñas.
 - Tokens gestionados por el SDK.
-- Comunicación HTTPS.
+- Comunicación HTTPS en release; el build debug permite HTTP solo para el backend
+  local (`10.0.2.2` / `localhost`).
 - Validación de rol en UI y en la lógica de negocio.
 - No se registran coordenadas en logs.
 - Las credenciales de demo están en `docs/users.md`; cualquier token real debe rotarse.
@@ -732,8 +778,8 @@ Docente → Informes → métricas agregadas
 
 | Situación | Comportamiento |
 | --- | --- |
-| Sin red | Se usa Room y se encola la operación. |
-| Supabase no configurado | Modo local con banner visible. |
+| Sin red o API caída | Se usa Room; asistencias/encuestas se encolan y se muestra “Sin conexión · Room”. |
+| Backend no configurado | Modo local (`LOCAL_ONLY`) con datos del seed. |
 | GPS denegado | Mensaje accionable; no se registra si el evento exige GPS. |
 | QR inválido | Mensaje “QR no válido”. |
 | QR de otro evento | Mensaje “El QR no corresponde a este evento”. |
@@ -757,3 +803,14 @@ La evolución ya está implementada en el repositorio:
    capturar `curl /api/health` y, opcionalmente, dejarlo como servicio systemd.
 
 La separación por `DataSource` mantiene acotado cualquier cambio de endpoint.
+
+> **Alcance C4:** se documentan C1 (contexto), C2 (contenedores) y C3
+> (componentes). No se usa C4 nivel 4 (diagrama de clases/código) para no
+> duplicar `MAP.md`; los modelos y entidades viven en la sección 6.
+
+**Estado 2026-12-04 (Android 1.11.0):** `SpringBackendDataSource` consume el
+mismo contrato que la web, `RemoteAvailability` comprueba el health y el
+repositorio cae a Room cuando la API no responde. El login quedó solo con
+Cognito; los perfiles `@syncpass.cl` son el dataset local de respaldo. La
+sincronización remota de asistencias/encuestas sigue vigente; los CRUD offline
+quedan pendientes de cola (P-16).
