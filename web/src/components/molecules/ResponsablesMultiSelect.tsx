@@ -10,11 +10,14 @@ export function ResponsablesMultiSelect({
   items,
   selectedIds,
   onChange,
+  hint,
 }: {
   label: string
   items: Responsable[]
   selectedIds: number[]
   onChange: (ids: number[]) => void
+  /** Texto de ayuda; por defecto el de creacion. */
+  hint?: string
 }) {
   const toggle = (id: number) => {
     onChange(selectedIds.includes(id) ? selectedIds.filter((x) => x !== id) : [...selectedIds, id])
@@ -50,7 +53,7 @@ export function ResponsablesMultiSelect({
       )}
       <p className="text-[11px] text-[var(--muted)]">
         {selectedIds.length === 0
-          ? 'Si no marcas a nadie, se asignan los responsables del proyecto.'
+          ? (hint ?? 'Si no marcas a nadie, se asignan los responsables del proyecto.')
           : `${selectedIds.length} seleccionado${selectedIds.length === 1 ? '' : 's'}`}
       </p>
     </div>
