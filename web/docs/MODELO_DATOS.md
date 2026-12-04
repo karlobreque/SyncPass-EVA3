@@ -14,7 +14,7 @@ Supabase. Los tipos viven en `src/lib/syncpassApi.ts`.
 | `Inscripcion` | `id_inscripcion`, `id_usuario`, `id_evento`, `estado`, `fecha_inscripcion`, `asistencia`, `encuesta` | Beneficiario e informes. |
 | `Asistencia` | `id_asistencia`, `id_inscripcion`, `fecha_marcacion`, `latitud`, `longitud`, `estado_validacion`, `estado_sincronizacion`, `identificador_operacion`, `registrado_por` | Voluntario e informes. |
 | `Encuesta` | `id_encuesta`, `id_inscripcion`, `calificacion`, `utilidad`, `comentarios`, `fecha_respuesta`, `estado_sincronizacion`, `identificador_operacion` | Beneficiario e informes. |
-| `MetricasEvento` | `totalInscritos`, `totalAsistencias`, `porcentajeAsistencia`, `encuestasRespondidas`, `satisfaccionPromedio` | Informes. |
+| `MetricasEvento` | `totalInscritos`, `totalAsistencias`, `porcentajeAsistencia`, `encuestasRespondidas`, `porcentajeEncuestas`, `satisfaccionPromedio`, `comentarios` | Informes. |
 
 ## 2. Formato del contrato
 
