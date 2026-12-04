@@ -63,8 +63,8 @@ Ver wireframes y trazabilidad en [MOCKUPS.md](../../mockups/MOCKUPS.md).
 
 | Criterio de la rúbrica | Estado | Evidencia / observación |
 | --- | --- | --- |
-| Base de datos Supabase configurada y conectada | **Parcial** | Esquema canónico y migración aditiva en `backend/src/main/resources/db/`; el entorno local usa H2. Falta validar con credenciales reales de Supabase. |
-| API REST Spring Boot en AWS EC2 | **Implementado / despliegue pendiente** | `backend/` con Spring Boot, seguridad Cognito y contrato `/api/supabase/...`. La app ya envía asistencias y encuestas por Retrofit; falta confirmar la instancia EC2 definitiva. |
+| Base de datos Supabase configurada y conectada | **Parcial / sin datos** | Esquema canónico y migración aditiva en `backend/src/main/resources/db/`; el entorno local usa H2. Evidencia 2026-12-03: Supabase tiene 11 tablas pero **0 filas** y **RLS desactivado**; además faltan `proyecto_responsable` y `evento_responsable` respecto del esquema del repo. Falta aplicar esquema/seed, cargar datos y habilitar RLS. |
+| API REST Spring Boot en AWS EC2 | **Implementado / servicio por confirmar** | `backend/` con Spring Boot, seguridad Cognito y contrato `/api/supabase/...`. Instancia EC2 `i-075e326db78dd0985` y API Gateway verificados (responde `401` sin token; integraciones a `34.227.221.114:8080`). Falta capturar `systemctl status` + health del proceso desplegado. |
 | Autenticación y roles con AWS Cognito | **Implementado** | Login, grupos `cognito:groups`, restauración de sesión y paneles por rol. |
 | App 100% Kotlin | **Implementado** | Todo el código de la app está en Kotlin. |
 | Al menos 2 APIs nativas de Android | **Implementado** | Cámara (CameraX + ML Kit) y geolocalización (LocationManager). WorkManager como API de background. |
@@ -115,7 +115,7 @@ El MVP se considera aceptado cuando:
 | Prioridad | Actividad | Resultado esperado |
 | --- | --- | --- |
 | Alta | Desplegar el backend Spring Boot en la EC2 definitiva y alinear `RolesFilter`. | Cumplir el contenedor backend y la seguridad por rol. |
-| Alta | Aplicar la migración a Supabase con credenciales reales y validar el flujo completo. | Sincronización real verificada. |
+| Alta | Aplicar esquema/seed en Supabase, cargar datos y habilitar RLS con políticas; validar el flujo completo. | Sincronización real verificada. |
 | Alta | Pruebas instrumentadas de GPS/cámara y sincronización. | Cobertura end-to-end. |
 | Media | Exportación de informes PDF/CSV. | Evidencia entregable a coordinación. |
 | Media | Recordatorios push de eventos. | Mayor participación (las notificaciones locales de sync ya están). |

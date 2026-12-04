@@ -20,7 +20,7 @@ O arrastrar `index.html` al navegador. No requiere servidor ni dependencias exte
 
 | Sección | Pantallas | Alcance |
 | --- | --- | --- |
-| **Android** | 22 | MVP implementado (`1.9.0`): acceso, docente, voluntario, beneficiario, admin, GPS, QR, encuesta y sincronización. |
+| **Android** | 22 | MVP implementado (`1.10.2`): acceso, docente, voluntario, beneficiario, admin, GPS, QR, encuesta y sincronización. |
 | **Web** | 11 | **Implementada** en `web/` (React + Vite): login, docente, administrador, voluntario, beneficiario y sus actividades. |
 
 El toggle superior alterna **Android/Web**; el botón **☾/☀** alterna tema claro/oscuro. Los códigos QR se generan en el navegador con JavaScript.
@@ -68,6 +68,6 @@ El toggle superior alterna **Android/Web**; el botón **☾/☀** alterna tema c
 
 - Todos los datos son **ficticios**.
 - La web React implementada está en `../web`; estos mockups son su referencia visual, no un proyecto separado.
-- Actualización: `2026-12-02` · versión Android `1.9.0` · Login MVVM y AAB firmado.
+- Actualización: `2026-12-03` · versión Android `1.10.2` · Login MVVM, AAB firmado y dataset demo.
 - El detalle textual y la trazabilidad están en [`MOCKUPS.md`](MOCKUPS.md).
 - El mapa de archivos del proyecto está en [`../android/docs/MAP.md`](../android/docs/MAP.md).
