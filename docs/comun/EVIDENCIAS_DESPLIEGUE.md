@@ -277,6 +277,7 @@ Carpeta: [`evidencias/android-1.11.0/`](evidencias/android-1.11.0/).
 | Logs offline | `android-1.11.0/logs-offline.txt` | 2026-12-04 | ✅ health falla y la sesión sigue con Room |
 | Health local | `android-1.11.0/backend-health.json` | 2026-12-04 | ✅ `UP` |
 | Pruebas y cobertura | `android-1.11.0/resultados-pruebas.txt` | 2026-12-04 | ✅ 78 pruebas · 82,4% instrucciones · 94,0% líneas |
+| Web → Android (proyectos/eventos) | `android-1.11.0/e2e-web-android.md` | 2026-12-04 | ✅ 2 proyectos y 3 eventos creados en web visibles en Android |
 
 **Cómo se reprodujo:**
 
