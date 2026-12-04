@@ -40,6 +40,7 @@ Aunque comparte backend con Android, la web mantiene su propia documentación en
 | [SEGURIDAD.md](docs/SEGURIDAD.md) | Cognito, tokens y autorización. |
 | [PRUEBAS.md](docs/PRUEBAS.md) | Build, API real y responsive. |
 | [INTEGRACION_BACKEND.md](docs/INTEGRACION_BACKEND.md) | Contrato y despliegue. |
+| [DESPLIEGUE-VERCEL.md](docs/DESPLIEGUE-VERCEL.md) | Paso a paso para publicar en Vercel y que funcione. |
 | [CAMBIOS.md](docs/CAMBIOS.md) | Historial de la web. |
 
 ## Variables principales
