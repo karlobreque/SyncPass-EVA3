@@ -157,10 +157,14 @@ que lo borrado desaparezca del móvil.
 
 Detalle en [`evidencias/vercel-web/formulario-y-edicion-2026-12-04.md`](evidencias/vercel-web/formulario-y-edicion-2026-12-04.md).
 
-**PRs:** #28 y #30 → `develop`; #29 y #31 → `main`.
+**PRs:** #28 y #30 → `develop`; #29 y #31 → `main`; #34 y #35 (radios GPS).
 
-**Pendiente:** subir a la EC2 el jar nuevo (`_despliegue-backend/LEEME.md`).
-Hasta entonces el backend desplegado no expone `/docentes` ni `/voluntarios`
-(la web lo suple filtrando usuarios) y sigue fallando la edición de responsables
-(500 por `orphanRemoval`).
+**Desplegado y verificado (2026-12-04):** backend nuevo en
+`ec2-100-54-238-151.compute-1.amazonaws.com` (servicio `syncpass-api` activo y
+habilitado, jar `sha256 a0ab0d59…`). Por el gateway: `/docentes` y `/voluntarios`
+responden 200, editar responsables responde 200 y `region`/`comuna` se guardan.
+Detalle del incidente del primer intento (jar viejo + proceso manual ocupando el
+puerto 8080) en
+[`evidencias/vercel-web/formulario-y-edicion-2026-12-04.md`](evidencias/vercel-web/formulario-y-edicion-2026-12-04.md#61-incidente-del-primer-despliegue-resuelto).
+
 
