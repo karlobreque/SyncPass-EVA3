@@ -699,7 +699,7 @@ Componentes reutilizables principales:
 | 1 | Login institucional | `ui/login/LoginScreen.kt` + `LoginViewModel.kt` + `AuthRepository.kt` | Implementado | `LoginViewModelTest`; Cognito real verificado. |
 | 2 | Acceso demo | `LoginScreen` → `DemoAccessCard` | Retirado | Retirado en 1.11.0; `DemoAuth` y `DemoAuthTest` eliminados. |
 | 3 | Shell del dashboard | `ui/dashboard/DashboardScreen.kt` | Implementado | Reloj en vivo; manual. |
-| 4 | Sincronización manual | `DashboardScreen` + `DashboardViewModel` | Implementado | Manual. |
+| 4 | Sincronización manual y automática | `DashboardScreen` + `DashboardViewModel` + `SyncScheduler` | Implementado | Manual; automática cada 15 min. |
 | 5 | Admin — Usuarios | `ui/panels/AdminPanel.kt` | Implementado | Local + manual. |
 | 6 | Admin — pestañas embebidas | `AdminPanel` | Implementado | Reutiliza paneles. |
 | 7 | Docente — Resumen | `DocentePanel` → `ResumenTab` | Implementado | Métricas locales. |

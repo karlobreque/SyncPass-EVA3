@@ -20,7 +20,7 @@ O arrastrar `index.html` al navegador. No requiere servidor ni dependencias exte
 
 | Sección | Pantallas | Alcance |
 | --- | --- | --- |
-| **Android** | 22 | MVP implementado (`1.11.0`): acceso, docente, voluntario, beneficiario, admin, GPS, QR, encuesta y sincronización. |
+| **Android** | 26 | MVP implementado (`1.11.0`): acceso, docente, voluntario, beneficiario, admin, GPS, QR, encuesta y sincronización. |
 | **Web** | 11 | **Implementada** en `web/` (React + Vite): login, docente, administrador, voluntario, beneficiario y sus actividades. |
 
 El toggle superior alterna **Android/Web**; el botón **☾/☀** alterna tema claro/oscuro. Los códigos QR se generan en el navegador con JavaScript.
