@@ -9,7 +9,8 @@ comparten el mismo backend y la misma base Supabase.
 ```text
 SyncPass-EVA3/
 ├── android/   # App Android nativa (Kotlin + Compose + MVVM + Room)
-│   └── backend/   # API REST Spring Boot (contrato /api/supabase/...)
+│   ├── backend/        # API REST Spring Boot (contrato /api/supabase/...)
+│   └── backend-cursos/ # API Spring Boot que corre en la EC2 (JPA + Cognito)
 ├── web/       # Frontend React + TypeScript + Vite (Cognito + API REST)
 ├── docs/
 │   ├── comun/ # Problemática, rúbrica, credenciales (no versionadas) y evidencias
@@ -28,10 +29,16 @@ SyncPass-EVA3/
 | --- | --- | --- |
 | `android/` | App Kotlin, Room, Retrofit, Hilt, GPS y cámara. | `android/README.md`, `android/docs/` |
 | `android/backend/` | API Spring Boot, seguridad Cognito y esquema Supabase. | `android/backend/README.md` |
+| `android/backend-cursos/` | **El backend que está desplegado en la EC2** (JPA + Cognito + ntfy), con la feature de responsables. | `android/backend-cursos/README.md` |
 | `web/` | Paneles por rol, login Cognito, tema claro/oscuro y consumo de la API. | `web/README.md`, `web/docs/README.md` |
 | `mockups/` | Presentación visual interactiva y trazabilidad de vistas Android/Web. | `mockups/README.md`, `mockups/MOCKUPS.md` |
 | `docs/comun/` | Problemática, rúbrica EVA3 y acceso a credenciales (no versionadas). | `docs/comun/README.md` |
 | `docs/guias/` | Transcripciones del PDF/capturas de las guías y estado de actividades. | `docs/guias/README.md`, `docs/guias/ESTADO_ACTIVIDADES.md` |
+
+> **Dos backends, un mismo contrato:** `android/backend/` y
+> `android/backend-cursos/` implementan la misma API `/api/supabase/...`, por eso
+> la web y la app Android funcionan con cualquiera de los dos. El que está
+> desplegado en la EC2 es `backend-cursos`.
 
 > **Pendientes del proyecto:** el registro priorizado está en
 > [`docs/comun/PENDIENTES.md`](docs/comun/PENDIENTES.md).
