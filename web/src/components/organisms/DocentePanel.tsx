@@ -10,6 +10,7 @@ import {
   type Proyecto, type Evento, type MetricasEvento, type Usuario, type Responsable,
 } from '../../lib/syncpassApi'
 import { REGIONES, comunasDe } from '../../lib/ubicacionesChile'
+import { RADIOS_VALIDOS, RADIO_POR_DEFECTO, normalizarRadio } from '../../lib/radios'
 import { ResponsablesMultiSelect } from '../molecules/ResponsablesMultiSelect'
 
 type Tab = 'proyectos' | 'eventos' | 'informes'
@@ -67,7 +68,7 @@ export function DocentePanel() {
   const [evDireccion, setEvDireccion] = useState('')
   const [evRegion, setEvRegion] = useState<string | null>(null)
   const [evComuna, setEvComuna] = useState<string | null>(null)
-  const [evRadio, setEvRadio] = useState(100)
+  const [evRadio, setEvRadio] = useState(RADIO_POR_DEFECTO)
   const [evDocentesIds, setEvDocentesIds] = useState<number[]>([])
   const [evVoluntariosIds, setEvVoluntariosIds] = useState<number[]>([])
   const [showCreateEvento, setShowCreateEvento] = useState(false)
@@ -87,7 +88,7 @@ export function DocentePanel() {
   const [editEDireccion, setEditEDireccion] = useState('')
   const [editERegion, setEditERegion] = useState<string | null>(null)
   const [editEComuna, setEditEComuna] = useState<string | null>(null)
-  const [editERadio, setEditERadio] = useState(100)
+  const [editERadio, setEditERadio] = useState(RADIO_POR_DEFECTO)
   const [editEEstado, setEditEEstado] = useState('PROGRAMADO')
   // Responsables al editar (igual que en Android: se pueden cambiar).
   const [editPDocentesIds, setEditPDocentesIds] = useState<number[]>([])
@@ -238,7 +239,7 @@ export function DocentePanel() {
       setAviso(null)
       setEventos((prev) => [...prev, e])
       setEvNombre(''); setEvDescripcion(''); setEvInicio(''); setEvTermino(''); setEvRecinto('')
-      setEvDireccion(''); setEvRegion(null); setEvComuna(null); setEvRadio(100)
+      setEvDireccion(''); setEvRegion(null); setEvComuna(null); setEvRadio(RADIO_POR_DEFECTO)
       setEvDocentesIds([]); setEvVoluntariosIds([])
       setQrEvento(e.id_evento)
       setShowCreateEvento(false)
@@ -292,7 +293,7 @@ export function DocentePanel() {
     setEditEDireccion(e.direccion || '')
     setEditERegion(e.region ?? null)
     setEditEComuna(e.comuna ?? null)
-    setEditERadio(e.radio_validacion_metros ?? 100)
+    setEditERadio(normalizarRadio(e.radio_validacion_metros))
     setEditEEstado(e.estado)
     setEditEDocentesIds(
       (e.responsables ?? [])
@@ -556,7 +557,7 @@ export function DocentePanel() {
                       className="app-input w-40"
                       title="Radio de validación GPS"
                     >
-                      {[100, 200, 300, 400, 500].map((r) => (
+                      {RADIOS_VALIDOS.map((r) => (
                         <option key={r} value={r}>{r} m</option>
                       ))}
                     </select>
@@ -629,7 +630,7 @@ export function DocentePanel() {
                             className="app-input w-40"
                             title="Radio de validación GPS"
                           >
-                            {[100, 200, 300, 400, 500].map((r) => (
+                            {RADIOS_VALIDOS.map((r) => (
                               <option key={r} value={r}>{r} m</option>
                             ))}
                           </select>

@@ -17,7 +17,7 @@
 | Voluntarios a cargo | ✅ (selección múltiple) | ❌ | ✅ |
 | Región / comuna | ✅ (catálogo cerrado) | ❌ | ✅ (mismo catálogo) |
 | Dirección | ✅ | ❌ | ✅ |
-| Radio de validación GPS | ✅ | ❌ | ✅ |
+| Radio de validación GPS | ✅ (20–100 m) | ❌ (100–500 m) | ✅ (20–100 m) |
 | Editar responsables de un proyecto | ✅ | ❌ | ✅ |
 | Editar responsables de un evento | ✅ | ❌ | ✅ |
 
@@ -30,6 +30,12 @@ regiones web: 16 | regiones android: 16
 regiones iguales: true
 comunas web totales: 345 | regiones con diferencias: 0
 ```
+
+Los radios de validación GPS también se alinearon: Android solo admite
+**20, 40, 60, 80 y 100 m** (`LocationValidator.RADIOS_VALIDOS`), pero la web
+ofrecía 100–500 m. Un evento creado con 300 m se veía como 100 m al editarlo en
+el móvil (que normaliza al valor permitido más cercano) y se guardaba con 100.
+Ahora la web usa la misma lista y normaliza igual (`web/src/lib/radios.ts`).
 
 ## 2. Crear desde la web (Vercel) con responsables y ubicación
 
