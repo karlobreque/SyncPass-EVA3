@@ -47,7 +47,10 @@ flowchart LR
 - La app es el punto de interacción de los cuatro roles.
 - Cognito es la autoridad de identidad; la app solo consume tokens y grupos.
 - La API Spring Boot (`backend/`) es el backend principal y persiste en Supabase.
-- Supabase/PostgREST queda como respaldo directo cuando la API no está configurada.
+- Supabase/PostgREST queda como respaldo directo cuando la API no está configurada;
+  si está configurada pero no responde, la app usa Room.
+- En desarrollo, `API_BASE_URL` puede apuntar directo a Spring Boot
+  (`10.0.2.2`/LAN) sin API Gateway; el diagrama muestra el camino de producción.
 - GPS y cámara son APIs nativas del dispositivo, no servicios externos.
 
 ---
@@ -88,6 +91,7 @@ flowchart TB
     worker --> repo
     auth -->|"HTTPS"| cognito
     springRemote -->|"HTTPS/JSON + Bearer"| gateway
+    availability -.->|"GET /api/actuator/health"| gateway
     gateway -->|"Valida JWT"| cognito
     gateway -->|"/api/*"| ec2
     supabaseRemote -.->|"PostgREST (respaldo)"| supabase
@@ -169,7 +173,7 @@ flowchart LR
         db[("SyncPassDatabase")]
         seed["LocalSeed"]
         springRemote["SpringBackendDataSource<br/>(contrato API web)"]
-        remote["SupabaseDataSource<br/>(respaldo)"]
+        supabaseRemote["SupabaseDataSource<br/>(respaldo)"]
         backendRemote["BackendSyncDataSource<br/>(asistencias/encuestas)"]
         backendApi["SyncPassBackendApi"]
         availability["RemoteAvailability<br/>(health)"]
@@ -191,7 +195,6 @@ flowchart LR
     voluntario --> mVol
     benef --> mBen
     scanner --> mVol
-    components --> view
 
     mAdmin --> repo
     mDocente --> repo
@@ -205,7 +208,7 @@ flowchart LR
 
     repo --> dao
     repo --> springRemote
-    repo --> remote
+    repo --> supabaseRemote
     repo --> backendRemote
     repo --> availability
     repo --> seed
@@ -213,9 +216,9 @@ flowchart LR
     repo --> models
     authRepo --> cognito
     springRemote --> backendApi
-    springRemote --> availability
+    availability --> backendApi
     backendRemote --> backendApi
-    remote --> client
+    supabaseRemote --> client
     client --> api
     api --> config
     dao --> db
@@ -234,7 +237,7 @@ flowchart LR
 | `VoluntarioViewModel` | Escaneo, validación GPS y acreditación. | Repository, LocationValidator. |
 | `BeneficiarioViewModel` | Inscripciones, QR y encuestas. | SyncPassRepository. |
 | `SyncPassRepository` | Orquesta remoto/local, caché, flujos y cola. | Room, SpringBackendDataSource, SupabaseDataSource, BackendSyncDataSource, RemoteAvailability, Gson. |
-| `SpringBackendDataSource` | Adapta el contrato PostgREST a `/api/supabase/...` y cachea responsables remotos. | SyncPassBackendApi, RemoteAvailability. |
+| `SpringBackendDataSource` | Adapta el contrato PostgREST a `/api/supabase/...` y cachea responsables remotos. | SyncPassBackendApi. |
 | `BackendSyncDataSource` | Envía asistencias y encuestas a la API Spring Boot. | SyncPassBackendApi, SessionTokenStore. |
 | `RemoteAvailability` | Comprueba el health y expone `ONLINE/OFFLINE/LOCAL_ONLY`. | SyncPassBackendApi, ConnectivityManager. |
 | `SyncPassBackendApi` | Contrato Retrofit del backend `/api/supabase/...`. | Retrofit, Gson. |

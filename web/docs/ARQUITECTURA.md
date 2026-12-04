@@ -34,6 +34,8 @@ flowchart LR
 - Cognito es la autoridad de identidad; la web nunca maneja contraseñas.
 - La API Gateway/EC2 valida el token y aplica las reglas de negocio.
 - Supabase es la persistencia del backend, no se consulta desde los paneles.
+- En desarrollo, `VITE_API_URL` puede apuntar directo a Spring Boot
+  (`http://localhost:8081/api`) sin gateway; el diagrama muestra producción.
 
 ## 2. C4 — Nivel 2: Contenedores
 
