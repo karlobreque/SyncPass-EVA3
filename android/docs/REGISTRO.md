@@ -52,6 +52,10 @@ Eran tres causas encadenadas:
 - `web/src/components/organisms/DocentePanel.tsx`: el proyecto nuevo asigna al
   creador como docente responsable y el evento hereda los voluntarios del
   proyecto.
+- `ui/login/LoginScreen.kt` + `ui/login/LoginViewModel.kt`: el aviso "Sesión
+  iniciada" se mantiene 6 s (`LoginViewModel.AVISO_SESION_MS`) antes de
+  continuar al panel; antes se borraba en el mismo fotograma y no se alcanzaba
+  a leer.
 
 ### Archivos
 
@@ -63,6 +67,8 @@ Eran tres causas encadenadas:
 - `android/app/src/main/java/cl/kcorp/syncpass/ui/panels/BeneficiarioViewModel.kt`
 - `android/app/src/test/java/cl/kcorp/syncpass/ui/panels/DocenteViewModelTest.kt` (nuevo)
 - `android/app/src/test/java/cl/kcorp/syncpass/FakeSyncPassRepository.kt`
+- `android/app/src/main/java/cl/kcorp/syncpass/ui/login/LoginScreen.kt`
+- `android/app/src/main/java/cl/kcorp/syncpass/ui/login/LoginViewModel.kt`
 - `web/src/lib/syncpassApi.ts`
 - `web/src/components/organisms/DocentePanel.tsx`
 - `docs/comun/evidencias/android-1.11.0/e2e-web-android-refresh.md` (nuevo)

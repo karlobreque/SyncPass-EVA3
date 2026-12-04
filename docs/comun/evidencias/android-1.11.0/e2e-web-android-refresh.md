@@ -55,6 +55,8 @@ Evidencia gráfica:
   creado en la web.
 - `android-evento-web-voluntario.png`: panel Voluntario con los 2 eventos
   creados en la web.
+- `android-login-ok.png`: aviso "Sesión iniciada" del login en Android, que
+  ahora permanece 6 segundos antes de continuar al panel.
 
 ## 4. Pruebas automatizadas
 
