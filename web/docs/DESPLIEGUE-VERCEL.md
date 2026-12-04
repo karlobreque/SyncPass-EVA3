@@ -183,6 +183,9 @@ web terminen en Supabase, el backend debe arrancar con el perfil `supabase`
 | `404` solo en `/dashboard` u otras rutas profundas | Falta el rewrite SPA | `web/vercel.json` con `rewrites: [{ "source": "/(.*)", "destination": "/index.html" }]` |
 | Login: `redirect_mismatch` | El dominio no está en el cliente de Cognito | Punto 6 |
 | Login: `invalid_request` con `redirect_uri` | Falta la barra final `/` | Registrar la URL **con** `/` final |
+| Login: `redirect_mismatch` en un despliegue nuevo | Se registró la URL con hash que imprime la CLI | Registrar el **alias** `https://syncpasscl.vercel.app/` |
+| Paneles: "Error al cargar datos: Failed to fetch" | El gateway devuelve 5xx **sin cabeceras CORS**, así que el navegador oculta el error real | Verificar con `curl` + token (punto 7) y corregir el backend; si hace falta, agregar `Access-Control-Allow-Origin` a las respuestas de error del gateway |
+| El backend "está arriba" pero la web no carga nada | La API escucha solo en `127.0.0.1` o el puerto está cerrado en el firewall/grupo de seguridad | `sudo ss -ltnp \| grep 8081` y `sudo ufw allow 8081/tcp`; el gateway debe apuntar a una IP **alcanzable desde AWS** (la pública de la instancia, no una IP de Tailscale/CGNAT `100.64/10`) |
 | Paneles vacíos o error 503 | El backend EC2 está caído | Iniciar la instancia y revisar el gateway (punto 7) |
 | `Failed to resolve import` en el build | Node menor a 20.19 | Ajustar Node.js Version del proyecto a `22.x` |
 | Cambiar la API no tiene efecto | Las variables se embeben en build | Redeploy tras cambiar la variable |
