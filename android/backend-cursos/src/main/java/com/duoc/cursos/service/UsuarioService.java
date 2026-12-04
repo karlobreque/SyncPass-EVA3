@@ -1,5 +1,6 @@
 package com.duoc.cursos.service;
 
+import com.duoc.cursos.common.dto.ResponsableRef;
 import com.duoc.cursos.model.Rol;
 import com.duoc.cursos.model.SupabaseUsuario;
 import com.duoc.cursos.repository.SupabaseRolRepository;
@@ -19,6 +20,26 @@ public class UsuarioService {
 
     public List<SupabaseUsuario> listar() {
         return usuarioRepo.findAll();
+    }
+
+    /**
+     * Usuarios de un rol (DOCENTE o VOLUNTARIO) que se pueden asignar como
+     * responsables de un proyecto o de un evento.
+     */
+    public List<ResponsableRef> listarPorRol(String rol) {
+        String buscado = rol == null ? "" : rol.trim().toUpperCase();
+        return usuarioRepo.findAll().stream()
+                .filter(u -> u.getRol() != null && u.getRol().getNombre() != null
+                        && buscado.equals(u.getRol().getNombre().trim().toUpperCase()))
+                .map(u -> ResponsableRef.builder()
+                        .idUsuario(u.getIdUsuario())
+                        .nombre(u.getNombreMostrar() != null && !u.getNombreMostrar().isBlank()
+                                ? u.getNombreMostrar()
+                                : u.getNombreUsuario())
+                        .correo(u.getCorreo())
+                        .rol(buscado)
+                        .build())
+                .toList();
     }
 
     public SupabaseUsuario obtenerPorCorreo(String correo) {
