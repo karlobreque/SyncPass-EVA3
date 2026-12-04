@@ -168,20 +168,27 @@ export function DocentePanel() {
     if (!usuario || !token || !titulo || !fechaInicio || !fechaTermino) return
     // Si no se elige ningun docente, el creador queda como responsable.
     const docentesSel = pDocentesIds.length > 0 ? pDocentesIds : [usuario.id_usuario]
-    const p = await createProyecto(token, {
-      titulo,
-      descripcion: descripcion || null,
-      fecha_inicio: fechaInicio,
-      fecha_termino: fechaTermino,
-      estado: 'PLANIFICADO',
-      id_unidad: 1,
-      id_area: 1,
-      // Responsables: sin esto el proyecto no tiene docentes ni voluntarios
-      // y Android no lo muestra en el panel del docente ni del voluntario.
-      docentes_ids: docentesSel,
-      voluntarios_ids: pVoluntariosIds,
-    }, usuario.id_usuario)
+    let p: Proyecto | null = null
+    try {
+      p = await createProyecto(token, {
+        titulo,
+        descripcion: descripcion || null,
+        fecha_inicio: fechaInicio,
+        fecha_termino: fechaTermino,
+        estado: 'PLANIFICADO',
+        id_unidad: 1,
+        id_area: 1,
+        // Responsables: sin esto el proyecto no tiene docentes ni voluntarios
+        // y Android no lo muestra en el panel del docente ni del voluntario.
+        docentes_ids: docentesSel,
+        voluntarios_ids: pVoluntariosIds,
+      }, usuario.id_usuario)
+    } catch (err) {
+      setAviso(`No se pudo crear el proyecto: ${(err as Error).message}`)
+      return
+    }
     if (p) {
+      setAviso(null)
       setProyectos((prev) => [p, ...prev])
       setSelectedProyecto(p.id_proyecto)
       setTitulo(''); setDescripcion(''); setFechaInicio(''); setFechaTermino('')
@@ -201,27 +208,34 @@ export function DocentePanel() {
     const voluntariosSel = evVoluntariosIds.length > 0
       ? evVoluntariosIds
       : (proyectoActual?.voluntarios ?? []).map((v) => v.id_usuario)
-    const e = await createEvento(token, {
-      id_proyecto: selectedProyecto,
-      nombre: evNombre,
-      descripcion: evDescripcion || null,
-      fecha_inicio: evInicio,
-      fecha_termino: evTermino,
-      cupos_maximos: evCupos,
-      recinto: evRecinto || null,
-      direccion: evDireccion || null,
-      region: evRegion || null,
-      comuna: evComuna || null,
-      latitud: null,
-      longitud: null,
-      radio_validacion_metros: evRadio,
-      estado: 'PROGRAMADO',
-      // Responsables: sin esto el evento queda sin responsables y el
-      // voluntario no lo ve en Android.
-      docentes_ids: docentesSel,
-      voluntarios_ids: voluntariosSel,
-    })
+    let e: Evento | null = null
+    try {
+      e = await createEvento(token, {
+        id_proyecto: selectedProyecto,
+        nombre: evNombre,
+        descripcion: evDescripcion || null,
+        fecha_inicio: evInicio,
+        fecha_termino: evTermino,
+        cupos_maximos: evCupos,
+        recinto: evRecinto || null,
+        direccion: evDireccion || null,
+        region: evRegion || null,
+        comuna: evComuna || null,
+        latitud: null,
+        longitud: null,
+        radio_validacion_metros: evRadio,
+        estado: 'PROGRAMADO',
+        // Responsables: sin esto el evento queda sin responsables y el
+        // voluntario no lo ve en Android.
+        docentes_ids: docentesSel,
+        voluntarios_ids: voluntariosSel,
+      })
+    } catch (err) {
+      setAviso(`No se pudo crear el evento: ${(err as Error).message}`)
+      return
+    }
     if (e) {
+      setAviso(null)
       setEventos((prev) => [...prev, e])
       setEvNombre(''); setEvDescripcion(''); setEvInicio(''); setEvTermino(''); setEvRecinto('')
       setEvDireccion(''); setEvRegion(null); setEvComuna(null); setEvRadio(100)
@@ -243,16 +257,25 @@ export function DocentePanel() {
   }
 
   const saveEditProyecto = async (id: number) => {
-    const updated = await updateProyecto(token!, id, {
-      titulo: editPTitulo,
-      descripcion: editPDesc || null,
-      fecha_inicio: editPInicio,
-      fecha_termino: editPTermino,
-      estado: editPEstado,
-      docentes_ids: editPDocentesIds,
-      voluntarios_ids: editPVoluntariosIds,
-    })
+    let updated: Proyecto | null = null
+    try {
+      updated = await updateProyecto(token!, id, {
+        titulo: editPTitulo,
+        descripcion: editPDesc || null,
+        fecha_inicio: editPInicio,
+        fecha_termino: editPTermino,
+        estado: editPEstado,
+        docentes_ids: editPDocentesIds,
+        voluntarios_ids: editPVoluntariosIds,
+      })
+    } catch (err) {
+      // Antes el fallo solo se veia en la consola del navegador y el formulario
+      // se quedaba abierto sin explicacion.
+      setAviso(`No se pudo guardar el proyecto: ${(err as Error).message}`)
+      return
+    }
     if (updated) {
+      setAviso(null)
       setProyectos((prev) => prev.map((p) => (p.id_proyecto === id ? updated : p)))
       setEditingProyecto(null)
     }
@@ -284,22 +307,29 @@ export function DocentePanel() {
   }
 
   const saveEditEvento = async (id: number) => {
-    const updated = await updateEvento(token!, id, {
-      nombre: editENombre,
-      descripcion: editEDesc || null,
-      fecha_inicio: editEInicio,
-      fecha_termino: editETermino,
-      cupos_maximos: editECupos,
-      recinto: editERecinto || null,
-      direccion: editEDireccion || null,
-      region: editERegion,
-      comuna: editEComuna,
-      radio_validacion_metros: editERadio,
-      estado: editEEstado,
-      docentes_ids: editEDocentesIds,
-      voluntarios_ids: editEVoluntariosIds,
-    })
+    let updated: Evento | null = null
+    try {
+      updated = await updateEvento(token!, id, {
+        nombre: editENombre,
+        descripcion: editEDesc || null,
+        fecha_inicio: editEInicio,
+        fecha_termino: editETermino,
+        cupos_maximos: editECupos,
+        recinto: editERecinto || null,
+        direccion: editEDireccion || null,
+        region: editERegion,
+        comuna: editEComuna,
+        radio_validacion_metros: editERadio,
+        estado: editEEstado,
+        docentes_ids: editEDocentesIds,
+        voluntarios_ids: editEVoluntariosIds,
+      })
+    } catch (err) {
+      setAviso(`No se pudo guardar el evento: ${(err as Error).message}`)
+      return
+    }
     if (updated) {
+      setAviso(null)
       setEventos((prev) => prev.map((e) => (e.id_evento === id ? updated : e)))
       setEditingEvento(null)
     }
