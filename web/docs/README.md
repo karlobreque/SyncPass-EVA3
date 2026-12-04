@@ -19,6 +19,7 @@
 - Documentación Android: [`../../android/docs/README.md`](../../android/docs/README.md)
 - Guías del curso: [`../../docs/guias/README.md`](../../docs/guias/README.md)
 - Documentación compartida: [`../../docs/comun/README.md`](../../docs/comun/README.md)
+- Pendientes del proyecto: [`../../docs/comun/PENDIENTES.md`](../../docs/comun/PENDIENTES.md)
 - Credenciales Cognito: [`../../docs/comun/README.md#credenciales`](../../docs/comun/README.md#credenciales)
 
 ## Estado

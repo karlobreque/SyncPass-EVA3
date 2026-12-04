@@ -33,6 +33,9 @@ SyncPass-EVA3/
 | `docs/comun/` | Problemática, rúbrica EVA3 y acceso a credenciales (no versionadas). | `docs/comun/README.md` |
 | `docs/guias/` | Transcripciones del PDF/capturas de las guías y estado de actividades. | `docs/guias/README.md`, `docs/guias/ESTADO_ACTIVIDADES.md` |
 
+> **Pendientes del proyecto:** el registro priorizado está en
+> [`docs/comun/PENDIENTES.md`](docs/comun/PENDIENTES.md).
+
 ## 2. Ejecutar la API
 
 ```bash

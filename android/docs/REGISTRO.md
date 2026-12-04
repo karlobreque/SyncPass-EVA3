@@ -45,6 +45,8 @@ evidencias de EC2, API Gateway y Supabase para la rúbrica.
 
 ### Pendientes
 
+> Registro central: [`../../docs/comun/PENDIENTES.md`](../../docs/comun/PENDIENTES.md).
+
 - Captura de `systemctl status` + health del servicio en EC2.
 - Supabase: 11 tablas con 0 filas y RLS desactivado; aplicar esquema/seed,
   alinear `proyecto_responsable`/`evento_responsable` y crear políticas.
