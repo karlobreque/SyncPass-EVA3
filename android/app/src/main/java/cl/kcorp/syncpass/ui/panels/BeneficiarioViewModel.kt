@@ -50,6 +50,18 @@ class BeneficiarioViewModel @Inject constructor(
     fun load(session: UserSession) {
         if (loadedEmail == session.email) return
         loadedEmail = session.email
+        cargarDatos(session)
+    }
+
+    /**
+     * Relee eventos e inscripciones. Sin esto, un evento creado desde la web
+     * no aparecia hasta reiniciar la sesion de la app.
+     */
+    fun refresh(session: UserSession) {
+        cargarDatos(session)
+    }
+
+    private fun cargarDatos(session: UserSession) {
         viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null) }
             val usuario = repository.getOrCreateUsuario(

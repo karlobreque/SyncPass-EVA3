@@ -54,6 +54,21 @@ class DocenteViewModel @Inject constructor(
     fun load(session: UserSession) {
         if (loadedEmail == session.email) return
         loadedEmail = session.email
+        cargarDatos(session)
+    }
+
+    /**
+     * Vuelve a leer proyectos y eventos desde el backend.
+     *
+     * La app es local-first: Room solo cambia cuando la propia app escribe.
+     * Sin este refresco, un evento creado desde la web no aparecia en Android
+     * hasta reiniciar la sesion.
+     */
+    fun refresh(session: UserSession) {
+        cargarDatos(session)
+    }
+
+    private fun cargarDatos(session: UserSession) {
         creador = session.name.ifBlank { session.email }
         viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null) }
