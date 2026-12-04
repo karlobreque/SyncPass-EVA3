@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import cl.kcorp.syncpass.data.auth.UserSession
@@ -73,6 +74,13 @@ fun VoluntarioPanel(session: UserSession) {
         viewModel.loadEventos(session)
     }
 
+    // Al volver a la app se releen los eventos para que los creados desde la
+    // web se vean sin cerrar la sesion.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh(session)
+        onPauseOrDispose { }
+    }
+
     LaunchedEffect(state.view, state.selectedEvento?.idEvento) {
         val evento = state.selectedEvento
         val needsLocation = evento?.latitud != null && evento.longitud != null
@@ -96,6 +104,7 @@ fun VoluntarioPanel(session: UserSession) {
             eventos = state.eventos,
             metricas = state.metricas,
             loading = state.loading,
+            onRefresh = { viewModel.refresh(session) },
             onInscritos = viewModel::openInscritos,
             onScanner = viewModel::openScanner,
         )
@@ -204,6 +213,7 @@ private fun EventosVoluntario(
     eventos: List<Evento>,
     metricas: Map<Int, MetricasEvento>,
     loading: Boolean,
+    onRefresh: () -> Unit,
     onInscritos: (Evento) -> Unit,
     onScanner: (Evento) -> Unit,
 ) {
@@ -217,6 +227,20 @@ private fun EventosVoluntario(
                 title = "Hola, ${name.substringBefore(' ')}",
                 subtitle = "Panel Voluntario · Eventos, scanner de asistencia y lista de inscritos.",
             )
+        }
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Eventos asignados",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                OutlinedButton(onClick = onRefresh) { Text("Actualizar") }
+            }
         }
         if (loading) item { LoadingMessage() }
         if (!loading && eventos.isEmpty()) item { EmptyMessage("No hay eventos.") }

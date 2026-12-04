@@ -57,6 +57,7 @@ import cl.kcorp.syncpass.ui.theme.BrandPrimaryDark
 import cl.kcorp.syncpass.ui.theme.LocalDarkTheme
 import cl.kcorp.syncpass.ui.theme.SuccessSoftLight
 import cl.kcorp.syncpass.ui.theme.ThemeMode
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -72,6 +73,9 @@ fun LoginScreen(
 
     LaunchedEffect(state.authTokens) {
         state.authTokens?.let { tokens ->
+            // El aviso "Sesión iniciada" se mantiene visible unos segundos
+            // antes de navegar; antes se borraba en el mismo fotograma.
+            delay(LoginViewModel.AVISO_SESION_MS)
             viewModel.consumeAuthTokens()
             onLoginSuccess(tokens)
         }
@@ -424,6 +428,12 @@ private fun AuthSuccessContent(
         ) {
             Text("Continuar", style = MaterialTheme.typography.labelLarge)
         }
+        Text(
+            text = "Continuamos al panel en unos segundos...",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
         TextButton(onClick = onLogout) {
             Text("Cerrar sesión", color = MaterialTheme.colorScheme.error)
         }

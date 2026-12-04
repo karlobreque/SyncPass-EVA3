@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import cl.kcorp.syncpass.data.auth.UserSession
@@ -55,6 +56,13 @@ fun BeneficiarioPanel(session: UserSession) {
         viewModel.load(session)
     }
 
+    // Al volver a la app se releen eventos e inscripciones para que lo creado
+    // desde la web se vea sin cerrar la sesion.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh(session)
+        onPauseOrDispose { }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
             PillTabRow(
@@ -72,6 +80,7 @@ fun BeneficiarioPanel(session: UserSession) {
                 loading = state.loading,
                 error = state.error,
                 notice = state.notice,
+                onRefresh = { viewModel.refresh(session) },
                 estaInscrito = { idEvento ->
                     state.inscripciones.any {
                         it.idEvento == idEvento && it.estado != "CANCELADO"
@@ -156,6 +165,7 @@ private fun EventosTab(
     loading: Boolean,
     error: String?,
     notice: String?,
+    onRefresh: () -> Unit,
     estaInscrito: (Int) -> Boolean,
     tieneAsistencia: (Int) -> Boolean,
     yaRespondioEncuesta: (Int) -> Boolean,
@@ -183,6 +193,20 @@ private fun EventosTab(
         }
         if (error != null) item { ErrorBanner(error) }
         if (notice != null) item { InfoBanner(notice) }
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Eventos disponibles",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                OutlinedButton(onClick = onRefresh) { Text("Actualizar") }
+            }
+        }
         if (loading) item { LoadingMessage() }
         if (!loading && eventos.isEmpty()) item { EmptyMessage("No hay eventos disponibles.") }
 

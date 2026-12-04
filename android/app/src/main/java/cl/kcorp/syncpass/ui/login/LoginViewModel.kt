@@ -17,6 +17,15 @@ class LoginViewModel @Inject constructor(
     private val authRepository: AuthRepository,
 ) : ViewModel() {
 
+    companion object {
+        /**
+         * Tiempo que se mantiene visible el aviso "Sesión iniciada" antes de
+         * navegar al panel. Antes se borraba en el mismo fotograma y el
+         * usuario no alcanzaba a leerlo.
+         */
+        const val AVISO_SESION_MS = 6_000L
+    }
+
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
