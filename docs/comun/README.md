@@ -11,6 +11,7 @@ siguen dentro de `android/docs/` y `web/docs/`.
 | [EVIDENCIAS_DESPLIEGUE.md](EVIDENCIAS_DESPLIEGUE.md) | Runbook y checklist para evidenciar EC2, API Gateway y Supabase. |
 | [PENDIENTES.md](PENDIENTES.md) | Registro central de pendientes del proyecto, priorizados y con criterio de cierre. |
 | [USO_IA.md](USO_IA.md) | Uso controlado de IA, controles y auditoría de coherencia documental. |
+| [REGISTRO-SESION-2026-12-04.md](REGISTRO-SESION-2026-12-04.md) | Registro de la sesión: evento de la web visible en Android, despliegue en Vercel y EC2 y E2E con docente y voluntario. |
 | [evidencias/](evidencias/) | Capturas y salidas de EC2, API Gateway, Supabase, cobertura y Android 1.11.0. |
 
 
