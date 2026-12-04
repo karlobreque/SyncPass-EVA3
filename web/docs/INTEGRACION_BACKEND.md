@@ -95,5 +95,5 @@ del monorepositorio:
   queda pendiente.
 
 La sección **Web** de la presentación es una propuesta visual; los paneles
-reales son los de `src/components/panels/`. La sección **Android** corresponde a
+reales son los de `src/components/organisms/`. La sección **Android** corresponde a
 las pantallas de `../android/app/src/main/java/cl/kcorp/syncpass/ui/`.

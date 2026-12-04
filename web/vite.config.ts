@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig } from 'vitest/config'
+import { loadEnv } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
@@ -28,6 +29,34 @@ export default defineConfig(({ mode }) => {
           'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
         ),
       ),
+    },
+    test: {
+      environment: 'jsdom',
+      globals: true,
+      setupFiles: './src/test/setup.ts',
+      css: false,
+      coverage: {
+        provider: 'v8',
+        reporter: ['text', 'html', 'lcov'],
+        include: [
+          'src/hooks/useRole.ts',
+          'src/hooks/useTheme.ts',
+          'src/lib/api.ts',
+          'src/lib/utils.ts',
+          'src/routing/**',
+          'src/components/ui/**',
+          'src/components/atoms/**',
+          'src/components/molecules/**',
+          'src/pages/**',
+        ],
+        exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+        thresholds: {
+          lines: 30,
+          functions: 30,
+          branches: 30,
+          statements: 30,
+        },
+      },
     },
   }
 })

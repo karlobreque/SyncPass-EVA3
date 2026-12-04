@@ -5,15 +5,16 @@
 | Nivel | Herramienta | Estado |
 | --- | --- | --- |
 | Compilación | `tsc -b` + Vite | ✅ |
-| Lint | Oxlint | Pendiente de ejecutar en cada cambio. |
+| Lint | Oxlint | ✅ 0 errores y 3 advertencias preexistentes. |
 | Contrato API | Pruebas manuales con tokens Cognito | ✅ |
+| Unitarias | Vitest + Testing Library + jsdom | ✅ 35 tests. |
+| Cobertura | `@vitest/coverage-v8` | ✅ 93,9% sentencias · 96,05% líneas. |
 | UI/E2E | Pendiente (Playwright/Cypress) | ❌ |
-| Unitarias | Pendiente (Vitest + Testing Library) | ❌ |
 | Responsive | Revisión manual en 320/375/768/1280 px | Pendiente de capturas. |
 
 ## 2. Build
 
-Ejecutado el 2026-12-02 con Node `v22.14.0`:
+Ejecutado el 2026-12-03 con Node `v22.14.0`:
 
 ```bash
 npm ci
@@ -23,11 +24,11 @@ npm run build
 Resultado:
 
 ```text
-✓ 58 modules transformed.
-dist/index.html                   1.07 kB │ gzip: 0.54 kB
-dist/assets/index-B3RVT93g.css   ~29 kB  │ gzip: ~7 kB
-dist/assets/index-7FeWVMQJ.js    726.59 kB │ gzip: 212.65 kB
-✓ built in 486ms
+✓ 82 modules transformed.
+dist/index.html                   1.07 kB │ gzip: 0.53 kB
+dist/assets/index-Di50biTs.css   28.98 kB │ gzip: 6.83 kB
+dist/assets/index-7oSGmHL0.js   768.50 kB │ gzip: 226.98 kB
+✓ built in 521ms
 ```
 
 > Vite advierte que el bundle JS supera 500 kB. No bloquea la entrega; se puede
@@ -42,7 +43,33 @@ npm run lint
 Resultado: **0 errores** y 3 advertencias preexistentes (`useSupabase`,
 `VoluntarioPanel` y `BeneficiarioPanel`).
 
-## 3. Autenticación real con Cognito
+## 3. Pruebas unitarias y cobertura
+
+```bash
+npm test            # 35 tests, 10 archivos
+npm run test:coverage
+```
+
+| Área | Casos cubiertos |
+| --- | --- |
+| `hooks/useRole` | Grupos Cognito, `Estudiante → Beneficiario`, sin sesión y grupo desconocido. |
+| `hooks/useTheme` | Tema inicial, preferencia guardada, alternancia y persistencia. |
+| `lib/api` | URL, Bearer, envelope `{data}`, errores JSON y `statusText`. |
+| `routing/RequireAuth` | Carga, error, sin sesión y sesión válida. |
+| `routing/RequireRole` | Rol permitido y redirección por rol. |
+| `components/ui` y `molecules` | Botón/tarjeta de login y toggle de tema. |
+| `pages/Home` y `Dashboard` | Login, estados de carga/error y panel por rol. |
+| `App` | Rutas protegidas `/admin`, redirección y login sin sesión. |
+
+El perímetro medido incluye `hooks` de rol/tema, `lib/api`, `lib/utils`,
+`routing`, `atoms`, `molecules`, `ui` y `pages`. Quedan fuera del reporte los
+paneles grandes (`organisms`) y la capa de integración `syncpassApi`, cubiertos
+por pruebas manuales con tokens reales.
+
+Reporte HTML: `coverage/index.html`. Evidencia versionada:
+[`../../docs/comun/evidencias/cobertura-web.png`](../../docs/comun/evidencias/cobertura-web.png).
+
+## 4. Autenticación real con Cognito
 
 Probado contra el User Pool `us-east-1_lLYEkDgbK` con las cuentas vigentes:
 
@@ -54,7 +81,7 @@ Probado contra el User Pool `us-east-1_lLYEkDgbK` con las cuentas vigentes:
 | Voluntario | `voluntario@duocuc.cl` | ✅ login y grupo `Voluntario` |
 | Beneficiario | `je.aquino@duocuc.cl` | ✅ login y grupo `Beneficiario` |
 
-## 4. Contrato API
+## 5. Contrato API
 
 Con los tokens reales se verificó:
 
@@ -80,7 +107,7 @@ Con los tokens reales se verificó:
 > Estos hallazgos son del **backend desplegado actual**, no de la interfaz web.
 > En el backend local `backend/` las pruebas de `RolesFilter` sí pasan.
 
-## 5. Responsive
+## 6. Responsive
 
 Se aplicaron reglas para:
 
@@ -93,12 +120,14 @@ Se aplicaron reglas para:
 
 Pendiente: capturas reales en 320 px, 375 px, 768 px y 1280 px.
 
-## 6. Comandos útiles
+## 7. Comandos útiles
 
 ```bash
 npm run dev
 npm run build
 npm run lint
+npm test
+npm run test:coverage
 ```
 
 Para el backend local:

@@ -23,8 +23,12 @@
 
 ## Estado
 
-- Login Cognito con `react-oidc-context`.
+- Login Cognito con `react-oidc-context` y **Context** de sesión (`OidcProvider` + `useAuth`).
+- Ruteo protegido con **Wouter**: `/`, `/dashboard`, `/admin`, `/docente`, `/voluntario`, `/beneficiario`.
+- Guardas de sesión (`RequireAuth`) y de rol (`RequireRole`).
+- Arquitectura **Atomic Design**: `ui`, `atoms`, `molecules`, `organisms` y `templates`.
 - Paneles por rol: Administrador, Docente, Voluntario y Beneficiario.
 - Consumo de la API `/api/supabase/...` con Bearer token.
-- Tema claro/oscuro alineado a Android (`1.9.0`).
+- Tests unitarios con **Vitest + Testing Library** y cobertura V8 (perímetro medido).
+- Tema claro/oscuro alineado a Android (`1.10.0`).
 - Responsive para móvil, tablet y escritorio.

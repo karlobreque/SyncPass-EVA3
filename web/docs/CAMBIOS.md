@@ -1,5 +1,36 @@
 # Cambios de la web
 
+## `1.10.0` — 2026-12-03: ruteo protegido, Atomic Design y pruebas
+
+### Agregado
+
+| Cambio | Archivos | Motivo |
+| --- | --- | --- |
+| Ruteo con Wouter | `App.tsx`, `package.json` | URLs profundas y navegación real por rol. |
+| Guardas de sesión y rol | `routing/RequireAuth.tsx`, `routing/RequireRole.tsx` | Impedir acceso a paneles sin sesión o con otro rol. |
+| Primitivas UI | `components/ui/*`, `lib/utils.ts` | Botón, tarjeta y badge reutilizables con Radix Slot + CVA. |
+| Capa Atomic Design | `components/atoms`, `molecules`, `organisms`, `templates` | Separar átomos, composiciones, paneles y layouts. |
+| Tests unitarios | `src/**/*.test.tsx`, `src/test/*` | Vitest + Testing Library + `jest-dom`. |
+| Cobertura V8 | `vite.config.ts`, `package.json` | Reporte HTML/LCOV con umbral mínimo de 30%. |
+
+### Cambiado
+
+| Antes | Ahora | Impacto |
+| --- | --- | --- |
+| `Home` decidía login vs dashboard. | `App` rutea y las guardas protegen cada ruta. | Rutas profundas y redirección por rol. |
+| Paneles en `components/panels`. | Paneles en `components/organisms`. | Estructura Atomic Design. |
+| Header y tarjeta de login dentro de las páginas. | `AppHeader`, `AuthCard`, `AuthTemplate` y `DashboardTemplate`. | Componentes reutilizables y testeables. |
+| Sin tests ni cobertura web. | 35 tests y reporte V8. | Cumple el criterio de testing React. |
+
+### Verificación
+
+- `npm test` ✅ 35/35.
+- `npm run test:coverage` ✅ 93,9% sentencias · 96,05% líneas en el perímetro medido.
+- `npm run build` ✅ 82 módulos.
+- `npm run lint` ✅ 0 errores; 3 advertencias preexistentes.
+
+---
+
 ## `1.9.1` — 2026-12-02: Tema Android, modo oscuro y documentación propia
 
 ### Agregado

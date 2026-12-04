@@ -1,6 +1,6 @@
 # SyncPass Web 4.0
 
-> **Versión web:** `1.9.1` · tema Android, modo oscuro y responsive.
+> **Versión web:** `1.10.0` · ruteo protegido con Wouter, Atomic Design y pruebas unitarias.
 >
 > Frontend React + TypeScript + Vite para SyncPass. Consume AWS Cognito para el
 login y la API Spring Boot para los datos. La app Android comparte el mismo
