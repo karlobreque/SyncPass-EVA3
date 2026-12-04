@@ -14,6 +14,9 @@
 | `android-online.png` | Dashboard con backend disponible y 5 proyectos del docente. |
 | `android-projects-web.png` | Lista Android con `Proyecto Web E2E 0309` y “2 eventos creados”. |
 | `android-events-web.png` | Evento `Evento Web E2E 0309-1` creado desde la web y visible en Android. |
+| `android-evento-web-docente.png` | Evento creado en la web visible en el panel Eventos del docente. |
+| `android-evento-web-voluntario.png` | Los mismos eventos creados en la web visibles en el panel Voluntario. |
+| `e2e-web-android-refresh.md` | Prueba E2E del refresco: evento de la web visible en Android (docente y voluntario). |
 | `web-e2e.png` | Web después de crear el proyecto y evento. |
 | `android-offline.png` | Dashboard con la API no alcanzable: aviso “Sin conexión · Room” y datos del seed local. |
 | `cross-check-web-android.txt` | Proyectos del backend y logs Android que confirman la lectura compartida. |

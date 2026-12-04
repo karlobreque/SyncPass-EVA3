@@ -71,17 +71,25 @@
 | Login sin acceso rápido | `ui/login/LoginScreen.kt`, `MainActivity.kt` | Dejar solo el flujo Cognito; se elimina `DemoAuth` y su test. |
 | Corregido: respuestas remotas vacías | `data/remote/SpringBackendDataSource.kt` | `mapObjects` iteraba el `JsonArray` nuevo (vacío) y descartaba proyectos/eventos/usuarios remotos. |
 
+### Corregido
+
+| Problema | Causa | Corrección |
+| --- | --- | --- |
+| Un evento creado en la web no aparecía en Android. | La app solo leía el backend al abrir el panel: `refreshEventos()` existía pero no tenía ninguna llamada, así que Room nunca recibía los datos remotos. | `refresh(session)` en los ViewModels de Docente, Voluntario y Beneficiario, botón “Actualizar” y refresco al cambiar de pestaña o al volver a la app. |
+| El evento creado en la web quedaba “Sin responsables asignados” y el voluntario no lo veía. | La web enviaba `docentes_ids`/`voluntarios_ids` vacíos, así que el backend no generaba filas en `evento_responsable`. | La web asigna al creador como docente responsable y el evento hereda los voluntarios del proyecto. |
+
 ### Verificación
 
 | Comando / evidencia | Resultado |
 | --- | --- |
 | `./gradlew :app:compileDebugKotlin` | ✅ Build correcto. |
-| `./gradlew :app:testDebugUnitTest` | ✅ 78 pruebas, 0 fallos. |
+| `./gradlew :app:testDebugUnitTest` | ✅ 81 pruebas, 0 fallos (78 previas + 3 de `DocenteViewModelTest`). |
 | `./gradlew :app:jacocoDebugUnitTestReport` | ✅ 82,4% instrucciones · 94,0% líneas. |
 | Smoke test en emulador (API arriba) | ✅ `health` 200 y lecturas de usuarios, proyectos y eventos por HTTP. |
 | Backend detenido en emulador | ✅ Aviso “Sin conexión · Room” y datos del seed local visibles. |
 | Login móvil | ✅ Solo Cognito; sin bloque de acceso rápido. |
 | Proyecto creado desde la web | ✅ Visible en Android (`ProjectBeta1` + `eventobeta1`). |
+| Evento creado desde la web (UI real) | ✅ Visible en Android (Docente) y en Android (Voluntario), también tras pulsar “Actualizar” sin reiniciar la sesión. |
 | Perfiles demo `@syncpass.cl` | ✅ Se mantienen en Room y no se mezclan con usuarios del backend. |
 
 ### Nota
@@ -93,6 +101,10 @@
   verificación online se hizo con `adb reverse tcp:8081` y
   `API_BASE_URL=http://127.0.0.1:8081`. El APK final quedó compilado con
   `http://10.0.2.2:8081`.
+- En la segunda vuelta de pruebas (API 37 + `netsim`) `adb reverse` tampoco
+  respondía y el socket de la app quedaba en `SYN-SENT`; se verificó con la IP
+  del host en la red local (`API_BASE_URL` en `local.properties`, sin versionar).
+  El valor por defecto versionado sigue siendo `http://10.0.2.2:8081`.
 
 ## 1.10.4 — 2026-12-03 (web 1.10.0 y evidencias de despliegue)
 

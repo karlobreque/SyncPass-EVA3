@@ -15,7 +15,13 @@ export type Usuario = {
 }
 export type UnidadVecinal = { id_unidad: number; nombre: string; direccion_referencial: string | null; latitud: number | null; longitud: number | null }
 export type AreaTematica = { id_area: number; nombre: string; descripcion: string | null }
-export type Responsable = { id_usuario: number; nombre: string; correo: string; rol: string }
+export type Responsable = {
+  id_usuario: number
+  id_docente?: number
+  nombre: string
+  correo: string
+  rol: string
+}
 export type ProyectoRef = { id_proyecto: number; titulo: string }
 export type EventoRef = { id_evento: number; nombre: string }
 export type Proyecto = {
@@ -33,6 +39,9 @@ export type Proyecto = {
   estado: string
   docentes?: Responsable[]
   voluntarios?: Responsable[]
+  /** Responsables a asignar al crear (ids de usuario). */
+  docentes_ids?: number[]
+  voluntarios_ids?: number[]
 }
 export type Evento = {
   id_evento: number
@@ -52,6 +61,9 @@ export type Evento = {
   radio_validacion_metros: number
   estado: string
   responsables?: Responsable[]
+  /** Responsables a asignar al crear (ids de usuario). */
+  docentes_ids?: number[]
+  voluntarios_ids?: number[]
 }
 export type Inscripcion = {
   id_inscripcion: number

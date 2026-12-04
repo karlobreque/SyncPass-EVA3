@@ -26,7 +26,9 @@ class FakeSyncPassRepository(
     private val usuario: Usuario? = null,
     private val usuarios: List<UsuarioItem> = emptyList(),
     private val roles: List<Rol> = emptyList(),
-    private val eventos: List<Evento> = emptyList(),
+    /** Es mutable para simular que el backend recibe datos nuevos (por ejemplo desde la web). */
+    var eventos: List<Evento> = emptyList(),
+    var proyectos: List<Proyecto> = emptyList(),
     private val inscripciones: List<Inscripcion> = emptyList(),
 ) : SyncPassRepository {
 
@@ -69,9 +71,9 @@ class FakeSyncPassRepository(
 
     override suspend fun deleteUsuario(idUsuario: Int): Boolean = false
 
-    override suspend fun getProyectosVisiblesPara(usuario: Usuario): List<Proyecto> = emptyList()
+    override suspend fun getProyectosVisiblesPara(usuario: Usuario): List<Proyecto> = proyectos
 
-    override fun observarProyectos(usuario: Usuario): Flow<List<Proyecto>> = flowOf(emptyList())
+    override fun observarProyectos(usuario: Usuario): Flow<List<Proyecto>> = flowOf(proyectos)
 
     override suspend fun getProyectos(): List<Proyecto> = emptyList()
 
