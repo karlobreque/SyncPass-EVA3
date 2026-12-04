@@ -34,17 +34,17 @@ Prioridad: **M** = Must, **S** = Should, **C** = Could.
 | RF-16 | Responder una encuesta de satisfacción y utilidad después del evento. | M | Implementado |
 | RF-17 | Calcular métricas de inscritos, asistentes, encuestas y satisfacción. | M | Implementado |
 | RF-18 | Mostrar la lista de inscritos y su estado de asistencia. | M | Implementado |
-| RF-19 | Operar sin conexión y encolar las operaciones pendientes. | M | Implementado |
+| RF-19 | Operar sin conexión y encolar asistencias y encuestas pendientes. | M | Implementado |
 | RF-20 | Sincronizar manualmente los datos pendientes desde el dashboard. | M | Implementado |
 | RF-21 | Sincronizar automáticamente en segundo plano con WorkManager. | S | Implementado |
 | RF-22 | Sembrar datos ficticios para operar la demo sin backend. | M | Implementado |
-| RF-23 | Mostrar claramente cuándo la app está en modo local/demo. | S | Implementado |
+| RF-23 | Mostrar claramente cuándo la app está en modo local/offline. | S | Implementado |
 | RF-24 | Mostrar la distancia, precisión y estado de la validación GPS antes de escanear. | S | Implementado |
 | RF-25 | Consultar el historial de actividades del beneficiario. | C | Implementado |
 | RF-26 | Generar un informe textual consolidado por proyecto. | C | Parcial (resumen en pantalla) |
 | RF-27 | Exportar informes a PDF/CSV. | C | Pendiente |
 | RF-28 | Notificar recordatorios de eventos. | C | Pendiente |
-| RF-29 | Integrar una API Spring Boot desplegada en EC2. | M según rúbrica | Implementado en `backend/`; API Gateway desplegado y protegido (401 sin token). Confirmar origen EC2. |
+| RF-29 | Integrar una API Spring Boot desplegada en EC2. | M según rúbrica | Implementado en `backend/`; API Gateway desplegado y protegido (401 sin token). EC2 y proceso confirmados en `docs/comun/evidencias`; falta el health desplegado (P-05). |
 | RF-30 | Gestionar roles y permisos desde Cognito Groups. | M | Implementado |
 | RF-31 | Elegir fecha y hora mediante selectores de calendario y reloj, sin texto libre. | M | Implementado |
 | RF-32 | Validar que la fecha de término no sea anterior a la de inicio en proyectos y eventos. | M | Implementado |
@@ -71,7 +71,7 @@ Prioridad: **M** = Must, **S** = Should, **C** = Could.
 | RNF-02 | Arquitectura | MVVM estricto con separación View / ViewModel / Repository / DataSource. | Las pantallas no acceden a Room ni a HTTP directamente. |
 | RNF-03 | Offline-first | Operar sin internet para los flujos críticos. | Inscripción, QR, asistencia y encuesta funcionan en modo avión. |
 | RNF-04 | Rendimiento | Respuesta percibida fluida. | Escaneo < 2 s; lectura GPS < 10 s; listas sin bloqueo del hilo principal. |
-| RNF-05 | Seguridad | Autenticación delegada a Cognito y transporte HTTPS. | Tokens en SharedPreferences del SDK; sin contraseñas en código. |
+| RNF-05 | Seguridad | Autenticación delegada a Cognito y transporte HTTPS en release. | Tokens en SharedPreferences del SDK; sin contraseñas en código; el build debug permite HTTP solo para el backend local. |
 | RNF-06 | Usabilidad | Interfaz en español, Material 3, mensajes accionables. | Flujos guiados y errores con causa y siguiente paso. |
 | RNF-07 | Compatibilidad | Android 7.0 (API 24) a Android 15+ (target 37). | `minSdk 24`, `targetSdk 37`. |
 | RNF-08 | Mantenibilidad | Código modular, nombres claros y documentación viva. | Estructura por capas y docs en `/docs`. |

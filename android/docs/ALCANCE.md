@@ -2,7 +2,7 @@
 
 ## 1. Objetivo del MVP
 
-Entregar una aplicación Android nativa que permita gestionar el ciclo básico de una actividad comunitaria —proyecto, evento, inscripción, acreditación QR con validación GPS y encuesta— operando de forma local cuando no haya backend disponible y sincronizando cuando la conexión se restablezca.
+Entregar una aplicación Android nativa que permita gestionar el ciclo básico de una actividad comunitaria —proyecto, evento, inscripción, acreditación QR con validación GPS y encuesta— operando de forma local cuando no haya backend disponible. Las asistencias y encuestas se sincronizan al recuperar conexión; los CRUD guardados offline quedan en Room y su cola remota es deuda pendiente (P-16).
 
 ## 2. Alcance incluido
 
@@ -20,7 +20,7 @@ Entregar una aplicación Android nativa que permita gestionar el ciclo básico d
 | Validación GPS | Radio cerrado (20/40/60/80/100 m), tolerancia por precisión y bloqueo fuera de rango. |
 | Encuestas | Calificación, utilidad y comentarios. |
 | Informes | Asistencias, faltantes, porcentajes, encuestas, promedio y comentarios. |
-| Offline-first | Room, cola `pending_action`, WorkManager y botón de sincronización. |
+| Offline-first | Room, cola `pending_action` para asistencias/encuestas, WorkManager y botón de sincronización; los CRUD offline quedan en Room (P-16). |
 | Notificaciones locales | Aviso de sincronización pendiente, completada o con error desde WorkManager. |
 | Modo local | Seed ficticio, Room y fallback automático; sin selector de perfiles en el login. |
 
@@ -96,7 +96,7 @@ El MVP se considera aceptado cuando:
 9. Fuera del radio GPS la asistencia se bloquea con un mensaje claro.
 10. Un evento sin coordenadas registra `SIN_VALIDACION` sin romper el flujo.
 11. Las métricas del docente reflejan asistencias y encuestas.
-12. Las operaciones offline quedan pendientes y se pueden sincronizar.
+12. Las asistencias y encuestas offline quedan pendientes y se pueden sincronizar; los CRUD offline permanecen en Room hasta implementar P-16.
 13. Las pruebas unitarias pasan y el reporte JaCoCo supera el 30%.
 14. El docente puede configurar, cambiar o quitar el GPS de un evento desde su tarjeta, con la ubicación actual o un enlace, sin que sea obligatorio al crear.
 
@@ -148,16 +148,22 @@ Todo cambio debe:
 
 | ID | Requerimiento |
 | --- | --- |
-| RF-01 | Iniciar sesión con Cognito; si la API no responde, continuar con Room. |
-| RF-02 | Gestionar usuarios y roles (administrador). |
-| RF-03 | Crear, editar y eliminar proyectos. |
-| RF-04 | Crear, editar y eliminar eventos dentro del período del proyecto. |
-| RF-05 | Asignar docentes y voluntarios responsables con historial. |
-| RF-06 | Inscribir, cancelar y reactivar beneficiarios; generar pase QR. |
-| RF-07 | Acreditar asistencia con QR y validación GPS por radio. |
-| RF-08 | Responder encuestas de satisfacción y utilidad. |
-| RF-09 | Consultar informes de asistencia, faltantes y encuestas. |
-| RF-10 | Encolar operaciones offline y sincronizarlas explícitamente. |
+| Área | Resumen |
+| --- | --- |
+| Acceso | Login Cognito; si la API no responde, continuar con Room. |
+| Administración | Gestionar usuarios y roles (administrador). |
+| Proyectos | Crear, editar y eliminar proyectos. |
+| Eventos | Crear, editar y eliminar eventos dentro del período del proyecto. |
+| Responsables | Asignar docentes y voluntarios responsables con historial. |
+| Inscripciones | Inscribir, cancelar y reactivar beneficiarios; generar pase QR. |
+| Acreditación | Acreditar asistencia con QR y validación GPS por radio. |
+| Encuestas | Responder encuestas de satisfacción y utilidad. |
+| Informes | Consultar informes de asistencia, faltantes y encuestas. |
+| Offline | Encolar asistencias y encuestas; los CRUD offline quedan en Room (P-16). |
+
+> Los IDs canónicos (`RF-01`…`RF-46`) están en
+> [`REQUISITOS.md`](REQUISITOS.md); esta tabla es un resumen sin IDs para no
+> duplicar numeración.
 
 ### 10.2 Requerimientos no funcionales
 

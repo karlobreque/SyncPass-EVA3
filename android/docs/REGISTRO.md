@@ -3,6 +3,9 @@
 > **Para qué sirve:** tener en un solo lugar qué se hizo, cuándo, en qué archivos y cómo se verificó. Se lee la sesión más reciente y no hace falta buscar en todo el proyecto.
 > **Última actualización:** 2026-12-04 (Android `1.11.0`, backend compartido, fallback a Room y login solo Cognito).
 > **Regla:** cada sesión agrega una entrada al inicio. No se reescribe el historial. El detalle normativo vive en `CAMBIOS.md`; las métricas completas viven en `AVANCES.md`.
+>
+> **Nota:** las cifras de sesiones anteriores (por ejemplo 82 pruebas o
+> cobertura 82,6%) son históricas. El estado vigente es la sesión más reciente.
 
 ---
 

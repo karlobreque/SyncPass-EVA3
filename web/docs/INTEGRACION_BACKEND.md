@@ -5,8 +5,8 @@
 
 ## 1. Qué backend se usa
 
-El repositorio `SyncPass-Movil/backend` contiene una API Spring Boot que
-implementa exactamente el contrato que ya consume esta web:
+El backend vive en `android/backend/` del monorepositorio `SyncPass-EVA3` y es
+una API Spring Boot que implementa exactamente el contrato que consume esta web:
 
 - Base: `https://<host>/api`
 - Respuestas exitosas: `{ "data": ... }`
@@ -49,7 +49,7 @@ Para que Android y el backend tengan lo que necesitan se aplica una única
 migración **aditiva**:
 
 ```text
-SyncPass-Movil/backend/src/main/resources/db/migracion_eva3.sql
+android/backend/src/main/resources/db/migracion_eva3.sql
 ```
 
 Agrega columnas opcionales (`region`, `comuna`, auditoría, idempotencia) y las
@@ -67,7 +67,7 @@ tablas `proyecto_responsable` / `evento_responsable`. No borra ni recrea nada.
 
 ## 5. Verificación rápida
 
-Con el backend local (`cd SyncPass-Movil/backend && ./gradlew bootRun`):
+Con el backend local (`cd android/backend && ./gradlew bootRun`):
 
 ```bash
 curl http://localhost:8081/api/actuator/health
