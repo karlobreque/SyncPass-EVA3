@@ -1,4 +1,4 @@
-# Mapa del proyecto SyncPass-Movil
+# Mapa del proyecto Android (SyncPass-EVA3)
 
 > **Objetivo:** saber qué contiene cada archivo y si hay que modificarlo, sin releer todo el proyecto.
 > **Uso:** busca el archivo o la responsabilidad en las tablas y ve directo a la sección indicada.

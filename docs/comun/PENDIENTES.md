@@ -1,9 +1,9 @@
 # Pendientes del proyecto SyncPass EVA3
 
 > **Última actualización:** 2026-12-04.
-> **Estado:** `main` y `develop` en `v1.10.4`; web `1.10.0`, app Android
-> `1.11.0` (backend compartido + fallback a Room) y repositorio/documentación
-> `1.10.4`.
+> **Estado:** `main` y `develop` con Android `1.11.0` (backend compartido +
+> fallback a Room); web `1.10.0` y repositorio/documentación `1.10.4`. Último
+> tag: `v1.10.4`; el tag/AAB de `1.11.0` está pendiente (P-17).
 > **Leyenda:** 🔴 bloqueante para la rúbrica · 🟡 importante · ⚪ opcional.
 >
 > Este es el registro central. El detalle de cada evidencia vive en
@@ -49,7 +49,7 @@
 | ID | Prioridad | Pendiente | Criterio de cierre |
 | --- | --- | --- | --- |
 | P-14 | ⚪ | Mantener `main` y `develop` sincronizados después de cada release. | `git status` limpio y remoto al día. |
-| P-15 | ⚪ | Revisar el tag `v1.10.4` y crear `v1.10.5` cuando se cierren los bloqueantes. | Nuevo tag publicado. |
+| P-15 | ⚪ | Crear el tag `v1.11.0` cuando se cierre P-17 (AAB firmado) y mantener `main`/`develop` sincronizados. | Tag `v1.11.0` publicado. |
 
 ## 5. Checklist de cierre
 

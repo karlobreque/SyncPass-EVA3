@@ -57,12 +57,12 @@ git push origin main develop --tags
 
 | Elemento | Valor |
 | --- | --- |
-| Base estable | `main` en `v1.10.4` (app Android `1.10.2`, web `1.10.0`) |
-| Integración | `develop` |
-| Feature en curso | — (`develop` al día con `v1.10.4`) |
+| Base estable | `main` con app Android `1.11.0` (sin tag `v1.11.0` aún), web `1.10.0` y repo/docs `1.10.4` |
+| Integración | `develop` (mismos cambios de Android 1.11.0) |
+| Feature en curso | — (`main` y `develop` sincronizados) |
 | Respaldo | rama `respaldo/pre-login-mvvm` + tag `v1.9.0-pre-login` |
-| Release anterior | `v1.10.3` (dataset y flujo completo por rol) |
-| Release actual | `v1.10.4` (web `1.10.0`, evidencias y pendientes) |
+| Release anterior | `v1.10.4` (web `1.10.0`, evidencias y pendientes) |
+| Release actual | Android `1.11.0` en `main`/`develop`; tag y AAB pendientes (P-17) |
 
 ## 6. Recuperación si algo falla
 

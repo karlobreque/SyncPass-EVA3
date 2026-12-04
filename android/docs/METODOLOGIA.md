@@ -141,12 +141,16 @@ Resultado actual:
 
 - Pruebas instrumentadas de cámara y GPS.
 - Pruebas de integración con Supabase real.
-- Pruebas end-to-end de sincronización con backend disponible.
+- Pruebas E2E de la cola offline (asistencia/encuesta) contra backend real.
+  La prueba web → Android ya está registrada en
+  `docs/comun/evidencias/android-1.11.0/e2e-web-android.md`.
 - Pruebas de accesibilidad y tamaños de pantalla.
 
 ## 6. Uso de inteligencia artificial
 
 La IA se usó como **asistente de apoyo**, no como sustituto del criterio técnico.
+La auditoría central de controles y hallazgos está en
+[`docs/comun/USO_IA.md`](../../docs/comun/USO_IA.md).
 
 ### 6.1 Usos permitidos y aplicados
 
@@ -158,7 +162,7 @@ La IA se usó como **asistente de apoyo**, no como sustituto del criterio técni
 
 ### 6.2 Controles aplicados
 
-1. **Verificación contra el código real:** cada afirmación de la documentación se contrastó con archivos y versiones del proyecto.
+1. **Verificación contra el código real:** cada afirmación se contrasta con archivos y versiones del proyecto. En la revisión del 2026-12-04 se corrigieron cifras/versiones desalineadas y una dependencia incorrecta en el diagrama C3.
 2. **Compilación obligatoria:** ningún cambio se aceptó sin `assembleDebug`.
 3. **Pruebas ejecutables:** las propuestas de lógica se convirtieron en tests JUnit.
 4. **Datos ficticios:** no se incorporó información personal real.
@@ -167,10 +171,18 @@ La IA se usó como **asistente de apoyo**, no como sustituto del criterio técni
 
 ### 6.3 Evidencia de no alucinación
 
-- Las versiones documentadas provienen de `libs.versions.toml` y `app/build.gradle.kts`.
+- Las versiones documentadas provienen de `libs.versions.toml`, `app/build.gradle.kts` y `package.json`.
 - Los porcentajes de cobertura provienen del XML generado por JaCoCo.
 - Los estados de la rúbrica se contrastaron con el código y se marcaron honestamente como parciales/pendientes.
-- El backend Spring Boot sí está en `backend/`; no se documentó como verificado el origen EC2 porque no hay evidencia directa desde el repositorio. El API Gateway desplegado responde `401` sin token, lo que confirma que el endpoint está protegido.
+- La EC2 está documentada con capturas en `docs/comun/evidencias/` (instancia y
+  proceso `cursos-0.1-SNAPSHOT.jar`); el health del servicio desplegado sigue
+  pendiente (P-05). El API Gateway responde `401` sin token.
+- Las capturas y logs de la entrega se generaron desde el emulador/backend
+  local; no se inventaron evidencias ni se usaron datos personales reales.
+- Las secciones históricas de `archivo/AVANCES.md`, `REGISTRO.md` y las
+  entradas antiguas de `CAMBIOS.md` conservan cifras de su fecha. El estado
+  vigente está en `README.md`, `CAMBIOS.md` (sección 1.11.0) y
+  `docs/comun/PENDIENTES.md`.
 
 ## 7. Gestión de riesgos
 
@@ -187,8 +199,10 @@ La IA se usó como **asistente de apoyo**, no como sustituto del criterio técni
 
 ## 8. Control de versiones y reproducibilidad
 
-- El proyecto se mantiene en el directorio `SyncPass-Movil`.
-- El directorio actual **no está inicializado como repositorio Git**; se recomienda `git init`, un `.gitignore` para `local.properties`, `build/`, `.gradle/` y llaves, y commits atómicos por iteración.
+- El proyecto vive en el monorepositorio `SyncPass-EVA3`, con ramas `main`
+  (estable) y `develop` (integración), remoto `origin` y tags de release.
+- El control de versiones usa `.gitignore` para `local.properties`, `build/`,
+  `.gradle/`, llaves y credenciales; los commits son atómicos por iteración.
 - El build usa Gradle Wrapper y dependencias fijadas en `libs.versions.toml`.
 - Las credenciales se inyectan por `local.properties` o variables de entorno.
 

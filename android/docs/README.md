@@ -2,8 +2,8 @@
 
 Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculación con el medio, inscripción de beneficiarios, acreditación de asistencia mediante QR y validación de presencia por GPS.
 
-> **Estado del entregable:** MVP `1.10.2` con Login MVVM, AAB firmado, notificaciones locales de sincronización, backend Spring Boot (`../backend`) y web React en `../../web`.
-> **Versión actual:** app Android `1.10.2` (`versionCode 8`) · web `1.10.0` · repositorio/documentación `1.10.4` · rama `main` · tags `v1.10.2` (app) y `v1.10.4` (repo).
+> **Estado del entregable:** MVP `1.11.0` con Login MVVM, backend compartido con la web, fallback a Room, notificaciones locales de sincronización y web React en `../../web`.
+> **Versión actual:** app Android `1.11.0` (`versionCode 9`) · web `1.10.0` · repositorio/documentación `1.10.4` · ramas `main`/`develop` · último tag `v1.10.4`; el tag y AAB de `1.11.0` están pendientes (P-17).
 
 ---
 
@@ -21,7 +21,7 @@ Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculaci�
 | [METODOLOGIA.md](METODOLOGIA.md) | Forma de trabajo, Definition of Done, testing y uso de IA. |
 | [CAMBIOS.md](CAMBIOS.md) | Resumen de versiones y compatibilidad. |
 | [MAP.md](MAP.md) | **Mapa del proyecto:** archivo, responsabilidad y cuándo tocarlo. |
-| [users.md](users.md) | Cuentas ficticias y credenciales de demostración. |
+| [users.md](users.md) | Usuarios, dataset local de respaldo y login Cognito. |
 
 ### 1.2 Diseño y material compartido
 
@@ -32,6 +32,7 @@ Aplicación Android nativa en Kotlin para la gestión de proyectos de vinculaci�
 | [Guías del curso](../../docs/guias/README.md) | Transcripciones y estado de actividades de las guías. |
 | [PROBLEMATICA.md](../../docs/comun/PROBLEMATICA.md) | Contexto y problema compartido con la web. |
 | [RUBRICA_EVA3.md](../../docs/comun/RUBRICA_EVA3.md) | Rúbrica de la Prueba 3. |
+| [USO_IA.md](../../docs/comun/USO_IA.md) | Uso controlado de IA y auditoría documental. |
 | [Credenciales](../../docs/comun/README.md#credenciales) | Cuentas Cognito entregadas por canal privado (no versionadas). |
 
 ### 1.3 Archivo histórico
@@ -182,14 +183,14 @@ El detalle y el plan de cierre están en [ALCANCE.md](ALCANCE.md) y [archivo/AVA
 ## 7. Estructura del proyecto
 
 ```text
-SyncPass-Movil/
+android/
 ├── app/src/main/java/cl/kcorp/syncpass/
 │   ├── data/
 │   │   ├── auth/         # Cognito, JWT y sesión
 │   │   ├── local/        # Room: entidades, DAO, seed y mappers
 │   │   ├── location/     # GPS y validador Haversine puro
 │   │   ├── model/        # Modelos de dominio
-│   │   ├── remote/       # Retrofit, cliente y DataSource de Supabase
+│   │   ├── remote/       # API Spring, Supabase de respaldo y health check
 │   │   ├── repository/   # Implementación inyectable del repositorio
 │   │   └── sync/         # WorkManager y cola pendiente
 │   ├── di/               # Módulos Hilt: Room, red y repositorio

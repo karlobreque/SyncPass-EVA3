@@ -6,6 +6,10 @@
 > **Última revisión documental:** 2026-12-04 (Android `1.11.0` con fallback a Room).
 > **Registro rápido de sesiones:** [`REGISTRO.md`](REGISTRO.md).
 > **Objetivo del registro:** explicar qué cambió, por qué, qué archivos se vieron afectados y cómo impacta la compatibilidad.
+>
+> **Nota de lectura:** las secciones `1.10.x` y anteriores son históricas y
+> conservan las cifras/versiones de su fecha. El estado vigente es la sección
+> `1.11.0` y `../README.md`.
 
 ---
 
