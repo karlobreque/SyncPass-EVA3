@@ -1,7 +1,7 @@
 # Registro de trabajo
 
 > **Para qué sirve:** tener en un solo lugar qué se hizo, cuándo, en qué archivos y cómo se verificó. Se lee la sesión más reciente y no hace falta buscar en todo el proyecto.
-> **Última actualización:** 2026-12-03 (web `1.10.0`, evidencias de despliegue y repo/docs `1.10.4`).
+> **Última actualización:** 2026-12-04 (Android `1.11.0`, backend compartido, fallback a Room y login solo Cognito).
 > **Regla:** cada sesión agrega una entrada al inicio. No se reescribe el historial. El detalle normativo vive en `CAMBIOS.md`; las métricas completas viven en `AVANCES.md`.
 
 ---
@@ -13,6 +13,57 @@
 3. Si necesitas el detalle completo, abre el documento enlazado.
 4. Para continuar el trabajo, revisa **Pendientes**.
 5. Antes de tocar un archivo, confirma en `MAP.md` si es de trabajo o si no debe modificarse.
+
+---
+
+## Sesión 2026-12-04 — Android `1.11.0`: backend compartido y fallback a Room
+
+### Objetivo
+
+Alinear Android con el backend Spring Boot que consume la web y garantizar que,
+si la API no responde, la app siga operando con Room/SQLite. Además, dejar el
+login móvil solo con Cognito y retirar los accesos directos a perfiles.
+
+### Cambios
+
+- `SpringBackendDataSource` consume `/api/supabase/...` con el mismo contrato
+  que la web; `RemoteAvailability` comprueba `/api/actuator/health` (timeout
+  5 s, caché 10 s).
+- El repositorio cae a Room cuando el backend no responde y cachea los
+  responsables que vienen del remoto.
+- Las escrituras de usuarios/proyectos/eventos se guardan en Room si falla la
+  API; asistencias y encuestas siguen usando `pending_action`.
+- Dashboard muestra el aviso “Sin conexión · Room” (`remoteStatus`).
+- Login solo Cognito: se elimina `DemoAuth`, `DemoAuthTest` y la tarjeta
+  “Acceso rápido de demostración”. Los perfiles `@syncpass.cl` quedan como
+  respaldo local automático.
+- Build debug permite HTTP para `10.0.2.2`/`localhost`; release queda HTTPS.
+- Versión Android `1.11.0` (`versionCode 9`).
+
+### Archivos principales
+
+`DefaultSyncPassRepository.kt`, `SpringBackendDataSource.kt`,
+`RemoteAvailability.kt`, `SyncPassBackendApi.kt`, `RemoteStatus.kt`,
+`LoginScreen.kt`, `MainActivity.kt`, `DashboardScreen.kt`,
+`DashboardViewModel.kt`, `app/src/debug/AndroidManifest.xml` y documentación.
+
+### Verificación
+
+| Comando / evidencia | Resultado |
+| --- | --- |
+| `./gradlew :app:compileDebugKotlin` | ✅ |
+| `./gradlew :app:testDebugUnitTest` | ✅ 78 pruebas, 0 fallos |
+| `./gradlew :app:jacocoDebugUnitTestReport` | ✅ 82,4% instrucciones · 94,0% líneas |
+| Backend arriba | ✅ health 200 y lecturas `/api/supabase/...` 200 |
+| Backend detenido | ✅ Room + “Sin conexión · Room” |
+| Login móvil | ✅ solo Cognito, sin accesos directos |
+
+Evidencia: `docs/comun/evidencias/android-1.11.0/`.
+
+### Pendientes
+
+- [ ] Cola de sincronización para CRUD hechos offline (P-16).
+- [ ] Regenerar el AAB firmado de `1.11.0` (P-17).
 
 ---
 

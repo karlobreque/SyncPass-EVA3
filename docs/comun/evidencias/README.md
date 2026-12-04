@@ -36,4 +36,18 @@ redactado.
 | Archivo | Qué demuestra |
 | --- | --- |
 | `cobertura-web.png` | Vitest/V8: 93,9% sentencias y 96,05% líneas. |
-| `cobertura-android.png` | JaCoCo: 82% instrucciones y 94,1% líneas. |
+| `cobertura-android.png` | JaCoCo histórico (1.10.x): 82% instrucciones y 94,1% líneas. |
+
+## Android 1.11.0 — backend compartido y fallback a Room
+
+Carpeta: [`android-1.11.0/`](android-1.11.0/).
+
+| Archivo | Qué demuestra |
+| --- | --- |
+| `android-1.11.0/android-login.png` | Login solo Cognito, sin accesos rápidos. |
+| `android-1.11.0/android-online.png` | Dashboard con backend disponible. |
+| `android-1.11.0/android-offline.png` | Dashboard con “Sin conexión · Room”. |
+| `android-1.11.0/logs-online.txt` | Health y endpoints `/api/supabase/...` con 200. |
+| `android-1.11.0/logs-offline.txt` | Health falla y la sesión Cognito continúa con Room. |
+| `android-1.11.0/backend-health.json` | Health local en `UP`. |
+| `android-1.11.0/resultados-pruebas.txt` | 78 pruebas y cobertura JaCoCo vigente. |

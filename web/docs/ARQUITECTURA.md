@@ -176,7 +176,18 @@ Auth (OIDC) → useRole → Guards
 - El diseño se expresa con clases semánticas (`.app-card`, `.btn-primary`,
   `.pill-tabs`, `.app-input`) y variables CSS.
 
-## 6. Limitaciones actuales
+## 6. Alcance C4 y contrato compartido
+
+Se documentan **C1 (contexto)**, **C2 (contenedores)** y **C3 (componentes)**.
+No se usa C4 nivel 4 (diagrama de código) para no duplicar el detalle de
+`src/lib/syncpassApi.ts` y `MAP.md`; el contrato JSON se mantiene en
+`MODELO_DATOS.md`.
+
+El backend Spring Boot y sus endpoints `/api/supabase/...` son los mismos que
+consume Android. La web no tiene fallback offline: si la API no responde,
+muestra el error de red correspondiente.
+
+## 7. Limitaciones actuales
 
 - No hay E2E ni capturas responsive automatizadas.
 - No hay estado global ni caché (React Query/SWR).

@@ -1,9 +1,9 @@
 # Registro de cambios
 
 > **Formato:** basado en *Keep a Changelog* y versionado semántico adaptado a un entregable académico.
-> **Versión actual del MVP:** `1.10.2` — 2026-12-02.
+> **Versión actual del MVP:** `1.11.0` — 2026-12-04.
 > **Versión del repositorio/documentación:** `1.10.4` — 2026-12-03.
-> **Última revisión documental:** 2026-12-03 (web `1.10.0` y evidencias de despliegue).
+> **Última revisión documental:** 2026-12-04 (Android `1.11.0` con fallback a Room).
 > **Registro rápido de sesiones:** [`REGISTRO.md`](REGISTRO.md).
 > **Objetivo del registro:** explicar qué cambió, por qué, qué archivos se vieron afectados y cómo impacta la compatibilidad.
 
@@ -13,6 +13,7 @@
 
 | Versión | Fecha | Tipo | Resumen |
 | --- | --- | --- | --- |
+| `1.11.0` | 2026-12-04 | Menor | Android consume el backend de la web y cae a Room/SQLite si la API no responde. |
 | `1.10.4` | 2026-12-03 | Parche | Web `1.10.0` (ruteo, Atomic Design, pruebas) y evidencias EC2/API Gateway/Supabase. |
 | `1.10.3` | 2026-12-02 | Parche | Dataset demo ampliado y flujo completo por rol (21/21). |
 | `1.10.2` | 2026-12-02 | Parche | CORS del backend, seed de cuentas Cognito y alias local en Android. |
@@ -49,6 +50,43 @@
 > `master` se mantiene en `v2.0`; las versiones 3.x viven en ramas separadas para no alterar la entrega anterior.
 
 ---
+
+## 1.11.0 — 2026-12-04 (backend compartido y fallback a Room)
+
+### Agregado
+
+| Cambio | Archivos | Motivo |
+| --- | --- | --- |
+| Adaptador de la API Spring Boot | `data/remote/SpringBackendDataSource.kt`, `data/remote/SyncPassBackendApi.kt` | Android y web consumen los mismos endpoints `/api/supabase/...`. |
+| HTTP local solo en debug | `app/src/debug/AndroidManifest.xml` | Probar `http://10.0.2.2:8081` sin relajar la seguridad del release. |
+| Comprobación real del backend | `data/remote/RemoteAvailability.kt` | Detectar API caída aunque haya wifi/5G y evitar timeouts repetidos. |
+| Estado remoto observable | `domain/repository/RemoteStatus.kt`, `domain/repository/SyncPassRepository.kt` | Room pasa a ser la fuente cuando `OFFLINE`. |
+| Aviso en el dashboard | `ui/dashboard/DashboardScreen.kt`, `DashboardViewModel.kt` | Mostrar “Sin conexión · Room” durante el modo local. |
+| Fallback de escrituras | `data/repository/DefaultSyncPassRepository.kt` | Altas, ediciones y bajas se guardan en Room si la API no responde. |
+| Responsables remotos en Room | `DefaultSyncPassRepository.kt` | Cachear `docentes`/`voluntarios`/`responsables` que devuelve el backend. |
+| Login sin acceso rápido | `ui/login/LoginScreen.kt`, `MainActivity.kt` | Dejar solo el flujo Cognito; se elimina `DemoAuth` y su test. |
+
+### Verificación
+
+| Comando / evidencia | Resultado |
+| --- | --- |
+| `./gradlew :app:compileDebugKotlin` | ✅ Build correcto. |
+| `./gradlew :app:testDebugUnitTest` | ✅ 78 pruebas, 0 fallos. |
+| `./gradlew :app:jacocoDebugUnitTestReport` | ✅ 82,4% instrucciones · 94,0% líneas. |
+| Smoke test en emulador (API arriba) | ✅ `health` 200 y lecturas de usuarios, proyectos y eventos por HTTP. |
+| Backend detenido en emulador | ✅ Aviso “Sin conexión · Room” y datos del seed local visibles. |
+| Login móvil | ✅ Solo Cognito; sin bloque de acceso rápido. |
+| Perfiles demo `@syncpass.cl` | ✅ Se mantienen en Room y no se mezclan con usuarios del backend. |
+
+### Nota
+
+- La cola remota de sincronización sigue cubriendo asistencias y encuestas; los
+  CRUD de proyectos, eventos y usuarios quedan persistidos en Room mientras no
+  haya backend.
+- En este entorno de pruebas el emulador no enrutó `10.0.2.2` desde la app; la
+  verificación online se hizo con `adb reverse tcp:8081` y
+  `API_BASE_URL=http://127.0.0.1:8081`. El APK final quedó compilado con
+  `http://10.0.2.2:8081`.
 
 ## 1.10.4 — 2026-12-03 (web 1.10.0 y evidencias de despliegue)
 

@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import cl.kcorp.syncpass.data.auth.Role
 import cl.kcorp.syncpass.data.auth.UserSession
+import cl.kcorp.syncpass.domain.repository.RemoteStatus
 import cl.kcorp.syncpass.ui.components.BrandLockup
 import cl.kcorp.syncpass.ui.components.LiveClock
 import cl.kcorp.syncpass.ui.components.SyncStatusButton
@@ -137,6 +138,20 @@ fun DashboardScreen(
                                 .weight(1f)
                                 .padding(start = 4.dp),
                         )
+                        if (state.remoteStatus == RemoteStatus.OFFLINE) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.errorContainer,
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier.padding(end = 8.dp),
+                            ) {
+                                Text(
+                                    text = "Sin conexión · Room",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
                         LiveClock()
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))

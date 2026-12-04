@@ -1,0 +1,14 @@
+Android · resultados de pruebas unitarias
+Suites: 11
+Tests: 78
+Fallos: 0
+Errores: 0
+Omitidos: 0
+
+Cobertura JaCoCo (perímetro JVM declarado)
+INSTRUCTION: 4214/5116 = 82.4%
+BRANCH: 181/228 = 79.4%
+LINE: 820/872 = 94.0%
+COMPLEXITY: 213/325 = 65.5%
+METHOD: 146/211 = 69.2%
+CLASS: 25/29 = 86.2%
