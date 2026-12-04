@@ -44,6 +44,7 @@
 | `v1.10.1` | `main` | `1.10.0` | Credenciales y cuentas demo solo en local. |
 | `v1.10.2` | `main` | `1.10.2` | Datos locales con cuentas Cognito y CORS del backend. |
 | `v1.10.3` | `main` | `1.10.2` | Dataset demo ampliado y flujo E2E por rol. |
+| `v1.10.4` | `main` | `1.10.2` | Web `1.10.0` (ruteo, Atomic Design, pruebas) y evidencias de despliegue. |
 
 > `master` se mantiene en `v2.0`; las versiones 3.x viven en ramas separadas para no alterar la entrega anterior.
 

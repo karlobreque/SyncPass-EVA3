@@ -110,7 +110,7 @@ Están fuera de `android/` y `web/`, en la carpeta compartida `mockups/`:
 - `main`: versión estable del monorepositorio.
 - `feature/*`: trabajo por tema (Android, web o backend).
 - `release/*`: estabilización antes de etiquetar.
-- Tags: hitos entregables (`eva3-inicial`, `v1.9.0-pre-login`, `v1.9.0`, `v1.9.1`, `v1.10.2`, `v1.10.3`).
+- Tags: hitos entregables (`eva3-inicial`, `v1.9.0-pre-login`, `v1.9.0`, `v1.9.1`, `v1.10.2`, `v1.10.3`, `v1.10.4`).
 
 El detalle del flujo del monorepositorio está en `docs/GITFLOW.md`; el de la app
 en `android/docs/GITFLOW.md`.

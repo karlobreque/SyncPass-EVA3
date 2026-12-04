@@ -167,7 +167,7 @@ Dashboard y documentar 2–3 ADR.
 | Integraciones API Gateway → EC2 | ✅ `34.227.221.114:8080` |
 | Supabase (tablas/RLS) | ❌ 11 tablas con 0 filas; RLS desactivado |
 | Servicio en EC2 | 🟡 proceso activo (`cursos-0.1-SNAPSHOT.jar`, `:8080`); falta captura del health |
-| Gitflow | `main` en `v1.10.3`; app Android `1.10.2`; web `1.10.0`; repo/docs `1.10.4` |
+| Gitflow | `main` en `v1.10.4`; app Android `1.10.2`; web `1.10.0`; repo/docs `1.10.4` |
 
 > Para la defensa: poder explicar **por qué** se usó Cognito en vez de un
 > `/api/auth/login` propio, y **cómo** funciona la sincronización offline, vale

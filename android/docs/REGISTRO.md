@@ -16,6 +16,32 @@
 
 ---
 
+## Sesión 2026-12-03 — Release `v1.10.4`
+
+### Objetivo
+
+Publicar en `main` la web `1.10.0`, las evidencias de despliegue y el registro
+central de pendientes, para que los dos colaboradores puedan bajar la última
+versión desde el remoto.
+
+### Cambios
+
+- `main` y `develop` actualizados a `v1.10.4`; tag anotado `v1.10.4`.
+- `docs/comun/PENDIENTES.md` con bloqueantes, evidencia, pruebas, defensa y
+  release.
+- `README.md`, `CAMBIOS.md`, `GITFLOW.md` y `ESTADO_ACTIVIDADES.md`
+  sincronizados con la versión y el tag.
+
+### Verificación
+
+| Comando / evidencia | Resultado |
+| --- | --- |
+| `npm test` (web) | ✅ 35/35 |
+| `./gradlew :app:testDebugUnitTest` | ✅ 82 pruebas |
+| Push a `origin` | ✅ `main`, `develop` y tags |
+
+---
+
 ## Sesión 2026-12-03 — Web 1.10.0 y evidencias de despliegue
 
 ### Objetivo
