@@ -21,6 +21,7 @@ public class ProyectoService {
     private final UnidadVecinalRepository unidadRepo;
     private final AreaTematicaRepository areaRepo;
     private final ResponsableService responsableService;
+    private final BorradoService borradoService;
 
     public List<Proyecto> listar() {
         return proyectoRepo.findAll();
@@ -91,6 +92,8 @@ public class ProyectoService {
 
     @Transactional
     public void eliminar(Long id) {
-        proyectoRepo.deleteById(id);
+        // Cascada: el proyecto tiene eventos (y los eventos inscripciones), y las
+        // claves foraneas impedian el borrado directo (500).
+        borradoService.eliminarProyecto(id);
     }
 }
