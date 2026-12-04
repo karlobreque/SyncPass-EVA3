@@ -1,8 +1,8 @@
 # Pendientes del proyecto SyncPass EVA3
 
 > **Última actualización:** 2026-12-03.
-> **Estado:** web `1.10.0`, app Android `1.10.2`, repositorio/documentación
-> `1.10.4`. `develop` está 7 commits adelante de `origin/develop` (sin push).
+> **Estado:** `main` y `develop` en `v1.10.4`; web `1.10.0`, app Android
+> `1.10.2` y repositorio/documentación `1.10.4`.
 > **Leyenda:** 🔴 bloqueante para la rúbrica · 🟡 importante · ⚪ opcional.
 >
 > Este es el registro central. El detalle de cada evidencia vive en
@@ -45,9 +45,8 @@
 
 | ID | Prioridad | Pendiente | Criterio de cierre |
 | --- | --- | --- | --- |
-| P-14 | 🟡 | Revisar y commitear los cambios pendientes de `develop`; luego `push origin develop`. | `develop` al día con el remoto. |
-| P-15 | ⚪ | Crear tag `v1.10.4` cuando la evidencia de despliegue esté cerrada. | Tag publicado y `docs/GITFLOW.md` actualizado. |
-| P-16 | ⚪ | Actualizar `docs/GITFLOW.md` con el estado final de la release. | Tabla de estado coherente. |
+| P-14 | ⚪ | Mantener `main` y `develop` sincronizados después de cada release. | `git status` limpio y remoto al día. |
+| P-15 | ⚪ | Revisar el tag `v1.10.4` y crear `v1.10.5` cuando se cierren los bloqueantes. | Nuevo tag publicado. |
 
 ## 5. Checklist de cierre
 
@@ -59,7 +58,7 @@
 - [ ] Capturas de Supabase actualizadas (P-07).
 - [ ] Responsive web capturado (P-09).
 - [ ] Guion de defensa preparado (P-12).
-- [ ] `develop` pusheado y tag `v1.10.4` creado (P-14, P-15).
+- [x] `main`/`develop` en `v1.10.4` y tag publicado.
 
 ## 6. Ya cerrado
 
@@ -70,6 +69,8 @@
 | Instancia EC2 `i-075e326db78dd0985` y proceso `cursos-0.1-SNAPSHOT.jar` en `:8080` | ✅ |
 | API Gateway sin token responde `401` e integra a `34.227.221.114:8080` | ✅ |
 | Documentación sincronizada a `1.10.4` y rutas de mockups corregidas | ✅ |
+| Release `v1.10.4` en `main` y `develop`, con push a `origin` | ✅ |
+| Registro central de pendientes y evidencias | ✅ |
 
 ## 7. Cómo mantener este registro
 
