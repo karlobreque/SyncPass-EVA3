@@ -12,6 +12,8 @@
 | Lenguaje | TypeScript | `~7.0.2` | Tipos del contrato JSON y validación en compilación. |
 | Build/dev | Vite | `8.3.5` | Servidor de desarrollo y build de producción. |
 | Estilos | Tailwind CSS | `4.3.3` | Utilidades y tokens del tema. |
+| UI primitives | Radix Slot + CVA + `cn` | `1.5.0` / `0.7.1` | Botones, tarjetas y badges reutilizables. |
+| Ruteo | Wouter | `3.13.0` | Rutas profundas y guardas por sesión/rol. |
 | Tipografía | Montserrat | Google Fonts | Sistema visual compartido con los mockups. |
 | Autenticación | AWS Cognito + OIDC | `oidc-client-ts 3.5.0` / `react-oidc-context 3.3.1` | Login Hosted UI, tokens y sesión. |
 | API | `fetch` nativo | — | Cliente HTTP tipado en `src/lib/api.ts`. |
@@ -19,12 +21,15 @@
 | QR | `qrcode.react` | `4.2.0` | Pase QR del beneficiario y QR del evento. |
 | Lector QR | `html5-qrcode` | `2.3.8` | Escaneo desde el navegador (cuando aplica). |
 | Lint | Oxlint | `1.89.0` | Reglas de React/TypeScript. |
+| Testing | Vitest + Testing Library + jsdom | `5.1.2` / `16.3.3` | Pruebas de hooks, componentes, rutas y páginas. |
+| Cobertura | `@vitest/coverage-v8` | `5.1.2` | Reporte de cobertura con umbral mínimo de 30%. |
 
 ## 2. Decisiones técnicas
 
 | Decisión | Motivo |
 | --- | --- |
-| SPA sin router | El flujo es login → dashboard; el panel se elige por rol. No hay URLs profundas que mantener. |
+| Ruteo con Wouter | URLs profundas por rol y guardas reutilizables (`RequireAuth`, `RequireRole`) sin cargar un router pesado. |
+| Atomic Design | `ui` y `atoms` para primitivas, `molecules` para composiciones, `organisms` para paneles y `templates` para layouts. |
 | Sin gestor de estado global | El estado vive en cada panel con `useState`/`useEffect`; el token viene de `react-oidc-context`. |
 | Sin cliente Supabase en paneles | La fuente de datos es la API Spring Boot; así la web y Android comparten reglas y seguridad. |
 | Tailwind + variables CSS | Se usan tokens (`--brand`, `--surface`, etc.) para replicar el tema de Android y permitir modo oscuro. |
@@ -57,5 +62,7 @@ npm ci
 npm run dev
 npm run build
 npm run lint
+npm test
+npm run test:coverage
 npm run preview
 ```

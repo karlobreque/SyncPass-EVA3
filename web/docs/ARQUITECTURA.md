@@ -40,10 +40,11 @@ flowchart LR
 ```mermaid
 flowchart TB
     subgraph browser["Navegador"]
-        spa["SPA React<br/>Home + Dashboard"]
+        spa["App.tsx<br/>Wouter Router"]
         oidc["OIDC Provider<br/>react-oidc-context"]
+        guards["Guardas<br/>RequireAuth + RequireRole"]
         apiClient["apiFetch<br/>Bearer + JSON"]
-        panels["Paneles por rol"]
+        panels["Paneles por rol<br/>organisms"]
     end
 
     cognito["AWS Cognito"]
@@ -53,7 +54,8 @@ flowchart TB
 
     spa --> oidc
     oidc -->|Redirect + token| cognito
-    spa --> panels
+    spa --> guards
+    guards -->|sesión + rol válido| panels
     panels --> apiClient
     apiClient -->|HTTPS + Bearer| gateway
     gateway -->|Valida JWT| cognito
@@ -91,10 +93,10 @@ Panel → syncpassApi.ts → apiFetch → API Spring Boot → Supabase
 ```mermaid
 flowchart LR
     subgraph app["Aplicación"]
-        appRoot["App.tsx"]
+        appRoot["App.tsx + Wouter"]
+        guards["routing/<br/>RequireAuth + RequireRole"]
         home["pages/Home.tsx"]
         dash["pages/Dashboard.tsx"]
-        theme["useTheme + ThemeToggle"]
     end
 
     subgraph auth["Autenticación"]
@@ -104,11 +106,12 @@ flowchart LR
         jwt["utils/jwt.ts"]
     end
 
-    subgraph panels["Paneles"]
-        admin["AdminPanel"]
-        docente["DocentePanel"]
-        voluntario["VoluntarioPanel"]
-        beneficiario["BeneficiarioPanel"]
+    subgraph atomic["Atomic Design"]
+        ui["ui/<br/>Button · Card · Badge"]
+        atoms["atoms/<br/>Spinner · ThemeToggle"]
+        molecules["molecules/<br/>AppHeader · AuthCard"]
+        templates["templates/<br/>Auth · Dashboard"]
+        organisms["organisms/<br/>Paneles por rol"]
     end
 
     subgraph data["Datos"]
@@ -117,64 +120,66 @@ flowchart LR
         supabase["lib/supabase.ts (legacy)"]
     end
 
-    subgraph ui["UI"]
-        components["components/*"]
-        styles["index.css + Tailwind"]
-    end
-
-    appRoot --> home
-    appRoot --> theme
+    appRoot --> guards
+    guards --> home
+    guards --> dash
+    home --> templates
+    dash --> templates
+    templates --> molecules
+    molecules --> atoms
+    molecules --> ui
     home --> provider
-    home --> dash
+    dash --> organisms
     dash --> role
-    dash --> admin
-    dash --> docente
-    dash --> voluntario
-    dash --> beneficiario
-    admin --> contract
-    docente --> contract
-    voluntario --> contract
-    beneficiario --> contract
+    organisms --> contract
+    organisms --> ui
     contract --> api
     provider --> config
     role --> jwt
-    styles --> appRoot
 ```
 
 ## 4. Responsabilidades
 
 | Componente | Responsabilidad |
 | --- | --- |
-| `App.tsx` | Monta la app, el tema y el toggle claro/oscuro. |
-| `pages/Home.tsx` | Decide login vs dashboard; muestra la tarjeta de acceso. |
+| `auth/OidcProvider.tsx` | Context de autenticación (`AuthProvider` + `useAuth`) que comparten rutas, hooks y páginas. |
+| `App.tsx` | Monta `Router`, rutas protegidas y el toggle de tema. |
+| `routing/RequireAuth.tsx` | Redirige al login si no hay sesión válida. |
+| `routing/RequireRole.tsx` | Redirige a `/dashboard` si el rol no coincide. |
+| `pages/Home.tsx` | Muestra el login o redirige a `/dashboard` si ya hay sesión. |
 | `pages/Dashboard.tsx` | Header, nombre/rol y selección del panel. |
 | `hooks/useRole.ts` | Deriva el rol desde los grupos de Cognito. |
 | `utils/jwt.ts` | Decodifica claims sin validar la firma (la valida Cognito/API). |
 | `lib/api.ts` | URL base, `Authorization`, errores y `{data}`. |
 | `lib/syncpassApi.ts` | Contrato tipado con la API y funciones por recurso. |
-| `components/panels/*` | Estado local, formularios y acciones por rol. |
+| `components/organisms/*` | Paneles por rol: estado local, formularios y acciones. |
+| `components/ui/*` | Primitivas reutilizables: botón, tarjeta y badge. |
+| `components/atoms`, `molecules`, `templates` | Spinner, toggle, header, tarjeta de login y layouts. |
 | `hooks/useTheme.ts` | Tema claro/oscuro persistido en `localStorage`. |
 | `index.css` | Tokens del tema Android, componentes y responsive. |
 
 ## 5. Reglas de dependencia
 
 ```text
-Pages → Panels → syncpassApi → apiFetch
-                 ↘ types
-Auth (OIDC) → useRole → Dashboard
+App (Wouter) → RequireAuth/RequireRole → Pages → Templates → Organisms
+                                                       → Molecules → Atoms/UI
+Organisms → syncpassApi → apiFetch
+                       ↘ types
+Auth (OIDC) → useRole → Guards
 ```
 
 - Los paneles no llaman a `fetch` directamente.
 - Los paneles no importan Supabase.
 - El token solo se usa en `apiFetch`.
+- Las rutas privadas pasan siempre por `RequireAuth`; las rutas por rol, por
+  `RequireRole`.
 - El diseño se expresa con clases semánticas (`.app-card`, `.btn-primary`,
   `.pill-tabs`, `.app-input`) y variables CSS.
 
 ## 6. Limitaciones actuales
 
-- No hay router: no existen URLs profundas por panel.
+- No hay E2E ni capturas responsive automatizadas.
 - No hay estado global ni caché (React Query/SWR).
 - No es offline-first: la web requiere conexión.
-- No hay pruebas unitarias/E2E todavía.
 - El token se persiste en `localStorage` mediante `WebStorageStateStore`;
   para producción se recomienda `sessionStorage` o memoria + refresh silencioso.

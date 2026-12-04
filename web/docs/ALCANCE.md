@@ -19,6 +19,8 @@ la API Spring Boot como única fuente de verdad.
 | Encuestas | Registro y consulta por evento. |
 | Informes | Métricas de inscritos, asistencias, encuestas y satisfacción. |
 | Tema | Claro/oscuro persistente y diseño alineado a Android. |
+| Ruteo | Rutas profundas con Wouter y guardas por sesión/rol. |
+| Pruebas | Unitarias con Vitest + Testing Library y cobertura V8 ≥ 30%. |
 | Responsive | Uso en escritorio, tablet y móvil. |
 
 ## 3. Fuera de alcance
@@ -48,6 +50,7 @@ la API Spring Boot como única fuente de verdad.
 | RF-WEB-10 | Cambiar entre tema claro y oscuro. | ✅ |
 | RF-WEB-11 | Mantener el tema elegido entre sesiones. | ✅ |
 | RF-WEB-12 | Adaptar la interfaz a móvil, tablet y escritorio. | ✅ |
+| RF-WEB-13 | Proteger rutas por sesión y rol con Wouter. | ✅ |
 
 ## 5. Requerimientos no funcionales
 
@@ -58,6 +61,7 @@ la API Spring Boot como única fuente de verdad.
 | RNF-WEB-03 | Seguridad | Token solo en `apiFetch`; API responde 401/403. |
 | RNF-WEB-04 | Rendimiento | Build de Vite; se acepta warning de chunk > 500 kB por ahora. |
 | RNF-WEB-05 | Compatibilidad | Navegadores modernos con ES2022 y `fetch`. |
+| RNF-WEB-06 | Testing | Vitest + Testing Library con cobertura V8 ≥ 30% en el perímetro medido. |
 | RNF-WEB-06 | Mantenibilidad | Tipos en `syncpassApi.ts`; componentes por panel. |
 | RNF-WEB-07 | Consistencia visual | Tokens equivalentes a Android (`--brand`, `--bg`, `--surface`). |
 
