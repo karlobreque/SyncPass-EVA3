@@ -73,7 +73,7 @@
     font-weight: 600; cursor: pointer; white-space: nowrap;
   }
   .toggle button {
-    border: 0; background: transparent; padding: 8px 20px; border-radius: 9px;
+    border: 0; background: transparent; padding: 8px 14px; border-radius: 9px;
     font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
     transition: .18s;
   }
@@ -739,6 +739,27 @@
     .scanline { animation: none; top: 50%; }
     html { scroll-behavior: auto; }
   }
+  .estado { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .estado-impl { background: #e8f6ee; color: #15803d; }
+  .estado-parc { background: #fef3c7; color: #b45309; }
+  .estado-back { background: #eaf3fc; color: #2563a8; }
+  .mock-status { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .mock-code { font-size: 10px; line-height: 1.5; color: var(--muted); margin: 4px 0 0; }
+  .mock.filtered-out { display: none; }
+  .scrim { position: absolute; inset: 0; background: rgba(15,17,23,.45); z-index: 25; display: grid; place-items: center; padding: 20px; }
+  .dialog { background: #fff; color: var(--ink); border-radius: 16px; padding: 18px; width: 100%; box-shadow: 0 20px 40px -12px rgba(0,0,0,.35); }
+  .spin { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sub-head { font-size: 15px; margin: 0 0 12px; letter-spacing: -.01em; }
+  .tbl-wrap { overflow-x: auto; margin-bottom: 30px; }
+  .tbl { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 12px; }
+  .tbl th, .tbl td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl th { background: var(--bg); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .tbl code { font-size: 11px; }
+  .backlog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .backlog-card { background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .backlog-card h3 { font-size: 14px; margin: 10px 0 6px; }
+  .backlog-card p { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.5; }
   @page { size: A4; margin: 14mm; }
   @media print {
     body { background: #fff; }
@@ -808,6 +829,8 @@
       <div class="toggle" role="tablist" aria-label="Plataforma">
         <button class="active" data-view="android" role="tab" aria-selected="true">Android</button>
         <button data-view="web" role="tab" aria-selected="false">Web</button>
+        <button data-view="trazabilidad" role="tab" aria-selected="false">Trazabilidad</button>
+        <button data-view="backlog" role="tab" aria-selected="false">Backlog</button>
       </div>
       <button id="theme-toggle" class="theme-btn" type="button" aria-label="Cambiar tema">☾ Oscuro</button>
     </div>
@@ -816,7 +839,7 @@
 
 <main>
   <section class="hero">
-    <p class="eyebrow">EVA3 · Mockups v1.9.0</p>
+    <p class="eyebrow">EVA3 · Mockups · actualizado 2026-12-04</p>
     <h1>Mockups de la solución</h1>
     <p>Android concentra el trabajo en terreno: QR, validación GPS, encuesta y modo offline. La web React organiza la gestión docente y los informes de impacto. Ambas aplicaciones están implementadas y comparten backend y datos ficticios.</p>
     <div class="hero-tags">
@@ -827,7 +850,7 @@
       <span>Supabase / Cognito</span>
       <span>MVVM</span>
       <span>Material 3</span>
-      <span>v1.9.0 · 2026-12-02</span>
+      <span>Trazabilidad visual · 2026-12-04</span>
     </div>
   </section>
 
@@ -838,7 +861,7 @@
 
         <p>Flujo completo por rol: acceso, paneles, escáner QR con GPS, encuesta, informes y sincronización local.</p>
       </div>
-      <span class="count">22 pantallas</span>
+      <span class="count">26 pantallas · 24 implementadas · 2 parciales</span>
     </div>
 
     <div class="phone-grid">
@@ -1735,6 +1758,99 @@
           </div>
         </div>
       </figure>
+
+      <!-- A23 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">23</span>
+          <div><p class="mock-title">Dashboard · contenedor</p><p class="mock-note">Marca, rol, sincronización y pestañas según el perfil.</p></div>
+        </figcaption>
+        <div class="phone">
+          <div class="statusbar"><span>09:41</span><span class="sicons"><svg class="icon"><use href="#i-signal"/></svg><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span></div>
+          <div class="app">
+            <div class="appbar">
+              <div class="brand"><div class="brand-mark" style="width:30px;height:30px;font-size:13px">S</div><h3>SyncPass</h3></div>
+              <div style="display:flex;gap:6px;align-items:center"><span class="chip chip-blue">DOCENTE</span><span class="avatar sm brand">LM</span></div>
+            </div>
+            <div class="app-scroll">
+              <div class="banner-info"><svg class="icon"><use href="#i-check"/></svg><span>Modo local/demo activo: datos ficticios.</span></div>
+              <div class="section-label" style="margin-top:12px"><span>Sincronización</span><span class="tiny muted">Sin pendientes</span></div>
+              <div class="card"><p class="tiny muted" style="margin:0 0 10px">Sin registros pendientes.</p><button class="btn btn-primary btn-block"><svg class="icon"><use href="#i-sync"/></svg>Sincronizar ahora</button></div>
+              <div class="pill-tabs"><span class="on">Docente</span><span>Voluntario</span><span>Admin</span></div>
+              <div class="card"><p class="tiny muted" style="margin:0">Contenido del panel según el rol.</p></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- A24 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">24</span>
+          <div><p class="mock-title">Confirmación de eliminación</p><p class="mock-note">Diálogo antes de eliminar un evento.</p></div>
+        </figcaption>
+        <div class="phone">
+          <div class="statusbar"><span>09:41</span><span class="sicons"><svg class="icon"><use href="#i-signal"/></svg><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span></div>
+          <div class="app">
+            <div class="app-scroll">
+              <div class="pill-tabs"><span>Resumen</span><span class="on">Eventos</span><span>Informes</span></div>
+              <div class="card"><strong>Taller de Smartphone Básico</strong><p class="tiny muted" style="margin:2px 0 0">18 nov · Sala 101</p></div>
+              <div class="card"><strong>Trámites Digitales en Línea</strong><p class="tiny muted" style="margin:2px 0 0">20 nov · Sala 204</p></div>
+            </div>
+            <div class="scrim">
+              <div class="dialog">
+                <strong>¿Eliminar "Taller de Smartphone Básico"?</strong>
+                <div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-primary" style="flex:1">Eliminar</button><button class="btn btn-outline" style="flex:1">Cancelar</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- A25 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">25</span>
+          <div><p class="mock-title">Estados transversales</p><p class="mock-note">Carga, vacío, error y modo local en las listas.</p></div>
+        </figcaption>
+        <div class="phone">
+          <div class="statusbar"><span>09:41</span><span class="sicons"><svg class="icon"><use href="#i-signal"/></svg><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span></div>
+          <div class="app">
+            <div class="appbar"><h3>Estados</h3></div>
+            <div class="app-scroll">
+              <div class="section-label"><span>Carga</span></div>
+              <div class="card"><span class="spin"></span><span class="tiny">Cargando…</span></div>
+              <div class="section-label"><span>Vacío</span></div>
+              <div class="card"><p class="tiny muted" style="margin:0">No hay eventos disponibles.</p></div>
+              <div class="section-label"><span>Error</span></div>
+              <div class="banner-warn"><svg class="icon"><use href="#i-alert"/></svg><span>No se pudo cargar la lista.</span></div>
+              <div class="section-label"><span>Modo local</span></div>
+              <div class="banner-info"><svg class="icon"><use href="#i-check"/></svg><span>Modo local/demo activo: datos ficticios guardados en el dispositivo.</span></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- A26 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">26</span>
+          <div><p class="mock-title">Acceso · credenciales inválidas</p><p class="mock-note">Banner de error con el mensaje de Cognito.</p></div>
+        </figcaption>
+        <div class="phone">
+          <div class="statusbar"><span>09:41</span><span class="sicons"><svg class="icon"><use href="#i-signal"/></svg><svg class="icon"><use href="#i-wifi"/></svg><svg class="icon"><use href="#i-battery"/></svg></span></div>
+          <div class="app login-app">
+            <div class="login-wrap">
+              <div class="logo-lg">S</div>
+              <h2 class="brand-name">SYNCPASS</h2>
+              <div class="banner-warn"><svg class="icon"><use href="#i-alert"/></svg><span>Credenciales inválidas.</span></div>
+              <div class="field"><label>Correo institucional</label><div class="input">andres.morales@syncpass.cl</div></div>
+              <div class="field"><label>Contraseña</label><div class="input">••••••••</div></div>
+              <button class="btn btn-primary btn-block">Iniciar sesión</button>
+            </div>
+          </div>
+        </div>
+      </figure>
     </div>
   </section>
 
@@ -1744,7 +1860,7 @@
         <h2>Web · Gestión implementada</h2>
         <p>Implementada en la web React del monorepositorio (<code>web/</code>): login Cognito y paneles por rol. Estas pantallas son la referencia visual del frontend actual.</p>
       </div>
-      <span class="count">11 pantallas</span>
+      <span class="count">14 pantallas · 14 implementadas</span>
     </div>
 
     <div class="web-grid">
@@ -2283,6 +2399,93 @@
           </div></div>
         </div>
       </figure>
+
+      <!-- W12 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">12</span>
+          <div><p class="mock-title">Acceso denegado por rol</p><p class="mock-note">Un perfil que abre un panel de otro rol ve este aviso.</p></div>
+        </figcaption>
+        <div class="browser">
+          <div class="browser-top"><div class="bdots"><i></i><i></i><i></i></div><div class="burl">syncpass.duocuc.cl/admin</div><div style="width:54px"></div></div>
+          <div class="browser-body" style="display:grid;place-items:center">
+            <div class="wcard" style="max-width:420px;text-align:center">
+              <div class="logo-lg" style="width:44px;height:44px;font-size:18px">!</div>
+              <strong>No tienes acceso a este panel</strong>
+              <p class="tiny muted" style="margin:6px 0 14px">Tu rol no permite ver esta sección.</p>
+              <button class="btn btn-primary">Volver al inicio</button>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- W13 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">13</span>
+          <div><p class="mock-title">Verificando sesión</p><p class="mock-note">Estado de carga antes de mostrar el panel protegido.</p></div>
+        </figcaption>
+        <div class="browser">
+          <div class="browser-top"><div class="bdots"><i></i><i></i><i></i></div><div class="burl">syncpass.duocuc.cl/dashboard</div><div style="width:54px"></div></div>
+          <div class="browser-body" style="display:grid;place-items:center">
+            <div class="wcard" style="max-width:320px;text-align:center">
+              <span class="spin"></span><strong>Verificando sesión…</strong>
+              <div class="banner-warn" style="margin-top:14px"><svg class="icon"><use href="#i-alert"/></svg><span>No se pudo cargar la lista.</span></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- W14 -->
+      <figure class="mock">
+        <figcaption class="mock-head">
+          <span class="mock-num">14</span>
+          <div><p class="mock-title">Tema oscuro</p><p class="mock-note">Alternancia claro/oscuro persistente en la web.</p></div>
+        </figcaption>
+        <div class="browser">
+          <div class="browser-top"><div class="bdots"><i></i><i></i><i></i></div><div class="burl">syncpass.duocuc.cl/</div><div style="width:54px"></div></div>
+          <div class="browser-body" style="background:#12141a;color:#f4f5f8;display:grid;place-items:center">
+            <div class="wcard" style="max-width:360px;background:#1b1d25;border-color:#333743;color:#f4f5f8">
+              <strong>Panel docente</strong>
+              <p class="tiny" style="color:#a5aab8;margin:6px 0 14px">Los colores se ajustan al tema elegido.</p>
+              <button class="btn btn-outline">☀ Claro</button>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="trazabilidad" class="platform">
+    <div class="section-head">
+      <div>
+        <h2>Trazabilidad visual</h2>
+        <p>Cada vista enlaza con el archivo que la implementa y con su evidencia. La tabla se genera desde la misma lista de estados de cada plataforma.</p>
+      </div>
+      <span class="count">Android 26 · Web 14</span>
+    </div>
+    <h3 class="sub-head">Android (Kotlin / Compose)</h3>
+    <div id="traza-android"></div>
+    <h3 class="sub-head" style="margin-top:30px">Web (React)</h3>
+    <div id="traza-web"></div>
+  </section>
+
+  <section id="backlog" class="platform">
+    <div class="section-head">
+      <div>
+        <h2>Backlog y pendientes</h2>
+        <p>Lo que no forma parte del entregable actual. Ninguno de estos elementos se presenta como implementado.</p>
+      </div>
+      <span class="count">7 pendientes</span>
+    </div>
+    <div class="backlog-grid">
+      <div class="backlog-card"><span class="estado estado-back">Backlog</span><h3>Vista de mapas</h3><p>Elegir el recinto desde un mapa. Mejora futura según MOCKUPS.md.</p></div>
+      <div class="backlog-card"><span class="estado estado-back">Backlog</span><h3>Exportación de informes PDF / CSV</h3><p>El informe se guarda solo en la sesión. Fuera del MVP.</p></div>
+      <div class="backlog-card"><span class="estado estado-back">Backlog</span><h3>Notificaciones</h3><p>Requieren canal y permisos del dispositivo.</p></div>
+      <div class="backlog-card"><span class="estado estado-back">Backlog</span><h3>Mockups de alta fidelidad</h3><p>Los wireframes representan la UI implementada, no un diseño gráfico separado.</p></div>
+      <div class="backlog-card"><span class="estado estado-back">Backlog</span><h3>Capturas responsive 320 y 768 px</h3><p>Las reglas responsive existen; falta evidencia visual en esos anchos.</p></div>
+      <div class="backlog-card"><span class="estado estado-back">Backlog</span><h3>Captura del modo oscuro en Android</h3><p>El tema está implementado; falta la captura para el informe.</p></div>
+      <div class="backlog-card"><span class="estado estado-parc">Por confirmar</span><h3>Sincronización automática</h3><p>El mockup de sincronización la describe. La matriz solo confirma el envío manual.</p></div>
     </div>
   </section>
 </main>
@@ -2325,7 +2528,9 @@
     });
   });
 
-  activate(location.hash === '#web' ? 'web' : 'android', false);
+  const vistas = ['android', 'web', 'trazabilidad', 'backlog'];
+  const vistaInicial = location.hash.slice(1);
+  activate(vistas.includes(vistaInicial) ? vistaInicial : 'android', false);
 
   function seeded(seed) {
     let a = seed >>> 0;
@@ -2363,6 +2568,117 @@
       finder(0, 0) + finder(size - 7, 0) + finder(0, size - 7) +
       '</svg>';
   });
+
+  const ESTADOS = {
+    i: ['Implementado', 'estado-impl'],
+    p: ['Parcial', 'estado-parc'],
+    b: ['Backlog', 'estado-back']
+  };
+
+  const TRAZA = {
+    android: [
+      ['i', 'ui/login/LoginScreen.kt + LoginViewModel.kt', 'LoginViewModelTest; Cognito verificado'],
+      ['i', 'ui/panels/DocentePanel.kt → ResumenTab', 'Métricas locales y remotas'],
+      ['i', 'ui/panels/DocentePanel.kt → ProyectosTab', 'CRUD local y docentes N:M'],
+      ['i', 'ui/panels/DocentePanel.kt → EventosTab', 'CRUD, selector de proyecto y GPS'],
+      ['i', 'ui/components/UbicacionEventoDialog.kt', 'UbicacionEventoTest (22 casos)'],
+      ['p', 'ui/panels/DocentePanel.kt → InformesTab', 'Informe solo en sesión; exportación PDF/CSV pendiente'],
+      ['i', 'ui/panels/VoluntarioPanel.kt → EventosVoluntario', 'Manual'],
+      ['i', 'ui/panels/VoluntarioPanel.kt → InscritosVoluntario', 'Manual; muestra quién registró la asistencia'],
+      ['i', 'ui/scanner/QrScannerScreen.kt + GpsStatusCard', 'LocationValidatorTest'],
+      ['i', 'ui/scanner/QrScannerScreen.kt + GpsStatusCard', 'LocationValidatorTest (fuera de radio)'],
+      ['i', 'ui/panels/BeneficiarioPanel.kt → EventosTab', 'Inscripción local'],
+      ['i', 'ui/panels/BeneficiarioPanel.kt → QrTab', 'QR ZXing'],
+      ['i', 'ui/panels/BeneficiarioPanel.kt → EventosTab (encuesta)', 'Manual'],
+      ['i', 'ui/panels/AdminPanel.kt', 'AdminViewModelTest'],
+      ['i', 'ui/dashboard/DashboardViewModel.kt', 'Sincronización manual; cola local visible'],
+      ['i', 'ui/panels/DocentePanel.kt → EventoForm', 'Validaciones y pickers de fecha'],
+      ['i', 'ui/panels/DocentePanel.kt → QR del evento', 'QR ZXing'],
+      ['i', 'ui/panels/DocentePanel.kt → responsables', 'ResponsablesTest'],
+      ['i', 'ui/panels/BeneficiarioPanel.kt → InfoTab', 'Manual'],
+      ['i', 'ui/panels/VoluntarioPanel.kt → resultado del escaneo', 'LocationValidatorTest'],
+      ['i', 'ui/panels/AdminPanel.kt → catálogo de roles', 'CRUD local y API'],
+      ['i', 'ui/components/UbicacionEventoDialog.kt', 'UbicacionEventoTest'],
+      ['i', 'ui/dashboard/DashboardScreen.kt', 'DashboardViewModel; reloj en vivo'],
+      ['i', 'ConfirmDialog', 'Manual'],
+      ['i', 'ui/components/Common.kt (EmptyMessage / LoadingMessage)', 'Manual'],
+      ['p', 'ui/login/LoginScreen.kt', 'Credenciales inválidas y acceso demo; contraseña temporal y atributos faltantes por verificar']
+    ],
+    web: [
+      ['i', 'pages/Home.tsx + auth/', 'Home.test.tsx; AuthCard.test.tsx'],
+      ['i', 'components/organisms/DocentePanel.tsx', 'Métricas y proyectos'],
+      ['i', 'components/organisms/DocentePanel.tsx → proyectos', 'CRUD contra la API'],
+      ['i', 'components/organisms/DocentePanel.tsx → evento + QR', 'QR y asistencias'],
+      ['i', 'components/organisms/DocentePanel.tsx → informes', 'Encuestas y métricas'],
+      ['i', 'components/organisms/AdminPanel.tsx', 'CRUD de usuarios'],
+      ['i', 'components/organisms/AdminPanel.tsx → roles', 'Roles y permisos'],
+      ['i', 'components/organisms/VoluntarioPanel.tsx', 'Eventos asignados'],
+      ['i', 'components/organisms/VoluntarioPanel.tsx → asistencia', 'Registro de asistencia'],
+      ['i', 'components/organisms/BeneficiarioPanel.tsx', 'Inscripción y QR'],
+      ['i', 'components/organisms/BeneficiarioPanel.tsx → encuesta', 'Calificación y comentarios'],
+      ['i', 'routing/RequireRole.tsx', 'RequireRole.test.tsx'],
+      ['i', 'routing/RequireAuth.tsx + atoms/Spinner.tsx', 'RequireAuth.test.tsx'],
+      ['i', 'atoms/ThemeToggle.tsx + hooks/useTheme.ts', 'ThemeToggle.test.tsx; useTheme.test.tsx']
+    ]
+  };
+
+  function figurasDe(plataforma) {
+    return Array.from(document.querySelectorAll('#' + plataforma + ' .mock'));
+  }
+
+  Object.keys(TRAZA).forEach((plataforma) => {
+    figurasDe(plataforma).forEach((figura, idx) => {
+      const dato = TRAZA[plataforma][idx];
+      if (!dato) return;
+      const [estado, codigo, evidencia] = dato;
+      const [texto, clase] = ESTADOS[estado];
+      figura.dataset.estado = estado;
+      figura.querySelector('.mock-head > div').insertAdjacentHTML('beforeend',
+        '<div class="mock-status"><span class="estado ' + clase + '">' + texto + '</span></div>' +
+        '<p class="mock-code"><code>' + codigo + '</code><br>Evidencia: ' + evidencia + '</p>');
+    });
+  });
+
+  ['android', 'web'].forEach((plataforma) => {
+    const cabecera = document.querySelector('#' + plataforma + ' .section-head');
+    cabecera.insertAdjacentHTML('afterend',
+      '<div class="filter-tabs" data-scope="' + plataforma + '">' +
+      '<button class="active" data-filter="todos">Todos</button>' +
+      '<button data-filter="i">Implementado</button>' +
+      '<button data-filter="p">Parcial</button>' +
+      '<button data-filter="b">Backlog</button>' +
+      '</div>');
+  });
+
+  document.querySelectorAll('.filter-tabs').forEach((grupo) => {
+    const plataforma = grupo.dataset.scope;
+    const botones = grupo.querySelectorAll('button');
+    botones.forEach((boton) => {
+      boton.addEventListener('click', () => {
+        const filtro = boton.dataset.filter;
+        botones.forEach((b) => b.classList.toggle('active', b === boton));
+        figurasDe(plataforma).forEach((figura) => {
+          figura.classList.toggle('filtered-out', filtro !== 'todos' && figura.dataset.estado !== filtro);
+        });
+      });
+    });
+  });
+
+  function tablaTrazabilidad(plataforma, prefijo) {
+    const filas = figurasDe(plataforma).map((figura, idx) => {
+      const titulo = figura.querySelector('.mock-title').textContent;
+      const [estado, codigo, evidencia] = TRAZA[plataforma][idx];
+      const [texto, clase] = ESTADOS[estado];
+      return '<tr><td>' + prefijo + String(idx + 1).padStart(2, '0') + '</td><td>' + titulo +
+        '</td><td><code>' + codigo + '</code></td><td><span class="estado ' + clase + '">' + texto +
+        '</span></td><td>' + evidencia + '</td></tr>';
+    }).join('');
+    return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Vista</th><th>Archivo / composable</th><th>Estado</th><th>Evidencia</th></tr></thead><tbody>' +
+      filas + '</tbody></table></div>';
+  }
+
+  document.getElementById('traza-android').innerHTML = tablaTrazabilidad('android', 'A');
+  document.getElementById('traza-web').innerHTML = tablaTrazabilidad('web', 'W');
 </script>
 </body>
 </html>
