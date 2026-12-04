@@ -182,6 +182,18 @@ export async function deleteProyecto(token: string, id: number): Promise<boolean
   try { await apiFetch(`/supabase/proyectos/${id}`, token, { method: 'DELETE' }); return true } catch { return false }
 }
 
+// ---- Responsables disponibles ----
+
+/** Docentes que se pueden asignar como responsables. */
+export async function getDocentes(token: string): Promise<Responsable[]> {
+  return apiFetch<Responsable[]>('/supabase/docentes', token)
+}
+
+/** Voluntarios que se pueden asignar como responsables. */
+export async function getVoluntarios(token: string): Promise<Responsable[]> {
+  return apiFetch<Responsable[]>('/supabase/voluntarios', token)
+}
+
 // ---- Eventos ----
 export async function getEventos(token: string): Promise<Evento[]> {
   return apiFetch<Evento[]>('/supabase/eventos', token)

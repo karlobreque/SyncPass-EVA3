@@ -59,6 +59,12 @@ interface SyncPassDao {
     @Query("DELETE FROM proyecto_cache WHERE idCoordinador = :idCoordinador AND idProyecto NOT IN (:ids)")
     suspend fun deleteStaleProyectos(idCoordinador: Int, ids: List<Int>)
 
+    @Query("DELETE FROM proyecto_cache WHERE idProyecto NOT IN (:ids)")
+    suspend fun deleteStaleProyectosGlobal(ids: List<Int>)
+
+    @Query("SELECT * FROM proyecto_cache WHERE idCoordinador = :idCoordinador")
+    suspend fun proyectosPorCoordinador(idCoordinador: Int): List<ProyectoEntity>
+
     @Query("DELETE FROM proyecto_cache WHERE idProyecto = :idProyecto")
     suspend fun deleteProyecto(idProyecto: Int)
 
@@ -180,6 +186,9 @@ interface SyncPassDao {
 
     @Query("DELETE FROM evento_cache WHERE idEvento NOT IN (:ids)")
     suspend fun deleteStaleEventos(ids: List<Int>)
+
+    @Query("DELETE FROM evento_cache WHERE idProyecto = :idProyecto AND idEvento NOT IN (:ids)")
+    suspend fun deleteStaleEventosDeProyecto(idProyecto: Int, ids: List<Int>)
 
     @Query("DELETE FROM evento_cache WHERE idProyecto = :idProyecto")
     suspend fun clearEventosByProyecto(idProyecto: Int)
