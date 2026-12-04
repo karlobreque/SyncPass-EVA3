@@ -298,3 +298,137 @@ adb logcat -d | grep -E "actuator/health|/api/supabase/"
 > la verificación online usó `adb reverse tcp:8081 tcp:8081` y un build temporal
 > con `API_BASE_URL=http://127.0.0.1:8081`. El APK final quedó con
 > `http://10.0.2.2:8081`; para producción se usa HTTPS (EC2/API Gateway).
+
+## 9. Rotar la contraseña de la base de datos (Supabase) en la EC2
+
+### 9.1 Dónde vive la contraseña
+
+El backend Spring Boot se conecta a Supabase por JDBC con el perfil `supabase`
+(`application-supabase.yml`), que lee tres variables de entorno:
+
+| Variable | Dónde se define |
+| --- | --- |
+| `SUPABASE_DB_URL` | Cadena JDBC del host directo o del pooler. |
+| `SUPABASE_DB_USER` | `postgres` (o `postgres.<project-ref>` con el pooler). |
+| `SUPABASE_DB_PASSWORD` | **Contraseña de la base de datos.** |
+
+Mientras el proceso se levante a mano (`java -jar ...`), la contraseña solo
+existe en el entorno de ese proceso: se lee en `/proc/<PID>/environ`. Por eso
+**cambiarla en Supabase no basta**: el backend sigue usando la vieja hasta que
+se reinicie con la variable nueva.
+
+> La web y la app móvil no usan esta contraseña: la web habla con Supabase por
+> REST con la clave anónima (`SUPABASE_ANON_KEY` / `SUPABASE_PUBLISHABLE_KEY`,
+> protegida por RLS) y las dos apps pegan al backend por HTTP. Rotar la
+> contraseña de la base **no** obliga a tocar Vercel ni el APK.
+
+### 9.2 Orden correcto (Supabase primero, EC2 después)
+
+1. **Cambiar la contraseña en Supabase.**
+   - Consola: *Project Settings → Database → Database password → Reset*.
+   - O por SQL en el SQL Editor: `ALTER ROLE postgres WITH PASSWORD '<nueva>';`
+   - Si usas el pooler (Supavisor), la contraseña es la misma para la conexión
+     directa y la enrutada por el pooler.
+2. **Actualizar la EC2 y reiniciar el backend** (sección 9.3). Mientras no se
+   reinicie, el backend falla con `password authentication failed for user
+   "postgres"`.
+3. **Verificar** (sección 9.4).
+
+### 9.3 Actualizar la EC2
+
+Hay dos caminos según el estado del despliegue.
+
+**a) Con unidad systemd (recomendado, cierra P-06)**
+
+Instala la unidad una vez; la contraseña queda en un único archivo
+`/etc/syncpass/syncpass.env` (`600`, `root:root`), fuera del repositorio:
+
+```bash
+scp tools/instalar_unidad_syncpass.sh ec2-user@34.227.221.114:/tmp/
+ssh ec2-user@34.227.221.114 'sudo bash /tmp/instalar_unidad_syncpass.sh'
+```
+
+Después, cada rotación es:
+
+```bash
+scp tools/rotar_password_db.sh ec2-user@34.227.221.114:/tmp/
+ssh ec2-user@34.227.221.114 'sudo bash /tmp/rotar_password_db.sh'
+```
+
+El script pide la contraseña de forma oculta, hace copia de seguridad del
+archivo de entorno, reinicia el servicio y verifica el health. No imprime el
+secreto.
+
+**b) Sin systemd (proceso manual, como está hoy)**
+
+El mismo script detecta el proceso Java, lee su entorno, lo detiene y lo vuelve
+a levantar con la contraseña nueva:
+
+```bash
+ssh ec2-user@34.227.221.114 'sudo bash /tmp/rotar_password_db.sh'
+```
+
+Si el script no puede relanzar el proceso, el equivalente manual es:
+
+```bash
+# 1. Ver dónde está la configuración actual
+PID=$(pgrep -f '[j]ava .*\.jar' | head -n1)
+tr '\0' '\n' < /proc/$PID/environ | grep -E '^(SUPABASE_DB_|SPRING_PROFILES_ACTIVE|PORT)='
+
+# 2. Detener
+kill $PID
+
+# 3. Rearrancar con la contraseña nueva (mismo jar, mismo perfil)
+cd /ruta/del/jar
+export SPRING_PROFILES_ACTIVE=supabase
+export SUPABASE_DB_URL='jdbc:postgresql://<host>:5432/postgres?sslmode=require&stringtype=unspecified'
+export SUPABASE_DB_USER='postgres'
+export SUPABASE_DB_PASSWORD='<nueva>'
+setsid nohup java -jar cursos-0.1-SNAPSHOT.jar >> /var/log/syncpass-api.log 2>&1 < /dev/null &
+```
+
+### 9.4 Verificar
+
+```bash
+# Health del backend (puerto 8080 según la integración del gateway)
+curl -s http://localhost:8080/api/health
+
+# Que no queden fallos de autenticación
+journalctl -u syncpass-api --since "-5 min" | grep -i "password authentication failed"
+grep -i "password authentication failed" /var/log/syncpass-api.log
+
+# Lectura real de datos con la contraseña nueva
+PGPASSWORD='<nueva>' psql "postgresql://postgres@<host>:5432/postgres?sslmode=require" \
+  -c "select count(*) from usuario;"
+```
+
+Health `UP` + cero `password authentication failed` + la consulta con la
+contraseña nueva devolviendo filas = rotación completa.
+
+Evidencia sugerida: `docs/comun/evidencias/ec2-rotacion-password.png`
+(health) y `docs/comun/evidencias/supabase-conteos.txt` (conteos).
+
+---
+
+## 10. Nota (2026-12-04): cambio de instancia EC2
+
+La instancia referenciada en las secciones anteriores (`34.227.221.114`,
+verificada el 2026-12-03) fue reemplazada. La instancia vigente es:
+
+| Dato | Valor |
+| --- | --- |
+| DNS público | `ec2-100-54-238-151.compute-1.amazonaws.com` |
+| Usuario | `ec2-user` |
+| Servicio | `syncpass-api.service` (`active`, `enabled`) |
+| Jar | `/home/ec2-user/cursos-0.0.1-SNAPSHOT.jar` (`sha256 a0ab0d59…`) |
+| Puerto local | `8080` |
+
+En el primer intento de despliegue el jar subido era un build viejo (sin
+`ResponsableController`) y había un `java -jar` manual ocupando el puerto 8080,
+por lo que systemd fallaba con `Port 8080 was already in use` y seguía
+respondiendo el código anterior. Se corrigió subiendo el jar correcto,
+deteniendo el proceso manual y reiniciando el servicio.
+
+Procedimiento recomendado en `tools/desplegar_backend.sh` (compara el hash,
+hace backup, reinicia y espera `health`).
+

@@ -129,9 +129,41 @@ Verificación contra la base real con el jar nuevo:
 ## 6. Estado de despliegue
 
 - Web: desplegada en `https://syncpasscl.vercel.app` (producción).
-- Backend: el jar con estos cambios está compilado y verificado, **pendiente de
-  subir a la EC2**. Instrucciones en `_despliegue-backend/LEEME.md` (fuera del
-  repo).
-- Mientras no se despliegue: la web degrada con gracia para listar personas, pero
-  `region`/`comuna` y la edición de responsables seguirán fallando en el
-  backend desplegado.
+- Backend: **desplegado y verificado el 2026-12-04** en la instancia
+  `ec2-100-54-238-151.compute-1.amazonaws.com`, servicio `syncpass-api`
+  (`active`, `enabled`), jar `sha256 a0ab0d59…`.
+
+Verificación por el API Gateway con token de Cognito:
+
+```text
+GET /api/supabase/docentes            -> 200  [Karl, Docente2]
+GET /api/supabase/voluntarios         -> 200  [Voluntario]
+PUT /api/supabase/proyectos/45        -> 200  docentes: docente@duocuc.cl, docente2@duocuc.cl
+POST /api/supabase/eventos            -> 200  region=Ñuble comuna=Chillán
+DELETE /api/supabase/proyectos/45     -> 200  (cascada)
+```
+
+Y desde la UI de Vercel contra ese backend: crear proyecto #47 y evento #46 con
+responsables y región/comuna, editar responsables del proyecto y la ubicación
+del evento (`PUT … -> 200`), y ver en Android
+`Ubicación: Santiago, Metropolitana de Santiago` y los responsables. Al borrar
+el proyecto en el backend, el móvil dejó de mostrarlo.
+
+### 6.1 Incidente del primer despliegue (resuelto)
+
+El primer intento no surtió efecto por dos motivos que conviene recordar:
+
+1. **Se subió un jar viejo.** El archivo en la instancia no contenía
+   `ResponsableController` (`unzip -l … | grep -c ResponsableController` → 0) y
+   su `sha256` no coincidía con el compilado. Conviene comparar el hash al subir.
+2. **Un `java -jar` manual ocupaba el puerto 8080** desde antes de reemplazar el
+   jar, así que el servicio systemd fallaba con `Port 8080 was already in use`
+   y el proceso viejo seguía respondiendo.
+
+Se corrigió subiendo el jar correcto, deteniendo el proceso manual y
+reiniciando `syncpass-api`. El script `tools/desplegar_backend.sh` deja el
+procedimiento con verificación de hash y de health.
+
+> La instancia anterior (`ec2-100-56-227-171`) fue reemplazada; el DNS público
+> actual es `ec2-100-54-238-151.compute-1.amazonaws.com`.
+
