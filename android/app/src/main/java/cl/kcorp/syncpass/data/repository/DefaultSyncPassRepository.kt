@@ -218,6 +218,70 @@ class DefaultSyncPassRepository @Inject constructor(
         dao.upsertProyectos(listOf(item.toEntity()))
     }
 
+    /**
+     * Sincroniza la cache de proyectos con la respuesta del backend.
+     *
+     * Antes solo se hacia "upsert": lo que el backend ya no devolvia (un
+     * proyecto eliminado desde la web o desde otro dispositivo) se quedaba en
+     * Room y el movil lo seguia mostrando. Ahora se borra de la cache, junto
+     * con sus eventos y responsables.
+     *
+     * @param idCoordinador si se indica, solo se purgan los proyectos de ese
+     *        coordinador (el docente puede ser responsable de proyectos de
+     *        otras personas y esos se conservan).
+     */
+    private suspend fun sincronizarProyectosLocales(idCoordinador: Int?, idsRemotos: List<Int>) {
+        val d = dao
+        // Una lista vacia en "NOT IN" no es valido en SQL: se usa un id
+        // imposible para que no borre nada por error.
+        val ids = idsRemotos.ifEmpty { listOf(-1) }
+        val cacheados = if (idCoordinador != null) {
+            d.proyectosPorCoordinador(idCoordinador)
+        } else {
+            d.proyectos()
+        }
+        val aBorrar = cacheados.map { it.idProyecto }.filter { it !in ids }
+        for (id in aBorrar) {
+            d.clearEventosByProyecto(id)
+            d.clearResponsablesEventosByProyecto(id)
+            d.clearHistorialEventosByProyecto(id)
+            d.clearResponsables(TipoEntidadResponsable.PROYECTO, id)
+            d.clearHistorialResponsables(TipoEntidadResponsable.PROYECTO, id)
+        }
+        if (aBorrar.isEmpty()) return
+        if (idCoordinador != null) {
+            d.deleteStaleProyectos(idCoordinador, ids)
+        } else {
+            d.deleteStaleProyectosGlobal(ids)
+        }
+    }
+
+    /** Igual que [sincronizarProyectosLocales] pero para los eventos. */
+    private suspend fun sincronizarEventosLocales(idsRemotos: List<Int>) {
+        val d = dao
+        val ids = idsRemotos.ifEmpty { listOf(-1) }
+        val aBorrar = d.eventos().map { it.idEvento }.filter { it !in ids }
+        for (id in aBorrar) {
+            d.clearResponsables(TipoEntidadResponsable.EVENTO, id)
+            d.clearHistorialResponsables(TipoEntidadResponsable.EVENTO, id)
+        }
+        if (aBorrar.isEmpty()) return
+        d.deleteStaleEventos(ids)
+    }
+
+    /** Purga los eventos de un proyecto que el backend ya no devuelve. */
+    private suspend fun sincronizarEventosDeProyectoLocales(idProyecto: Int, idsRemotos: List<Int>) {
+        val d = dao
+        val ids = idsRemotos.ifEmpty { listOf(-1) }
+        val aBorrar = d.eventosByProyecto(idProyecto)?.map { it.idEvento }?.filter { it !in ids } ?: emptyList()
+        for (id in aBorrar) {
+            d.clearResponsables(TipoEntidadResponsable.EVENTO, id)
+            d.clearHistorialResponsables(TipoEntidadResponsable.EVENTO, id)
+        }
+        if (aBorrar.isEmpty()) return
+        d.deleteStaleEventosDeProyecto(idProyecto, ids)
+    }
+
     /** Adjunta docentes y voluntarios a cargo desde la tabla local de responsables. */
     private suspend fun withResponsables(proyectos: List<Proyecto>): List<Proyecto> {
         val d = dao
@@ -824,6 +888,7 @@ class DefaultSyncPassRepository @Inject constructor(
                 cacheProyecto(it)
                 cacheResponsablesProyecto(it.idProyecto, it)
             }
+            sincronizarProyectosLocales(null, items.map { it.idProyecto })
             withResponsables(items)
         }.getOrElse { error ->
             error.registrarCaidaRemota()
@@ -849,7 +914,12 @@ class DefaultSyncPassRepository @Inject constructor(
                 cacheProyecto(it)
                 cacheResponsablesProyecto(it.idProyecto, it)
             }
-            withResponsables((items + cached).distinctBy { it.idProyecto })
+            // Lo que el backend ya no devuelve (por ejemplo, un proyecto
+            // eliminado desde la web) se quita de la cache para que no siga
+            // apareciendo en el dispositivo.
+            sincronizarProyectosLocales(idUsuario, items.map { it.idProyecto })
+            val cacheados = dao.proyectosVisiblesParaDocente(idUsuario)?.map { it.toModel() } ?: emptyList()
+            withResponsables((items + cacheados).distinctBy { it.idProyecto })
         }.getOrElse { error ->
             error.registrarCaidaRemota()
             withResponsables(cached)
@@ -1161,6 +1231,7 @@ class DefaultSyncPassRepository @Inject constructor(
             val items = parseList(data, Evento::class.java)
             cacheEventos(items)
             items.forEach { cacheResponsablesEvento(it.idEvento, it) }
+            sincronizarEventosLocales(items.map { it.idEvento })
             withResponsablesEventos(items)
         }.getOrElse { error ->
             error.registrarCaidaRemota()
@@ -1182,6 +1253,7 @@ class DefaultSyncPassRepository @Inject constructor(
             val items = parseList(data, Evento::class.java)
             cacheEventosByProyecto(idProyecto, items)
             items.forEach { cacheResponsablesEvento(it.idEvento, it) }
+            sincronizarEventosDeProyectoLocales(idProyecto, items.map { it.idEvento })
             withResponsablesEventos(items)
         }.getOrElse { error ->
             error.registrarCaidaRemota()
