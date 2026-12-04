@@ -10,6 +10,7 @@
 | [SEGURIDAD.md](SEGURIDAD.md) | Cognito, tokens, autorización y hallazgos. |
 | [PRUEBAS.md](PRUEBAS.md) | Build, autenticación real, contrato API y responsive. |
 | [INTEGRACION_BACKEND.md](INTEGRACION_BACKEND.md) | API Spring Boot compartida y despliegue. |
+| [DESPLIEGUE-VERCEL.md](DESPLIEGUE-VERCEL.md) | Publicación en Vercel: ajustes, variables, Cognito y verificación. |
 | [CAMBIOS.md](CAMBIOS.md) | Historial de cambios de la web. |
 
 ## Enlaces del monorepositorio
