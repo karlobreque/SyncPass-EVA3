@@ -129,3 +129,38 @@ que además exige el token de Cognito (la app lo envía).
 | El backend corre con `nohup`, sin unidad systemd → no vuelve solo tras un reinicio de la instancia | `android/backend-cursos/DESPLIEGUE_EC2.md` y `tools/instalar_unidad_syncpass.sh` |
 | Conviene un único backend (hoy conviven `android/backend/` y `android/backend-cursos/`) | este repo |
 | La app Android en modo local usa `10.0.2.2`, que en este emulador (API 37 + netsim) no enruta | `android/local.properties` |
+
+---
+
+## 7. Ronda 2: formulario equivalente y edición de responsables (misma fecha)
+
+**Pedido:** que el formulario de eventos de la web pida lo mismo que el móvil y
+que lo borrado desaparezca del móvil.
+
+| Cambio | Dónde |
+| --- | --- |
+| Docentes y voluntarios a cargo, región, comuna, dirección y radio al crear **y al editar** | `web/src/components/organisms/DocentePanel.tsx`, `web/src/components/molecules/ResponsablesMultiSelect.tsx` |
+| Catálogo cerrado de Chile copiado del móvil (16 regiones, 345 comunas, 0 diferencias) | `web/src/lib/ubicacionesChile.ts` |
+| Respaldo para listar personas si el backend aún no expone `/docentes` y `/voluntarios` | `web/src/lib/syncpassApi.ts` |
+| Purga de la caché de Android para que lo borrado desaparezca | `DefaultSyncPassRepository.kt`, `SyncPassDao.kt` |
+| `GET /api/supabase/docentes` y `/voluntarios`; `region`/`comuna` en `Evento`; fix del 500 al editar responsables | `fs2-api-main` y `android/backend-cursos/` |
+| Aviso en pantalla si crear o guardar falla | `web/src/components/organisms/DocentePanel.tsx` |
+
+**Verificación:**
+
+- Crear proyecto y evento desde la UI de Vercel con docente + voluntario:
+  responsables persistidos (`docentes: [docente@duocuc.cl]`, `voluntarios: [voluntario@duocuc.cl]`).
+- Editar responsables de un proyecto y región/comuna de un evento desde la UI:
+  `PUT /api/supabase/proyectos/42 -> 200` y `PUT /api/supabase/eventos/39 -> 200`, con los cambios persistidos.
+- Crear proyecto → aparece en Android → borrar → desaparece de Android.
+- `tsc --noEmit` sin errores y **35/35** tests de la web.
+
+Detalle en [`evidencias/vercel-web/formulario-y-edicion-2026-12-04.md`](evidencias/vercel-web/formulario-y-edicion-2026-12-04.md).
+
+**PRs:** #28 y #30 → `develop`; #29 y #31 → `main`.
+
+**Pendiente:** subir a la EC2 el jar nuevo (`_despliegue-backend/LEEME.md`).
+Hasta entonces el backend desplegado no expone `/docentes` ni `/voluntarios`
+(la web lo suple filtrando usuarios) y sigue fallando la edición de responsables
+(500 por `orphanRemoval`).
+
