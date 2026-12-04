@@ -11,8 +11,9 @@
 | Archivo | Qué demuestra |
 | --- | --- |
 | `android-login.png` | Login móvil solo con Cognito; ya no muestra el bloque de acceso rápido. |
-| `android-online.png` | Dashboard con backend disponible y sin el aviso “Sin conexión · Room”. |
+| `android-online.png` | Dashboard con backend disponible, 3 proyectos y el proyecto `ProjectBeta1` creado desde la web. |
 | `android-offline.png` | Dashboard con la API no alcanzable: aviso “Sin conexión · Room” y datos del seed local. |
+| `cross-check-web-android.txt` | Proyectos del backend y logs Android que confirman la lectura compartida. |
 | `logs-online.txt` | Peticiones reales al health y a `/api/supabase/...` con respuestas 200. |
 | `logs-offline.txt` | Fallo de health (`SocketException`) y login Cognito que continúa con Room. |
 | `backend-health.json` | Respuesta `{"status":"UP"}` de `/api/actuator/health`. |
@@ -42,6 +43,7 @@ adb logcat -d | grep -E "actuator/health|/api/supabase/"
 | --- | --- |
 | Health del backend | ✅ `200` / `UP` |
 | Lecturas online | ✅ usuarios, proyectos y eventos por HTTP |
+| Web → Android | ✅ `ProjectBeta1` y `eventobeta1` visibles en el panel Docente |
 | API no alcanzable / backend detenido | ✅ la app sigue con Room |
 | Aviso offline | ✅ “Sin conexión · Room” |
 | Login | ✅ solo Cognito, sin accesos directos |

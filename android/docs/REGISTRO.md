@@ -33,6 +33,9 @@ login móvil solo con Cognito y retirar los accesos directos a perfiles.
   responsables que vienen del remoto.
 - Las escrituras de usuarios/proyectos/eventos se guardan en Room si falla la
   API; asistencias y encuestas siguen usando `pending_action`.
+- Corregido `SpringBackendDataSource.mapObjects`: iteraba el `JsonArray` nuevo
+  (vacío) y descartaba proyectos/eventos/usuarios del backend. Ahora las
+  respuestas remotas se cachean y se muestran en Android.
 - Dashboard muestra el aviso “Sin conexión · Room” (`remoteStatus`).
 - Login solo Cognito: se elimina `DemoAuth`, `DemoAuthTest` y la tarjeta
   “Acceso rápido de demostración”. Los perfiles `@syncpass.cl` quedan como
@@ -57,6 +60,7 @@ login móvil solo con Cognito y retirar los accesos directos a perfiles.
 | Backend arriba | ✅ health 200 y lecturas `/api/supabase/...` 200 |
 | Backend detenido | ✅ Room + “Sin conexión · Room” |
 | Login móvil | ✅ solo Cognito, sin accesos directos |
+| Web → Android | ✅ `ProjectBeta1` y `eventobeta1` creados en web visibles en Android |
 
 Evidencia: `docs/comun/evidencias/android-1.11.0/`.
 

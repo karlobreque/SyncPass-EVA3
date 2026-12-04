@@ -281,8 +281,11 @@ class SpringBackendDataSource @Inject constructor(
     private fun JsonArray.objects(): List<JsonObject> =
         mapNotNull { it as? JsonObject }
 
-    private fun JsonArray.mapObjects(transform: (JsonElement) -> JsonElement): JsonArray =
-        JsonArray().apply { forEach { add(transform(it)) } }
+    private fun JsonArray.mapObjects(transform: (JsonElement) -> JsonElement): JsonArray {
+        val resultado = JsonArray()
+        forEach { elemento -> resultado.add(transform(elemento)) }
+        return resultado
+    }
 
     private fun eqFilter(query: String, name: String): String? =
         query.split("&")
