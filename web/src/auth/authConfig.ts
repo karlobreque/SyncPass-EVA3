@@ -28,5 +28,4 @@ export const authConfig = {
   },
 }
 
-console.log('Cognito config:', { client_id: clientId, redirect_uri: redirectUri, domain: cognitoDomain })
 
