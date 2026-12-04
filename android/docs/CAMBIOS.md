@@ -65,6 +65,7 @@
 | Fallback de escrituras | `data/repository/DefaultSyncPassRepository.kt` | Altas, ediciones y bajas se guardan en Room si la API no responde. |
 | Responsables remotos en Room | `DefaultSyncPassRepository.kt` | Cachear `docentes`/`voluntarios`/`responsables` que devuelve el backend. |
 | Login sin acceso rápido | `ui/login/LoginScreen.kt`, `MainActivity.kt` | Dejar solo el flujo Cognito; se elimina `DemoAuth` y su test. |
+| Corregido: respuestas remotas vacías | `data/remote/SpringBackendDataSource.kt` | `mapObjects` iteraba el `JsonArray` nuevo (vacío) y descartaba proyectos/eventos/usuarios remotos. |
 
 ### Verificación
 
@@ -76,6 +77,7 @@
 | Smoke test en emulador (API arriba) | ✅ `health` 200 y lecturas de usuarios, proyectos y eventos por HTTP. |
 | Backend detenido en emulador | ✅ Aviso “Sin conexión · Room” y datos del seed local visibles. |
 | Login móvil | ✅ Solo Cognito; sin bloque de acceso rápido. |
+| Proyecto creado desde la web | ✅ Visible en Android (`ProjectBeta1` + `eventobeta1`). |
 | Perfiles demo `@syncpass.cl` | ✅ Se mantienen en Room y no se mezclan con usuarios del backend. |
 
 ### Nota
