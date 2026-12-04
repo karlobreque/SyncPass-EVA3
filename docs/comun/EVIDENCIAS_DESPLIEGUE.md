@@ -202,7 +202,7 @@ Agregar una tabla al final de `android/docs/ALCANCE.md` o crear
 | RLS Supabase | `supabase-rls-1.png` … `-3.png` | 2026-12-03 | ❌ RLS desactivado |
 | Backend + Supabase | `backend-supabase.json` | AAAA-MM-DD | ✅ consulta autenticada |
 | Cobertura web | `cobertura-web.png` | 2026-12-03 | ✅ 93,9% sentencias · 96,05% líneas |
-| Cobertura Android | `cobertura-android.png` | 2026-12-03 | ✅ 82% instrucciones · 94,1% líneas |
+| Cobertura Android (histórico 1.10.x) | `cobertura-android.png` | 2026-12-03 | ✅ 82% instrucciones · 94,1% líneas |
 
 Con eso se puede cambiar el estado de `ALCANCE.md` de
 “Implementado / servicio por confirmar” a “Implementado y verificado”. Hoy la
@@ -218,6 +218,7 @@ conteos de Supabase.
 - [ ] Supabase tiene las tablas y datos.
 - [ ] RLS está activo en todas las tablas.
 - [ ] El backend arranca con perfil `supabase` y consulta datos reales.
+- [x] Android usa el mismo backend y cae a Room si la API no responde. Evidencia: [`evidencias/android-1.11.0/`](evidencias/android-1.11.0/).
 - [x] Las capturas no exponen secretos.
 
 ## 7. Estado actual de las evidencias
@@ -233,7 +234,7 @@ conteos de Supabase.
 | RLS Supabase | ❌ Desactivado en las 11 tablas (`RLS DISABLED`) | `supabase-rls-1.png`, `supabase-rls-2.png`, `supabase-rls-3.png` |
 | Conteos de datos Supabase | ❌ Todas las tablas con `ROWS (ESTIMATED) = 0` | `supabase-tablas.png` |
 | Cobertura web (Vitest + RTL) | ✅ Verificado 2026-12-03; 93,9% sentencias · 96,05% líneas | `cobertura-web.png` |
-| Cobertura Android (JaCoCo) | ✅ Verificado 2026-12-03; 82% instrucciones · 94,1% líneas | `cobertura-android.png` |
+| Cobertura Android (JaCoCo, histórico 1.10.x) | ✅ Verificado 2026-12-03; 82% instrucciones · 94,1% líneas | `cobertura-android.png` |
 
 > **Hallazgo 2026-12-03:** las integraciones de API Gateway apuntan a la IP
 > pública correcta (`34.227.221.114`) en el puerto **8080**. El proceso
@@ -262,3 +263,38 @@ conteos de Supabase.
 > anterior. Para cerrar los 3 puntos de la rúbrica hay que aplicar el esquema y
 > el seed, cargar datos y habilitar RLS con políticas (o justificar el acceso
 > por JDBC y crear las políticas si se usa PostgREST).
+
+## 8. Evidencia Android 1.11.0 — backend compartido y fallback a Room
+
+Carpeta: [`evidencias/android-1.11.0/`](evidencias/android-1.11.0/).
+
+| Evidencia | Archivo | Fecha | Resultado |
+| --- | --- | --- | --- |
+| Login solo Cognito | `android-1.11.0/android-login.png` | 2026-12-04 | ✅ Sin accesos directos |
+| Backend disponible | `android-1.11.0/android-online.png` | 2026-12-04 | ✅ Health 200 y sin aviso offline |
+| API no alcanzable | `android-1.11.0/android-offline.png` | 2026-12-04 | ✅ Room + “Sin conexión · Room” |
+| Logs HTTP online | `android-1.11.0/logs-online.txt` | 2026-12-04 | ✅ `/api/actuator/health` y `/api/supabase/...` 200 |
+| Logs offline | `android-1.11.0/logs-offline.txt` | 2026-12-04 | ✅ health falla y la sesión sigue con Room |
+| Health local | `android-1.11.0/backend-health.json` | 2026-12-04 | ✅ `UP` |
+| Pruebas y cobertura | `android-1.11.0/resultados-pruebas.txt` | 2026-12-04 | ✅ 78 pruebas · 82,4% instrucciones · 94,0% líneas |
+| Web → Android (proyectos/eventos) | `android-1.11.0/e2e-web-android.md` | 2026-12-04 | ✅ 2 proyectos y 3 eventos creados en web visibles en Android |
+
+**Cómo se reprodujo:**
+
+```bash
+cd android
+./gradlew :app:compileDebugKotlin :app:testDebugUnitTest :app:assembleDebug
+
+# Online: backend local + health
+curl -s http://localhost:8081/api/actuator/health
+
+# Offline: detener el backend y volver a abrir la app
+adb shell am force-stop cl.kcorp.syncpass
+adb shell am start -n cl.kcorp.syncpass/.MainActivity
+adb logcat -d | grep -E "actuator/health|/api/supabase/"
+```
+
+> **Entorno:** el emulador de pruebas no enrutó `10.0.2.2` desde la app, así que
+> la verificación online usó `adb reverse tcp:8081 tcp:8081` y un build temporal
+> con `API_BASE_URL=http://127.0.0.1:8081`. El APK final quedó con
+> `http://10.0.2.2:8081`; para producción se usa HTTPS (EC2/API Gateway).

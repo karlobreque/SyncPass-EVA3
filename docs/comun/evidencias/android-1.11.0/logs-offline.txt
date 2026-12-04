@@ -1,0 +1,16 @@
+# Logcat Android 1.11.0 — API no alcanzable (fallback a Room)
+
+12-04 02:22:50.408  4316  4316 I AWSKeyValueStore: Detected Android API Level = 37
+12-04 02:22:50.408  4316  4316 I AWSKeyValueStore: Creating the AWSKeyValueStore with key for sharedPreferencesForData = CognitoIdentityProviderCache
+12-04 02:34:31.696  5434  5434 I AWSKeyValueStore: Detected Android API Level = 37
+12-04 02:34:31.696  5434  5434 I AWSKeyValueStore: Creating the AWSKeyValueStore with key for sharedPreferencesForData = CognitoIdentityProviderCache
+12-04 02:38:29.931  5434  5618 W CognitoUserSession: CognitoUserSession is not valid because idToken is null.
+12-04 02:38:30.055  5434  5620 I AWSKeyValueStore: Detected Android API Level = 37
+12-04 02:38:30.055  5434  5620 I AWSKeyValueStore: Creating the AWSKeyValueStore with key for sharedPreferencesForData = CognitoIdentityProviderDeviceCache.us-east-1_lLYEkDgbK.[cuenta-cognito]
+12-04 02:38:31.233  5434  5620 I AWSKeyValueStore: Detected Android API Level = 37
+12-04 02:38:31.233  5434  5620 I AWSKeyValueStore: Creating the AWSKeyValueStore with key for sharedPreferencesForData = CognitoIdentityProviderDeviceCache.us-east-1_lLYEkDgbK.[sub]
+12-04 02:38:31.693  5434  5620 W AWSKeyValueStore: com.amazonaws.internal.keyvaluestore.KeyNotFoundException: Error occurred while accessing AndroidKeyStore to retrieve the key for keyAlias: CognitoIdentityProviderCache.aesKeyStoreAlias
+12-04 02:38:31.694  5434  5620 I AWSKeyValueStore: Deleting the encryption key identified by the keyAlias: CognitoIdentityProviderCache.aesKeyStoreAlias
+12-04 02:38:31.694  5434  5620 W AWSKeyValueStore: No encryption key found for encryptionKeyAlias: CognitoIdentityProviderCache.aesKeyStoreAlias
+12-04 02:38:32.008  5434  5635 I okhttp.OkHttpClient: --> GET http://10.0.2.2:8081/api/actuator/health
+12-04 02:38:36.998  5434  5635 I okhttp.OkHttpClient: <-- HTTP FAILED: java.net.SocketException: Socket closed

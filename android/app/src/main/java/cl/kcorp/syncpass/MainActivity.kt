@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import cl.kcorp.syncpass.data.auth.AuthRepository
-import cl.kcorp.syncpass.data.auth.DemoAuth
 import cl.kcorp.syncpass.data.auth.JwtUtils
 import cl.kcorp.syncpass.data.auth.SessionTokenStore
 import cl.kcorp.syncpass.data.auth.UserSession
@@ -99,9 +98,6 @@ class MainActivity : ComponentActivity() {
                     current == null -> LoginScreen(
                         onLoginSuccess = { tokens ->
                             session = JwtUtils.session(tokens)
-                        },
-                        onDemoAccess = { account ->
-                            session = DemoAuth.session(account)
                         },
                         themeMode = themeMode,
                         onThemeModeChange = updateTheme,

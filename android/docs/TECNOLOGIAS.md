@@ -77,7 +77,7 @@ Esto permite probar la lógica de dominio sin emulador, sustituir el repositorio
 - Gestiona identidad y contraseñas sin almacenarlas en la app.
 - Los grupos `cognito:groups` definen el rol.
 - El SDK maneja tokens y restauración de sesión.
-- Se añadió un acceso demo local para poder evaluar sin depender de la nube.
+- El login es solo Cognito. Si la API no responde, el correo se asocia a un perfil local de respaldo para operar con Room.
 
 ### 2.6 APIs nativas de Android
 

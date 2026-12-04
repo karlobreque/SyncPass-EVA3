@@ -2,7 +2,7 @@
 
 ## 1. Objetivo del MVP
 
-Entregar una aplicación Android nativa que permita gestionar el ciclo básico de una actividad comunitaria —proyecto, evento, inscripción, acreditación QR con validación GPS y encuesta— operando de forma local cuando no haya backend disponible y sincronizando cuando la conexión se restablezca.
+Entregar una aplicación Android nativa que permita gestionar el ciclo básico de una actividad comunitaria —proyecto, evento, inscripción, acreditación QR con validación GPS y encuesta— operando de forma local cuando no haya backend disponible. Las asistencias y encuestas se sincronizan al recuperar conexión; los CRUD guardados offline quedan en Room y su cola remota es deuda pendiente (P-16).
 
 ## 2. Alcance incluido
 
@@ -10,7 +10,7 @@ Entregar una aplicación Android nativa que permita gestionar el ciclo básico d
 
 | Módulo | Incluido en el MVP |
 | --- | --- |
-| Autenticación | Login Cognito, restauración de sesión y acceso demo local por rol. |
+| Autenticación | Login Cognito, restauración de sesión y fallback local por alias cuando la API no responde. |
 | Administración | Listado, alta, edición y baja de usuarios; catálogo de roles. |
 | Proyectos | CRUD de proyectos con fechas, estado y responsable. |
 | Eventos | CRUD de eventos, cupos, recinto, dirección, región, comuna, responsables docentes/voluntarios y radio GPS cerrado (20/40/60/80/100 m), validando que queden dentro del período del proyecto. Las coordenadas se configuran después del alta. |
@@ -20,13 +20,13 @@ Entregar una aplicación Android nativa que permita gestionar el ciclo básico d
 | Validación GPS | Radio cerrado (20/40/60/80/100 m), tolerancia por precisión y bloqueo fuera de rango. |
 | Encuestas | Calificación, utilidad y comentarios. |
 | Informes | Asistencias, faltantes, porcentajes, encuestas, promedio y comentarios. |
-| Offline-first | Room, cola `pending_action`, WorkManager y botón de sincronización. |
+| Offline-first | Room, cola `pending_action` para asistencias/encuestas, WorkManager y botón de sincronización; los CRUD offline quedan en Room (P-16). |
 | Notificaciones locales | Aviso de sincronización pendiente, completada o con error desde WorkManager. |
-| Demo local | Seed ficticio y acceso rápido sin Supabase/EC2. |
+| Modo local | Seed ficticio, Room y fallback automático; sin selector de perfiles en el login. |
 
 ### 2.2 Vistas incluidas
 
-- Login institucional y acceso demo.
+- Login institucional con Cognito (sin accesos directos).
 - Dashboard por rol.
 - Panel Administrador: usuarios y roles.
 - Panel Docente: resumen, proyectos, eventos e informes.
@@ -77,8 +77,8 @@ Ver wireframes y trazabilidad en [MOCKUPS.md](../../mockups/MOCKUPS.md).
 | `/docs/ARQUITECTURA.md` con C4 (C1, C2, C3) | **Implementado** | Diagramas Mermaid y explicación de contenedores/componentes. |
 | `/docs/ALCANCE.md` con RF, RNF, casos de uso y flujos | **Implementado** | Este documento + `REQUISITOS.md`. |
 | Mockups de todas las vistas y trazabilidad | **Implementado** | `../../mockups/MOCKUPS.md` con wireframes y estado por vista. |
-| Unit tests | **Implementado** | 82 pruebas JUnit Android + pruebas de integración y permisos del backend Spring Boot. |
-| Cobertura JaCoCo ≥ 30% | **Implementado** | 82,6% instrucciones y 94,1% líneas en el perímetro JVM declarado. La UI Compose requiere pruebas instrumentadas; ver `METODOLOGIA.md`. |
+| Unit tests | **Implementado** | 78 pruebas JUnit Android + pruebas de integración y permisos del backend Spring Boot. |
+| Cobertura JaCoCo ≥ 30% | **Implementado** | 82,4% instrucciones y 94,0% líneas en el perímetro JVM declarado. La UI Compose requiere pruebas instrumentadas; ver `METODOLOGIA.md`. |
 | Defensa individual | **Pendiente** | Preparar explicación de MVVM, offline-first, GPS, Cognito y C4. |
 
 ## 6. Criterios de aceptación del MVP
@@ -86,8 +86,8 @@ Ver wireframes y trazabilidad en [MOCKUPS.md](../../mockups/MOCKUPS.md).
 El MVP se considera aceptado cuando:
 
 1. La app compila y genera APK debug sin errores.
-2. Se puede iniciar sesión con Cognito o con el acceso demo.
-3. Se puede elegir rol y perfil ficticio en el acceso demo.
+2. Se puede iniciar sesión con Cognito.
+3. Si la API no responde, la app usa Room y conserva los datos cacheados.
 4. Cada rol accede únicamente a su panel.
 5. El docente puede crear un evento con región, comuna, al menos un responsable y radio permitido, sin exigir GPS, siempre que quede dentro del período del proyecto.
 6. El docente puede cambiar los responsables de un proyecto o evento y consultar el historial de cambios.
@@ -96,7 +96,7 @@ El MVP se considera aceptado cuando:
 9. Fuera del radio GPS la asistencia se bloquea con un mensaje claro.
 10. Un evento sin coordenadas registra `SIN_VALIDACION` sin romper el flujo.
 11. Las métricas del docente reflejan asistencias y encuestas.
-12. Las operaciones offline quedan pendientes y se pueden sincronizar.
+12. Las asistencias y encuestas offline quedan pendientes y se pueden sincronizar; los CRUD offline permanecen en Room hasta implementar P-16.
 13. Las pruebas unitarias pasan y el reporte JaCoCo supera el 30%.
 14. El docente puede configurar, cambiar o quitar el GPS de un evento desde su tarjeta, con la ubicación actual o un enlace, sin que sea obligatorio al crear.
 
@@ -148,16 +148,22 @@ Todo cambio debe:
 
 | ID | Requerimiento |
 | --- | --- |
-| RF-01 | Iniciar sesión con Cognito o acceso demo local por rol. |
-| RF-02 | Gestionar usuarios y roles (administrador). |
-| RF-03 | Crear, editar y eliminar proyectos. |
-| RF-04 | Crear, editar y eliminar eventos dentro del período del proyecto. |
-| RF-05 | Asignar docentes y voluntarios responsables con historial. |
-| RF-06 | Inscribir, cancelar y reactivar beneficiarios; generar pase QR. |
-| RF-07 | Acreditar asistencia con QR y validación GPS por radio. |
-| RF-08 | Responder encuestas de satisfacción y utilidad. |
-| RF-09 | Consultar informes de asistencia, faltantes y encuestas. |
-| RF-10 | Encolar operaciones offline y sincronizarlas explícitamente. |
+| Área | Resumen |
+| --- | --- |
+| Acceso | Login Cognito; si la API no responde, continuar con Room. |
+| Administración | Gestionar usuarios y roles (administrador). |
+| Proyectos | Crear, editar y eliminar proyectos. |
+| Eventos | Crear, editar y eliminar eventos dentro del período del proyecto. |
+| Responsables | Asignar docentes y voluntarios responsables con historial. |
+| Inscripciones | Inscribir, cancelar y reactivar beneficiarios; generar pase QR. |
+| Acreditación | Acreditar asistencia con QR y validación GPS por radio. |
+| Encuestas | Responder encuestas de satisfacción y utilidad. |
+| Informes | Consultar informes de asistencia, faltantes y encuestas. |
+| Offline | Encolar asistencias y encuestas; los CRUD offline quedan en Room (P-16). |
+
+> Los IDs canónicos (`RF-01`…`RF-46`) están en
+> [`REQUISITOS.md`](REQUISITOS.md); esta tabla es un resumen sin IDs para no
+> duplicar numeración.
 
 ### 10.2 Requerimientos no funcionales
 
@@ -174,7 +180,7 @@ Todo cambio debe:
 
 | ID | Caso de uso | Actor |
 | --- | --- | --- |
-| CU-01 | Iniciar sesión / acceso demo | Todos |
+| CU-01 | Iniciar sesión (Cognito) | Todos |
 | CU-02 | Gestionar usuarios y roles | Administrador |
 | CU-03 | Gestionar proyectos, eventos y responsables | Docente |
 | CU-04 | Acreditar asistencia con QR + GPS | Voluntario |

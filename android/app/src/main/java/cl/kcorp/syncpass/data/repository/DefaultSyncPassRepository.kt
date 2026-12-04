@@ -1,12 +1,11 @@
 package cl.kcorp.syncpass.data.repository
 
 import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import cl.kcorp.syncpass.data.auth.Role
 import cl.kcorp.syncpass.data.location.LocationValidator
 import cl.kcorp.syncpass.data.local.InscripcionEntity
 import cl.kcorp.syncpass.data.local.InscritoEntity
+import cl.kcorp.syncpass.data.local.LocalSeed
 import cl.kcorp.syncpass.data.local.PENDING_ASISTENCIA
 import cl.kcorp.syncpass.data.local.PENDING_ENCUESTA
 import cl.kcorp.syncpass.data.local.PendingActionEntity
@@ -42,10 +41,12 @@ import cl.kcorp.syncpass.data.remote.BackendConfig
 import cl.kcorp.syncpass.data.remote.BackendException
 import cl.kcorp.syncpass.data.remote.BackendSyncDataSource
 import cl.kcorp.syncpass.data.remote.EncuestaSyncBody
+import cl.kcorp.syncpass.data.remote.RemoteAvailability
+import cl.kcorp.syncpass.data.remote.SpringBackendDataSource
 import cl.kcorp.syncpass.data.remote.SupabaseDataSource
-import cl.kcorp.syncpass.data.remote.SupabaseConfig
 import cl.kcorp.syncpass.data.remote.SupabaseException
 import cl.kcorp.syncpass.data.sync.SyncScheduler
+import cl.kcorp.syncpass.domain.repository.RemoteStatus
 import cl.kcorp.syncpass.domain.repository.SyncPassRepository
 import com.google.gson.FieldNamingPolicy
 import com.google.gson.Gson
@@ -55,6 +56,7 @@ import com.google.gson.JsonNull
 import com.google.gson.JsonObject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -73,9 +75,21 @@ import javax.inject.Singleton
 class DefaultSyncPassRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val db: SyncPassDatabase,
-    private val remote: SupabaseDataSource,
+    private val supabaseRemote: SupabaseDataSource,
+    private val springRemote: SpringBackendDataSource,
     private val backend: BackendSyncDataSource,
+    private val availability: RemoteAvailability,
 ) : SyncPassRepository {
+
+    override val remoteStatus: StateFlow<RemoteStatus>
+        get() = availability.status
+
+    /**
+     * Android y web consumen el mismo backend Spring Boot cuando está
+     * configurado. Supabase queda como respaldo y Room como modo offline.
+     */
+    private val remote: SupabaseDataSource
+        get() = if (BackendConfig.isConfigured) springRemote else supabaseRemote
 
     private val gson: Gson = GsonBuilder()
         .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
@@ -97,21 +111,35 @@ class DefaultSyncPassRepository @Inject constructor(
 
     private val dao: SyncPassDao = db.dao()
 
-    private fun isOnline(): Boolean {
-        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            ?: return true
-        val network = manager.activeNetwork ?: return false
-        val capabilities = manager.getNetworkCapabilities(network) ?: return false
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-    }
-
-    private fun isRemoteAvailable(): Boolean = SupabaseConfig.isConfigured && isOnline()
+    /**
+     * No basta con que el dispositivo tenga red: si el backend no responde,
+     * se debe usar Room. La comprobación se cachea unos segundos para no
+     * consultar el health en cada operación.
+     */
+    private suspend fun isRemoteAvailable(): Boolean = availability.isAvailable()
 
     /**
      * Los registros creados sin conexión usan IDs negativos para no chocar con
      * los IDs positivos que entrega Supabase/Postgres.
      */
     private fun nextLocalId(minId: Int?): Int = (minId ?: 0).coerceAtMost(0) - 1
+
+    /**
+     * Los perfiles de “Acceso rápido” (@syncpass.cl) son ficticios y viven
+     * solo en Room. Nunca se mezclan con los usuarios reales del backend.
+     */
+    private fun esCorreoDemo(correo: String?): Boolean =
+        correo?.trim()?.lowercase()?.endsWith("@syncpass.cl") == true
+
+    private suspend fun esUsuarioDemo(idUsuario: Int): Boolean =
+        esCorreoDemo(dao.usuarioById(idUsuario)?.correo)
+
+    /** IDs del seed local (proyectos 101+, eventos 201+) y los creados offline. */
+    private fun esEventoDemo(idEvento: Int): Boolean =
+        idEvento < 0 || idEvento >= LocalSeed.DEMO_EVENT_ID
+
+    private fun esProyectoDemo(idProyecto: Int): Boolean =
+        idProyecto < 0 || idProyecto >= LocalSeed.DEMO_PROJECT_ID
 
     private fun roleId(role: Role): Int = when (role) {
         Role.ADMINISTRADOR -> 1
@@ -137,9 +165,15 @@ class DefaultSyncPassRepository @Inject constructor(
             (this is SupabaseException && (code == null || status >= 500)) ||
             (this is BackendException && (status >= 500 || status == 408 || status == 429))
 
-    /** Hay un remoto de escritura: la API Spring Boot o Supabase como respaldo. */
-    private fun hayRemotoDeEscritura(): Boolean =
-        BackendConfig.isConfigured || SupabaseConfig.isConfigured
+    /**
+     * Registra una caída real del backend. Además de devolver los datos de
+     * Room, las siguientes operaciones evitan intentar la red durante el
+     * período de enfriamiento.
+     */
+    private fun Throwable.registrarCaidaRemota(): Throwable {
+        if (isConnectivityError()) availability.markUnreachable()
+        return this
+    }
 
     /**
      * Reintenta una escritura quitando columnas que no existan en el esquema remoto.
@@ -188,6 +222,47 @@ class DefaultSyncPassRepository @Inject constructor(
                     .map { DocenteRef(it.idUsuario, it.nombre, it.correo, it.rol) },
             )
         }
+    }
+
+    /**
+     * Guarda en Room los responsables que vienen del backend. Así la UI de
+     * otro dispositivo (o una instalación nueva) ve las asignaciones reales y
+     * no solo las que este dispositivo creó.
+     */
+    private suspend fun cacheResponsablesProyecto(idProyecto: Int, proyecto: Proyecto) {
+        val filas = (proyecto.docentes + proyecto.voluntarios)
+            .distinctBy { it.idDocente }
+            .filter { it.idDocente > 0 }
+            .map {
+                ResponsableEntity(
+                    tipoEntidad = TipoEntidadResponsable.PROYECTO,
+                    idEntidad = idProyecto,
+                    idUsuario = it.idDocente,
+                    rol = it.rol,
+                    asignadoEn = nowIso(),
+                    asignadoPor = "remoto",
+                )
+            }
+        dao.clearResponsables(TipoEntidadResponsable.PROYECTO, idProyecto)
+        if (filas.isNotEmpty()) dao.upsertResponsables(filas)
+    }
+
+    private suspend fun cacheResponsablesEvento(idEvento: Int, evento: Evento) {
+        val filas = evento.responsables
+            .distinctBy { it.idDocente }
+            .filter { it.idDocente > 0 }
+            .map {
+                ResponsableEntity(
+                    tipoEntidad = TipoEntidadResponsable.EVENTO,
+                    idEntidad = idEvento,
+                    idUsuario = it.idDocente,
+                    rol = it.rol,
+                    asignadoEn = nowIso(),
+                    asignadoPor = "remoto",
+                )
+            }
+        dao.clearResponsables(TipoEntidadResponsable.EVENTO, idEvento)
+        if (filas.isNotEmpty()) dao.upsertResponsables(filas)
     }
 
     /** Adjunta los responsables actuales a cada evento. */
@@ -274,21 +349,14 @@ class DefaultSyncPassRepository @Inject constructor(
     }
 
     private suspend fun cacheEventos(items: List<Evento>) {
-        val d = dao
-        if (items.isEmpty()) {
-            d.clearEventos()
-            return
-        }
-        d.upsertEventos(items.map { it.toEntity() })
-        d.deleteStaleEventos(items.map { it.idEvento })
+        if (items.isEmpty()) return // conserva la caché/demo si el remoto viene vacío
+        dao.upsertEventos(items.map { it.toEntity() })
     }
 
     private suspend fun cacheEventosByProyecto(idProyecto: Int, items: List<Evento>) {
-        val d = dao
-        d.clearEventosByProyecto(idProyecto)
-        if (items.isNotEmpty()) {
-            d.upsertEventos(items.map { it.toEntity() })
-        }
+        if (items.isEmpty()) return
+        dao.clearEventosByProyecto(idProyecto)
+        dao.upsertEventos(items.map { it.toEntity() })
     }
 
     private suspend fun cacheEvento(item: Evento) {
@@ -296,13 +364,8 @@ class DefaultSyncPassRepository @Inject constructor(
     }
 
     private suspend fun cacheInscripciones(idUsuario: Int, items: List<Inscripcion>) {
-        val d = dao
-        if (items.isEmpty()) {
-            d.clearInscripciones(idUsuario)
-            return
-        }
-        d.upsertInscripciones(items.map { it.toEntity() })
-        d.deleteStaleInscripciones(idUsuario, items.map { it.idInscripcion })
+        if (items.isEmpty()) return
+        dao.upsertInscripciones(items.map { it.toEntity() })
     }
 
     private suspend fun cacheInscripcion(item: Inscripcion) {
@@ -310,23 +373,13 @@ class DefaultSyncPassRepository @Inject constructor(
     }
 
     private suspend fun cacheInscritos(idEvento: Int, items: List<Inscrito>) {
-        val d = dao
-        if (items.isEmpty()) {
-            d.clearInscritos(idEvento)
-            return
-        }
-        d.upsertInscritos(items.map { it.toEntity() })
-        d.deleteStaleInscritos(idEvento, items.map { it.idInscripcion })
+        if (items.isEmpty()) return
+        dao.upsertInscritos(items.map { it.toEntity() })
     }
 
     private suspend fun cacheUsuarios(items: List<UsuarioItem>) {
-        val d = dao
-        if (items.isEmpty()) {
-            d.clearUsuarios()
-            return
-        }
-        d.upsertUsuarios(items.map { it.toEntity() })
-        d.deleteStaleUsuarios(items.map { it.idUsuario })
+        if (items.isEmpty()) return // no borra los perfiles demo locales
+        dao.upsertUsuarios(items.map { it.toEntity() })
     }
 
     private suspend fun cacheUsuario(usuario: Usuario, rolNombre: String?) {
@@ -360,6 +413,7 @@ class DefaultSyncPassRepository @Inject constructor(
     override suspend fun getOrCreateUsuario(email: String, nombre: String, role: Role): Usuario? {
         if (email.isBlank()) return null
         val cached = dao.usuarioByCorreo(email)?.toModel()
+        if (esCorreoDemo(email) && cached != null) return cached
         if (!isRemoteAvailable()) {
             val alias = demoAlias[email.trim().lowercase()]
             val demo = alias?.let { dao.usuarioByCorreo(it)?.toModel() }
@@ -477,7 +531,7 @@ class DefaultSyncPassRepository @Inject constructor(
 
     override suspend fun getUsuarios(): List<UsuarioItem> {
         val cached = dao.usuarios()?.map { it.toItem() } ?: emptyList()
-        if (!SupabaseConfig.isConfigured || !isOnline()) return cached
+        if (!isRemoteAvailable()) return cached
 
         return runCatching {
             val data = remote.select(
@@ -503,7 +557,10 @@ class DefaultSyncPassRepository @Inject constructor(
             }
             cacheUsuarios(items)
             items
-        }.getOrElse { cached }
+        }.getOrElse { error ->
+            error.registrarCaidaRemota()
+            cached
+        }
     }
 
     override suspend fun getRoles(): List<Rol> {
@@ -517,7 +574,10 @@ class DefaultSyncPassRepository @Inject constructor(
         return runCatching {
             val data = remote.select("rol", "select=id_rol,nombre,descripcion&order=id_rol.asc")
             parseList(data, Rol::class.java)
-        }.getOrElse { local }
+        }.getOrElse { error ->
+            error.registrarCaidaRemota()
+            local
+        }
     }
 
     /** Docentes disponibles para asignarlos a cargo de uno o varios proyectos. */
@@ -574,7 +634,7 @@ class DefaultSyncPassRepository @Inject constructor(
         estado: String,
         rolNombre: String?,
     ): Boolean {
-        if (!isRemoteAvailable()) {
+        suspend fun crearLocal(): Boolean {
             val item = Usuario(
                 idUsuario = nextLocalId(dao.minUsuarioId()),
                 idRol = idRol,
@@ -586,6 +646,8 @@ class DefaultSyncPassRepository @Inject constructor(
             cacheUsuario(item, rolNombre)
             return true
         }
+
+        if (!isRemoteAvailable()) return crearLocal()
         return runCatching {
             val body = JsonObject().apply {
                 addProperty("id_rol", idRol)
@@ -603,7 +665,14 @@ class DefaultSyncPassRepository @Inject constructor(
             } else {
                 false
             }
-        }.getOrElse { false }
+        }.getOrElse { error ->
+            if (error.isConnectivityError()) {
+                error.registrarCaidaRemota()
+                crearLocal()
+            } else {
+                false
+            }
+        }
     }
 
     override suspend fun updateUsuario(
@@ -615,7 +684,7 @@ class DefaultSyncPassRepository @Inject constructor(
         estado: String,
         rolNombre: String?,
     ): Boolean {
-        if (!isRemoteAvailable()) {
+        suspend fun actualizarLocal(): Boolean {
             val current = dao.usuarioById(idUsuario) ?: return false
             dao.upsertUsuario(
                 current.copy(
@@ -629,6 +698,8 @@ class DefaultSyncPassRepository @Inject constructor(
             )
             return true
         }
+
+        if (!isRemoteAvailable()) return actualizarLocal()
         return runCatching {
             val body = JsonObject().apply {
                 addProperty("id_rol", idRol)
@@ -646,21 +717,35 @@ class DefaultSyncPassRepository @Inject constructor(
             } else {
                 false
             }
-        }.getOrElse { false }
+        }.getOrElse { error ->
+            if (error.isConnectivityError()) {
+                error.registrarCaidaRemota()
+                actualizarLocal()
+            } else {
+                false
+            }
+        }
     }
 
     override suspend fun deleteUsuario(idUsuario: Int): Boolean {
-        if (!isRemoteAvailable()) {
+        suspend fun borrarLocal(): Boolean {
             dao.deleteResponsablesByUsuario(idUsuario)
             dao.deleteUsuario(idUsuario)
             return true
         }
+
+        if (!isRemoteAvailable()) return borrarLocal()
         return runCatching {
             remote.delete("usuario", "id_usuario=eq.$idUsuario")
-            dao.deleteResponsablesByUsuario(idUsuario)
-            dao.deleteUsuario(idUsuario)
-            true
-        }.getOrElse { false }
+            borrarLocal()
+        }.getOrElse { error ->
+            if (error.isConnectivityError()) {
+                error.registrarCaidaRemota()
+                borrarLocal()
+            } else {
+                false
+            }
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -675,12 +760,21 @@ class DefaultSyncPassRepository @Inject constructor(
      * No existe un fallback al catálogo completo: un docente sin proyectos
      * asignados debe ver la lista vacía, no los proyectos de sus colegas.
      */
-    override suspend fun getProyectosVisiblesPara(usuario: Usuario): List<Proyecto> =
-        if (usuario.idRol == roleId(Role.ADMINISTRADOR)) {
+    override suspend fun getProyectosVisiblesPara(usuario: Usuario): List<Proyecto> {
+        if (esUsuarioDemo(usuario.idUsuario)) {
+            val rows = if (usuario.idRol == roleId(Role.ADMINISTRADOR)) {
+                dao.proyectos()
+            } else {
+                dao.proyectosVisiblesParaDocente(usuario.idUsuario)
+            }
+            return withResponsables(rows.map { it.toModel() })
+        }
+        return if (usuario.idRol == roleId(Role.ADMINISTRADOR)) {
             getProyectos()
         } else {
             getProyectosByCoordinador(usuario.idUsuario)
         }
+    }
 
     override fun observarProyectos(usuario: Usuario): Flow<List<Proyecto>> {
         val proyectos = if (usuario.idRol == roleId(Role.ADMINISTRADOR)) {
@@ -715,14 +809,20 @@ class DefaultSyncPassRepository @Inject constructor(
                 "select=*&order=fecha_inicio.desc",
             )
             val items = parseList(data, Proyecto::class.java)
-            items.forEach { cacheProyecto(it) }
+            items.forEach {
+                cacheProyecto(it)
+                cacheResponsablesProyecto(it.idProyecto, it)
+            }
             withResponsables(items)
-        }.getOrElse { withResponsables(cached) }
+        }.getOrElse { error ->
+            error.registrarCaidaRemota()
+            withResponsables(cached)
+        }
     }
 
     override suspend fun getProyectosByCoordinador(idUsuario: Int): List<Proyecto> {
         val cached = dao.proyectosVisiblesParaDocente(idUsuario)?.map { it.toModel() } ?: emptyList()
-        if (!isRemoteAvailable()) {
+        if (esUsuarioDemo(idUsuario) || !isRemoteAvailable()) {
             return withResponsables(cached)
         }
 
@@ -734,9 +834,15 @@ class DefaultSyncPassRepository @Inject constructor(
             val items = parseList(data, Proyecto::class.java)
             // Upsert sin borrar: el docente también puede ser responsable de
             // proyectos coordinados por otra persona.
-            items.forEach { cacheProyecto(it) }
+            items.forEach {
+                cacheProyecto(it)
+                cacheResponsablesProyecto(it.idProyecto, it)
+            }
             withResponsables((items + cached).distinctBy { it.idProyecto })
-        }.getOrElse { withResponsables(cached) }
+        }.getOrElse { error ->
+            error.registrarCaidaRemota()
+            withResponsables(cached)
+        }
     }
 
     /**
@@ -745,6 +851,22 @@ class DefaultSyncPassRepository @Inject constructor(
      * - Voluntario: únicamente los eventos donde está asignado.
      */
     override suspend fun getEventosVisiblesPara(usuario: Usuario): List<Evento> {
+        if (esUsuarioDemo(usuario.idUsuario)) {
+            val rows = when {
+                usuario.idRol == roleId(Role.ADMINISTRADOR) -> dao.eventos()
+                usuario.idRol == roleId(Role.VOLUNTARIO) ->
+                    dao.eventosVisiblesParaVoluntario(usuario.idUsuario)
+                usuario.idRol == roleId(Role.DOCENTE) -> {
+                    val ids = dao.proyectosVisiblesParaDocente(usuario.idUsuario)
+                        .map { it.idProyecto }
+                        .toSet()
+                    dao.eventos().filter { it.idProyecto in ids }
+                }
+                else -> dao.eventos()
+            }
+            return withResponsablesEventos(rows.map { it.toModel() })
+        }
+
         if (usuario.idRol == roleId(Role.ADMINISTRADOR)) return getEventos()
 
         if (!isRemoteAvailable()) {
@@ -821,7 +943,7 @@ class DefaultSyncPassRepository @Inject constructor(
         val voluntarios = personasLocal(voluntariosAsignados, RolResponsable.VOLUNTARIO)
         val creadoEn = nowIso()
 
-        if (!isRemoteAvailable()) {
+        suspend fun crearLocal(): Proyecto {
             val item = Proyecto(
                 idProyecto = nextLocalId(dao.minProyectoId()),
                 idCoordinador = idCoordinador,
@@ -847,6 +969,8 @@ class DefaultSyncPassRepository @Inject constructor(
             )
             return item
         }
+
+        if (!isRemoteAvailable()) return crearLocal()
         return runCatching {
             val body = JsonObject().apply {
                 addProperty("id_coordinador", asignados.first())
@@ -881,7 +1005,14 @@ class DefaultSyncPassRepository @Inject constructor(
                 )
             }
             creado
-        }.getOrNull()
+        }.getOrElse { error ->
+            if (error.isConnectivityError()) {
+                error.registrarCaidaRemota()
+                crearLocal()
+            } else {
+                null
+            }
+        }
     }
 
     /** Resuelve personas desde la caché local de usuarios y les asigna un rol. */
@@ -909,7 +1040,7 @@ class DefaultSyncPassRepository @Inject constructor(
         val docentes = personasLocal(docentesIds, RolResponsable.DOCENTE)
         val voluntarios = personasLocal(voluntariosIds, RolResponsable.VOLUNTARIO)
 
-        if (!isRemoteAvailable()) {
+        suspend fun actualizarLocal(): Proyecto? {
             val current = dao.proyectoById(idProyecto)?.toModel() ?: return null
             val updated = current.copy(
                 titulo = titulo,
@@ -930,6 +1061,8 @@ class DefaultSyncPassRepository @Inject constructor(
             )
             return updated
         }
+
+        if (!isRemoteAvailable()) return actualizarLocal()
         return runCatching {
             val body = JsonObject().apply {
                 addProperty("titulo", titulo)
@@ -955,7 +1088,14 @@ class DefaultSyncPassRepository @Inject constructor(
                 )
             }
             actualizado
-        }.getOrNull()
+        }.getOrElse { error ->
+            if (error.isConnectivityError()) {
+                error.registrarCaidaRemota()
+                actualizarLocal()
+            } else {
+                null
+            }
+        }
     }
 
     override suspend fun deleteProyecto(idProyecto: Int): Boolean {
@@ -977,7 +1117,15 @@ class DefaultSyncPassRepository @Inject constructor(
             remote.delete("proyecto", "id_proyecto=eq.$idProyecto")
             limpiarLocal()
             true
-        }.getOrElse { false }
+        }.getOrElse { error ->
+            if (error.isConnectivityError()) {
+                error.registrarCaidaRemota()
+                limpiarLocal()
+                true
+            } else {
+                false
+            }
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -986,7 +1134,7 @@ class DefaultSyncPassRepository @Inject constructor(
 
     override suspend fun getEventos(): List<Evento> {
         val cached = dao.eventos()?.map { it.toModel() } ?: emptyList()
-        if (!SupabaseConfig.isConfigured || !isOnline()) return withResponsablesEventos(cached)
+        if (!isRemoteAvailable()) return withResponsablesEventos(cached)
 
         return runCatching {
             val data = remote.select(
@@ -995,13 +1143,19 @@ class DefaultSyncPassRepository @Inject constructor(
             )
             val items = parseList(data, Evento::class.java)
             cacheEventos(items)
+            items.forEach { cacheResponsablesEvento(it.idEvento, it) }
             withResponsablesEventos(items)
-        }.getOrElse { withResponsablesEventos(cached) }
+        }.getOrElse { error ->
+            error.registrarCaidaRemota()
+            withResponsablesEventos(cached)
+        }
     }
 
     override suspend fun getEventosByProyecto(idProyecto: Int): List<Evento> {
         val cached = dao.eventosByProyecto(idProyecto)?.map { it.toModel() } ?: emptyList()
-        if (!SupabaseConfig.isConfigured || !isOnline()) return withResponsablesEventos(cached)
+        if (esProyectoDemo(idProyecto) || !isRemoteAvailable()) {
+            return withResponsablesEventos(cached)
+        }
 
         return runCatching {
             val data = remote.select(
@@ -1010,8 +1164,12 @@ class DefaultSyncPassRepository @Inject constructor(
             )
             val items = parseList(data, Evento::class.java)
             cacheEventosByProyecto(idProyecto, items)
+            items.forEach { cacheResponsablesEvento(it.idEvento, it) }
             withResponsablesEventos(items)
-        }.getOrElse { withResponsablesEventos(cached) }
+        }.getOrElse { error ->
+            error.registrarCaidaRemota()
+            withResponsablesEventos(cached)
+        }
     }
 
     override suspend fun createEvento(
@@ -1051,7 +1209,7 @@ class DefaultSyncPassRepository @Inject constructor(
             return null
         }
 
-        if (!isRemoteAvailable()) {
+        suspend fun crearLocal(): Evento {
             val item = Evento(
                 idEvento = nextLocalId(dao.minEventoId()),
                 idProyecto = idProyecto,
@@ -1083,6 +1241,8 @@ class DefaultSyncPassRepository @Inject constructor(
             )
             return item
         }
+
+        if (!isRemoteAvailable()) return crearLocal()
         return runCatching {
             val body = JsonObject().apply {
                 addProperty("id_proyecto", idProyecto)
@@ -1124,7 +1284,14 @@ class DefaultSyncPassRepository @Inject constructor(
                 )
             }
             creado
-        }.getOrNull()
+        }.getOrElse { error ->
+            if (error.isConnectivityError()) {
+                error.registrarCaidaRemota()
+                crearLocal()
+            } else {
+                null
+            }
+        }
     }
 
     override suspend fun updateEvento(
@@ -1163,7 +1330,7 @@ class DefaultSyncPassRepository @Inject constructor(
             return null
         }
 
-        if (!isRemoteAvailable()) {
+        suspend fun actualizarLocal(): Evento? {
             val current = currentEvento ?: return null
             val updated = current.copy(
                 nombre = nombre,
@@ -1190,6 +1357,8 @@ class DefaultSyncPassRepository @Inject constructor(
             )
             return updated.toModel().copy(responsables = responsables)
         }
+
+        if (!isRemoteAvailable()) return actualizarLocal()
         return runCatching {
             val body = JsonObject().apply {
                 addProperty("nombre", nombre)
@@ -1222,7 +1391,14 @@ class DefaultSyncPassRepository @Inject constructor(
                 )
             }
             actualizado
-        }.getOrNull()
+        }.getOrElse { error ->
+            if (error.isConnectivityError()) {
+                error.registrarCaidaRemota()
+                actualizarLocal()
+            } else {
+                null
+            }
+        }
     }
 
     /**
@@ -1269,7 +1445,8 @@ class DefaultSyncPassRepository @Inject constructor(
             }
             remote.update("evento", "id_evento=eq.$idEvento", body)
             true
-        }.getOrElse {
+        }.getOrElse { error ->
+            error.registrarCaidaRemota()
             // La operación ya quedó guardada en Room; se mantiene el modo
             // offline-first y la sincronización remota se reintenta más adelante.
             true
@@ -1290,7 +1467,15 @@ class DefaultSyncPassRepository @Inject constructor(
             remote.delete("evento", "id_evento=eq.$idEvento")
             limpiarLocal()
             true
-        }.getOrElse { false }
+        }.getOrElse { error ->
+            if (error.isConnectivityError()) {
+                error.registrarCaidaRemota()
+                limpiarLocal()
+                true
+            } else {
+                false
+            }
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -1299,7 +1484,7 @@ class DefaultSyncPassRepository @Inject constructor(
 
     override suspend fun getInscripciones(idUsuario: Int): List<Inscripcion> {
         val cached = dao.inscripcionesByUsuario(idUsuario)?.map { it.toModel() } ?: emptyList()
-        if (!SupabaseConfig.isConfigured || !isOnline()) return cached
+        if (esUsuarioDemo(idUsuario) || !isRemoteAvailable()) return cached
 
         return runCatching {
             val data = remote.select(
@@ -1309,7 +1494,10 @@ class DefaultSyncPassRepository @Inject constructor(
             val items = data.mapNotNull { parseInscripcion(it.asJsonObject) }
             cacheInscripciones(idUsuario, items)
             items
-        }.getOrElse { cached }
+        }.getOrElse { error ->
+            error.registrarCaidaRemota()
+            cached
+        }
     }
 
     override fun observarInscripciones(idUsuario: Int): Flow<List<Inscripcion>> =
@@ -1371,7 +1559,10 @@ class DefaultSyncPassRepository @Inject constructor(
                 remote.upsert("inscripcion", body, "id_usuario,id_evento")
             }.firstOrNull()?.asJsonObject?.let { parseInscripcion(it) }
                 ?.also { cacheInscripcion(it) }
-        }.getOrNull() ?: inscribirseLocal(idUsuario, idEvento)
+        }.getOrElse { error ->
+            error.registrarCaidaRemota()
+            null
+        } ?: inscribirseLocal(idUsuario, idEvento)
     }
 
     private suspend fun inscribirseLocal(idUsuario: Int, idEvento: Int): Inscripcion? {
@@ -1431,13 +1622,15 @@ class DefaultSyncPassRepository @Inject constructor(
     }
 
     override suspend fun desinscribirse(idUsuario: Int, idEvento: Int): Boolean {
-        if (!isRemoteAvailable()) {
+        suspend fun cancelarLocal(): Boolean {
             dao.markInscripcionCancelada(idUsuario, idEvento)
             dao.inscripcionByUsuarioEvento(idUsuario, idEvento)?.let {
                 dao.deleteInscrito(it.idInscripcion)
             }
             return true
         }
+
+        if (!isRemoteAvailable()) return cancelarLocal()
         return runCatching {
             val body = JsonObject().apply { addProperty("estado", "CANCELADO") }
             retryWithoutUnknownColumns(body) {
@@ -1447,14 +1640,22 @@ class DefaultSyncPassRepository @Inject constructor(
                     body,
                 )
             }
-            dao.markInscripcionCancelada(idUsuario, idEvento)
-            true
-        }.getOrElse { false }
+            cancelarLocal()
+        }.getOrElse { error ->
+            if (error.isConnectivityError()) {
+                error.registrarCaidaRemota()
+                cancelarLocal()
+            } else {
+                false
+            }
+        }
     }
 
     override suspend fun getInscritosByEvento(idEvento: Int): List<Inscrito> {
         val cached = dao.inscritosByEvento(idEvento)?.map { it.toModel() } ?: emptyList()
-        if (!SupabaseConfig.isConfigured || !isOnline()) return cached
+        if (esEventoDemo(idEvento) || !isRemoteAvailable()) {
+            return cached
+        }
 
         return runCatching {
             val data = remote.select(
@@ -1492,7 +1693,10 @@ class DefaultSyncPassRepository @Inject constructor(
             }
             cacheInscritos(idEvento, items)
             items
-        }.getOrElse { cached }
+        }.getOrElse { error ->
+            error.registrarCaidaRemota()
+            cached
+        }
     }
 
     override fun observarInscritosByEvento(idEvento: Int): Flow<List<Inscrito>> =
@@ -1517,7 +1721,7 @@ class DefaultSyncPassRepository @Inject constructor(
             .takeIf { it == "VALIDADA" || it == "SIN_VALIDACION" }
             ?: "VALIDADA"
 
-        if (!hayRemotoDeEscritura() || !isOnline()) {
+        if (!isRemoteAvailable()) {
             enqueueAsistencia(
                 idInscripcion = idInscripcion,
                 latitud = latitud,
@@ -1546,6 +1750,7 @@ class DefaultSyncPassRepository @Inject constructor(
             },
             onFailure = { error ->
                 if (error.isConnectivityError()) {
+                    error.registrarCaidaRemota()
                     enqueueAsistencia(
                         idInscripcion = idInscripcion,
                         latitud = latitud,
@@ -1655,7 +1860,7 @@ class DefaultSyncPassRepository @Inject constructor(
     ): Result<Boolean> {
         val identificador = UUID.randomUUID().toString()
 
-        if (!hayRemotoDeEscritura() || !isOnline()) {
+        if (!isRemoteAvailable()) {
             enqueueEncuesta(idInscripcion, calificacion, utilidad, comentarios, identificador)
             saveEncuestaLocal(idInscripcion, calificacion, utilidad, comentarios)
             return Result.success(false)
@@ -1674,6 +1879,7 @@ class DefaultSyncPassRepository @Inject constructor(
             },
             onFailure = { error ->
                 if (error.isConnectivityError()) {
+                    error.registrarCaidaRemota()
                     enqueueEncuesta(idInscripcion, calificacion, utilidad, comentarios, identificador)
                     saveEncuestaLocal(idInscripcion, calificacion, utilidad, comentarios)
                     Result.success(false)
@@ -1746,10 +1952,10 @@ class DefaultSyncPassRepository @Inject constructor(
 
     override suspend fun syncPending(): Int = syncMutex.withLock {
         val d = dao
-        if (!hayRemotoDeEscritura() || !isOnline()) return@withLock 0
+        if (!isRemoteAvailable()) return@withLock 0
 
         var synced = 0
-        d.pendingActions().forEach { action ->
+        for (action in d.pendingActions()) {
             val result: Result<Unit> = when (action.tipo) {
                 PENDING_ASISTENCIA -> {
                     val payload = runCatching {
@@ -1803,6 +2009,12 @@ class DefaultSyncPassRepository @Inject constructor(
                     d.deletePending(action)
                 } else {
                     d.incrementAttempts(action.id)
+                    if (error?.isConnectivityError() == true) {
+                        error.registrarCaidaRemota()
+                        // Sin backend no tiene sentido seguir con el lote:
+                        // la cola queda intacta para el próximo intento.
+                        break
+                    }
                 }
             }
         }
@@ -1812,7 +2024,19 @@ class DefaultSyncPassRepository @Inject constructor(
     override suspend fun pendingCount(): Int = dao.pendingCount()
 
     override suspend fun getMetricasEvento(idEvento: Int): MetricasEvento {
-        if (!SupabaseConfig.isConfigured || !isOnline()) return metricasLocales(idEvento)
+        if (esEventoDemo(idEvento) || !isRemoteAvailable()) {
+            return metricasLocales(idEvento)
+        }
+
+        // Mismo cálculo que la web, pero usando los endpoints compartidos del
+        // backend Spring Boot. Si falla, Room mantiene las métricas visibles.
+        if (BackendConfig.isConfigured) {
+            return runCatching { metricasDesdeBackend(idEvento) }
+                .getOrElse { error ->
+                    error.registrarCaidaRemota()
+                    metricasLocales(idEvento)
+                }
+        }
         return runCatching {
             val inscripciones = remote.select(
                 "inscripcion",
@@ -1864,8 +2088,60 @@ class DefaultSyncPassRepository @Inject constructor(
                 },
                 comentarios = comentarios,
             )
-        }.getOrElse { metricasLocales(idEvento) }
+        }.getOrElse { error ->
+            error.registrarCaidaRemota()
+            metricasLocales(idEvento)
+        }
     }
+
+    /**
+     * Métricas con el mismo contrato que la web, consultando la API Spring
+     * Boot: inscripciones del evento, asistencias válidas y encuestas.
+     */
+    private suspend fun metricasDesdeBackend(idEvento: Int): MetricasEvento {
+        val inscripciones = springRemote.inscripcionesPorEvento(idEvento)
+            .filter { it.texto("estado")?.uppercase() != "CANCELADO" }
+        val totalInscritos = inscripciones.size
+
+        val asistencias = springRemote.asistenciasPorEvento(idEvento)
+            .count {
+                val estado = it.texto("estado_validacion")?.uppercase()
+                estado == "VALIDADA" || estado == "SIN_VALIDACION"
+            }
+
+        val encuestas = springRemote.encuestasPorEvento(idEvento)
+        val suma = encuestas.sumOf { it.entero("calificacion") ?: 0 }
+        val comentarios = encuestas.mapNotNull { it.texto("comentarios") }
+            .filter { it.isNotBlank() }
+
+        return MetricasEvento(
+            totalInscritos = totalInscritos,
+            totalAsistencias = asistencias,
+            porcentajeAsistencia = if (totalInscritos > 0) {
+                (asistencias * 100) / totalInscritos
+            } else {
+                0
+            },
+            encuestasRespondidas = encuestas.size,
+            porcentajeEncuestas = if (totalInscritos > 0) {
+                (encuestas.size * 100) / totalInscritos
+            } else {
+                0
+            },
+            satisfaccionPromedio = if (encuestas.isNotEmpty()) {
+                Math.round(suma.toDouble() / encuestas.size * 100.0) / 100.0
+            } else {
+                0.0
+            },
+            comentarios = comentarios,
+        )
+    }
+
+    private fun JsonObject.texto(campo: String): String? =
+        get(campo)?.takeIf { !it.isJsonNull }?.asString
+
+    private fun JsonObject.entero(campo: String): Int? =
+        get(campo)?.takeIf { !it.isJsonNull }?.asInt
 
     /**
      * Métricas calculadas con la caché Room. Es la fuente principal cuando no

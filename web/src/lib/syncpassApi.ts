@@ -15,6 +15,9 @@ export type Usuario = {
 }
 export type UnidadVecinal = { id_unidad: number; nombre: string; direccion_referencial: string | null; latitud: number | null; longitud: number | null }
 export type AreaTematica = { id_area: number; nombre: string; descripcion: string | null }
+export type Responsable = { id_usuario: number; nombre: string; correo: string; rol: string }
+export type ProyectoRef = { id_proyecto: number; titulo: string }
+export type EventoRef = { id_evento: number; nombre: string }
 export type Proyecto = {
   id_proyecto: number
   id_coordinador: number
@@ -28,11 +31,13 @@ export type Proyecto = {
   fecha_inicio: string
   fecha_termino: string
   estado: string
+  docentes?: Responsable[]
+  voluntarios?: Responsable[]
 }
 export type Evento = {
   id_evento: number
   id_proyecto: number
-  proyecto?: Proyecto
+  proyecto?: ProyectoRef
   nombre: string
   descripcion: string | null
   fecha_inicio: string
@@ -40,17 +45,20 @@ export type Evento = {
   cupos_maximos: number
   recinto: string | null
   direccion: string | null
+  region?: string | null
+  comuna?: string | null
   latitud: number | null
   longitud: number | null
   radio_validacion_metros: number
   estado: string
+  responsables?: Responsable[]
 }
 export type Inscripcion = {
   id_inscripcion: number
   id_usuario: number
   usuario?: Usuario
   id_evento: number
-  evento?: Evento
+  evento?: EventoRef
   fecha_inscripcion: string
   estado: string
   asistencia?: { estado_validacion: string } | null
@@ -64,6 +72,8 @@ export type Asistencia = {
   longitud: number | null
   estado_validacion: string
   estado_sincronizacion: string
+  identificador_operacion?: string | null
+  registrado_por?: string | null
 }
 export type Encuesta = {
   id_encuesta: number
@@ -73,6 +83,7 @@ export type Encuesta = {
   comentarios: string | null
   fecha_respuesta: string
   estado_sincronizacion: string
+  identificador_operacion?: string | null
 }
 export type MetricasEvento = {
   totalInscritos: number

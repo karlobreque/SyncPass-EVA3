@@ -34,6 +34,8 @@ flowchart LR
 - Cognito es la autoridad de identidad; la web nunca maneja contraseñas.
 - La API Gateway/EC2 valida el token y aplica las reglas de negocio.
 - Supabase es la persistencia del backend, no se consulta desde los paneles.
+- En desarrollo, `VITE_API_URL` puede apuntar directo a Spring Boot
+  (`http://localhost:8081/api`) sin gateway; el diagrama muestra producción.
 
 ## 2. C4 — Nivel 2: Contenedores
 
@@ -176,7 +178,18 @@ Auth (OIDC) → useRole → Guards
 - El diseño se expresa con clases semánticas (`.app-card`, `.btn-primary`,
   `.pill-tabs`, `.app-input`) y variables CSS.
 
-## 6. Limitaciones actuales
+## 6. Alcance C4 y contrato compartido
+
+Se documentan **C1 (contexto)**, **C2 (contenedores)** y **C3 (componentes)**.
+No se usa C4 nivel 4 (diagrama de código) para no duplicar el detalle de
+`src/lib/syncpassApi.ts` y `MAP.md`; el contrato JSON se mantiene en
+`MODELO_DATOS.md`.
+
+El backend Spring Boot y sus endpoints `/api/supabase/...` son los mismos que
+consume Android. La web no tiene fallback offline: si la API no responde,
+muestra el error de red correspondiente.
+
+## 7. Limitaciones actuales
 
 - No hay E2E ni capturas responsive automatizadas.
 - No hay estado global ni caché (React Query/SWR).

@@ -1,4 +1,4 @@
-# Mapa del proyecto SyncPass-Movil
+# Mapa del proyecto Android (SyncPass-EVA3)
 
 > **Objetivo:** saber qué contiene cada archivo y si hay que modificarlo, sin releer todo el proyecto.
 > **Uso:** busca el archivo o la responsabilidad en las tablas y ve directo a la sección indicada.
@@ -22,12 +22,13 @@
 
 | Archivo | Contenido | Marca | Cuándo modificarlo |
 | --- | --- | --- | --- |
-| `MainActivity.kt` | Decide login vs. dashboard, restaura sesión, conecta Cognito y `DemoAuth`, y aplica el tema claro/oscuro persistido. Usa `@AndroidEntryPoint`. | 🟢 | Cambios de navegación, sesión, arranque o tema. |
+| `MainActivity.kt` | Decide login vs. dashboard, restaura sesión, conecta Cognito y aplica el tema claro/oscuro persistido. Usa `@AndroidEntryPoint`. | 🟢 | Cambios de navegación, sesión, arranque o tema. |
 | `SyncPassApplication.kt` | `@HiltAndroidApp`; crea el contenedor de dependencias y siembra Room si está vacía. | 🟡 | Cambios en el arranque o el seed inicial. |
 | `data/auth/CognitoAuthManager.kt` | Login, logout y restauración con AWS Cognito. | 🟢 | Flujos de autenticación real. |
 | `data/auth/AuthRepository.kt` | Contrato de autenticación + implementación que envuelve Cognito. | 🟢 | Cambiar de proveedor de identidad. |
 | `data/auth/JwtUtils.kt` | Decodifica el JWT, define `Role` y `UserSession`. | 🟡 | Si cambian los grupos de Cognito o los roles. |
-| `data/auth/DemoAuth.kt` | Perfiles ficticios por rol, nombres “Nombre Apellido”, correos `@syncpass.cl` y etiqueta “Rol - Nombre Apellido”. | 🟢 | Alta/baja de perfiles demo o roles. |
+| `data/remote/RemoteAvailability.kt` | Health del backend, estado `ONLINE/OFFLINE/LOCAL_ONLY` y enfriamiento de 10 s. | 🟢 | Cambios en la detección de conectividad o en la URL del health. |
+| `data/remote/SpringBackendDataSource.kt` | Adaptador del contrato `/api/supabase/...` compartido con la web. | 🟢 | Cambios en endpoints o mapeos del backend. |
 | `data/model/Models.kt` | Modelos de dominio: `Usuario`, `DocenteRef`, `Proyecto`, `Evento`, `Inscripcion`, `Inscrito`, métricas. | 🟢 | Si cambian campos o reglas de negocio. |
 | `data/model/UbicacionesChile.kt` | Catálogo de 16 regiones y sus comunas para el formulario de evento. **Código puro.** | 🟡 | Si cambia el catálogo territorial o los nombres. |
 | `data/model/Responsables.kt` | Tipos, roles, acciones y cálculo de altas/bajas de responsables. **Código puro.** | 🟢 | Cambios en la regla de responsables. Tiene tests. |
@@ -68,9 +69,9 @@
 | `ui/components/QrCode.kt` | Generación de QR con ZXing. | 🟡 | Cambiar contenido o tamaño del QR. |
 | `ui/components/ThemeModeSelector.kt` | Selector compacto Automático/Claro/Oscuro con menú desplegable. | 🟢 | Cambios en el control de tema. |
 | `ui/components/SyncStatusButton.kt` | Icono de sincronización con contador de pendientes y menú de estado/acción. | 🟢 | Cambios en el acceso a la sincronización. |
-| `ui/dashboard/DashboardScreen.kt` | Contenedor por rol, icono de sincronización y selector de tema. | 🟢 | Cambios en el shell, tema o sync manual. |
-| `ui/dashboard/DashboardViewModel.kt` | Estado de sincronización: `pendingSync`, `syncing`, `syncMessage`. | 🟢 | Cambios en sync o contador. |
-| `ui/login/LoginScreen.kt` | Login Cognito, selector de rol/perfiles demo, formato “Rol - Nombre Apellido” y selector de tema. | 🟢 | Cambios en autenticación, acceso demo o tema. |
+| `ui/dashboard/DashboardScreen.kt` | Contenedor por rol, icono de sincronización, aviso “Sin conexión · Room” y selector de tema. | 🟢 | Cambios en el shell, tema, sync manual o indicador offline. |
+| `ui/dashboard/DashboardViewModel.kt` | Estado de sincronización (`pendingSync`, `syncing`, `syncMessage`) y `remoteStatus`. | 🟢 | Cambios en sync, contador o estado remoto. |
+| `ui/login/LoginScreen.kt` | Login solo con Cognito y selector de tema; sin accesos directos. | 🟢 | Cambios en autenticación o tema. |
 | `ui/login/LoginUiState.kt` | Estado inmutable de la pantalla de login. | 🟢 | Nuevos campos o estados visuales. |
 | `ui/login/LoginViewModel.kt` | Validación, carga, error, desafío de contraseña y tokens. | 🟢 | Reglas de login. |
 | `ui/login/LoginViewModelTest.kt` | Pruebas del ViewModel con repositorio falso. | 🟢 | Cambios en el flujo de login. |
@@ -114,7 +115,6 @@
 | `app/src/test/.../LocationValidatorTest.kt` | 12 casos del validador GPS, incluida la normalización del radio. | 🟢 | Si cambia la regla de distancia, precisión o catálogo de radios. |
 | `app/src/test/.../FechaValidatorTest.kt` | 12 casos de rangos de fecha/hora y período de proyecto. | 🟢 | Si cambia la regla término ≥ inicio o el rango del proyecto. |
 | `app/src/test/.../DateTimeUtilsTest.kt` | 7 casos de formatos y reloj. | 🟢 | Si cambia el formato de fecha/hora. |
-| `app/src/test/.../DemoAuthTest.kt` | 4 casos de perfiles demo por rol y sesión. | 🟢 | Si cambia `DemoAuth`. |
 | `app/src/test/.../ResponsablesTest.kt` | 3 casos de altas, bajas y cambio de rol. | 🟢 | Si cambia el cálculo de responsables. |
 | `app/src/test/.../MappersTest.kt` | 7 casos de mapeo Room ↔ modelo (incluye auditoría). | 🟢 | Si cambian modelos/entidades. |
 | `app/src/test/.../UbicacionEventoTest.kt` | 22 casos de parseo de enlaces/coordenadas y reglas de precisión. | 🟢 | Si cambia `UbicacionEvento.kt`. |
@@ -159,7 +159,7 @@ Comandos:
 
 | Pantalla | Composable | ViewModel | Acciones principales |
 | --- | --- | --- | --- |
-| Login | `ui/login/LoginScreen.kt` | `MainActivity` | Cognito, acceso demo. |
+| Login | `ui/login/LoginScreen.kt` | `MainActivity` | Cognito (sin accesos directos). |
 | Shell por rol | `ui/dashboard/DashboardScreen.kt` | `DashboardViewModel` | Sync manual, banner local, logout. |
 | Admin usuarios | `ui/panels/AdminPanel.kt` | `AdminViewModel` | CRUD usuarios/roles. |
 | Docente resumen | `ui/panels/DocentePanel.kt` → `ResumenTab` | `DocenteViewModel` | Métricas, próximo evento. |
@@ -174,8 +174,10 @@ Comandos:
 Flujo de datos:
 
 ```text
-Compose → ViewModel → SyncPassRepository ─┬→ Room (local, Flow)
-                                          └→ SupabaseDataSource → SupabaseClient → SupabaseApi (Retrofit)
+Compose → ViewModel → SyncPassRepository ─┬→ RemoteAvailability (health)
+                                          ├→ Room (local, Flow)
+                                          ├→ SpringBackendDataSource → SyncPassBackendApi
+                                          └→ SupabaseDataSource (respaldo)
                                                ↓
                                      StateFlow / Flow → Compose
 ```
@@ -192,7 +194,7 @@ Compose → ViewModel → SyncPassRepository ─┬→ Room (local, Flow)
 | Evento dentro del período del proyecto | `FechaValidator.kt`, `FechaValidatorTest.kt`, `DefaultSyncPassRepository.kt`, `REQUISITOS.md`. |
 | Responsables e historial | `Responsables.kt`, `ResponsableEntity`, `ResponsableHistorialEntity`, `DefaultSyncPassRepository.kt`, `DocentePanel.kt`. |
 | Configuración GPS del evento | `UbicacionEvento.kt`, `UbicacionEventoDialog.kt`, `DefaultSyncPassRepository.kt`, `DocentePanel.kt`, `UbicacionEventoTest.kt`, `REQUISITOS.md`. |
-| Perfiles demo | `DemoAuth.kt`, `LoginScreen.kt`, `users.md`. |
+| Perfiles demo/respaldo local | `LocalSeed.kt`, `DefaultSyncPassRepository.kt`, `users.md`. |
 | Regiones o comunas | `UbicacionesChile.kt`, `RegionComunaFields`, `../../mockups/MOCKUPS.md`. |
 | Flujo de datos | `DefaultSyncPassRepository.kt`, tests, `archivo/AVANCES.md`, `CAMBIOS.md`. |
 | Pantalla | Su `ViewModel` y `Panel`; si cambia la vista, `../../mockups/MOCKUPS.md` y `../../mockups/index.html`. |

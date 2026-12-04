@@ -27,10 +27,11 @@ Levantamiento → Diseño → Implementación → Validación → Documentación
 | 1 | Modo local/demo. | Seed ficticio, Room y fallbacks del repositorio. |
 | 2 | Validación GPS. | Validador Haversine, proveedor GPS y bloqueo por radio. |
 | 3 | Experiencia de acreditación. | Estado GPS en escáner y bloqueo por distancia. |
-| 4 | Sincronización explícita y acceso demo. | Botón “Sincronizar ahora”, banner local y login por rol. |
+| 4 | Sincronización explícita. | Botón “Sincronizar ahora” y banner local. |
 | 5 | Calidad y documentación. | Tests, JaCoCo, docs C4/alcance/mockups y bitácora. |
 | 6 | Configuración de eventos sin GPS. | Región/comuna, radio cerrado y retiro de latitud/longitud del formulario. |
-| 7 | Perfiles demo y responsables. | Selector de perfil por rol, responsables docentes/voluntarios e historial. |
+| 7 | Perfiles demo y responsables. | Responsables docentes/voluntarios e historial. |
+| 8 | Backend compartido y offline real. | `SpringBackendDataSource`, health check y fallback a Room; login solo Cognito. |
 
 El detalle de cada sesión está en [archivo/AVANCES.md](archivo/AVANCES.md).
 
@@ -76,13 +77,12 @@ Se priorizó la lógica de dominio pura:
 | `UbicacionesChileTest` | Catálogo de 16 regiones y sus comunas. |
 | `FechaValidatorTest` | Rango término ≥ inicio, formatos ISO y eventos dentro del período del proyecto. |
 | `DateTimeUtilsTest` | Conversión ISO ↔ millis, formatos y reloj. |
-| `DemoAuthTest` | Perfiles demo, roles y sesión. |
 | `ResponsablesTest` | Altas, bajas y cambios de rol de responsables. |
 | `MappersTest` | Round-trip modelo ↔ entidad y campos opcionales. |
 | `ExampleUnitTest` | Sanidad del entorno de pruebas. |
 | `AdminViewModelTest` | `AdminViewModel` con un repositorio falso y `Dispatchers.Main` de prueba. |
 
-**Total:** 73 casos, 0 fallos.
+**Total:** 78 casos, 0 fallos.
 
 Comando:
 
@@ -104,14 +104,14 @@ Resultado actual:
 
 | Métrica | Cobertura |
 | --- | --- |
-| Instrucciones | 82,6% |
-| Ramas | 78,6% |
-| Líneas | 94,1% |
-| Complejidad | 69,7% |
-| Métodos | 71,4% |
-| Clases | 81,8% |
+| Instrucciones | 82,4% |
+| Ramas | 79,4% |
+| Líneas | 94,0% |
+| Complejidad | 65,5% |
+| Métodos | 69,2% |
+| Clases | 86,2% |
 
-**Perímetro medido:** lógica de dominio testeable en JVM (validador GPS, fechas, snapshots, cuentas demo, modelos, mappers y utilidades de fecha/hora). Se excluyen pantallas Compose y `LocationProvider` porque dependen de Android/GPS real y requieren pruebas instrumentadas.
+**Perímetro medido:** lógica de dominio testeable en JVM (validador GPS, fechas, snapshots, modelos, mappers y utilidades de fecha/hora). Se excluyen pantallas Compose y `LocationProvider` porque dependen de Android/GPS real y requieren pruebas instrumentadas.
 
 > **Nota de transparencia:** si se incluyera toda la app en JaCoCo, el porcentaje
 > global baja (≈6,8% instrucciones / 12,9% líneas) porque las pantallas Compose y
@@ -123,12 +123,12 @@ Resultado actual:
 
 | Escenario | Resultado esperado |
 | --- | --- |
-| Login demo por cada rol | Abre el panel correcto. |
+| Login Cognito por cada rol | Abre el panel correcto. |
+| Backend detenido | La app sigue con Room y muestra “Sin conexión · Room”. |
 | Crear evento con región/comuna y radio | Las listas dependientes funcionan y el radio solo ofrece 20/40/60/80/100 m. |
 | Crear evento sin GPS | El evento queda sin coordenadas y no se pide ubicación actual. |
 | Programar evento fuera del proyecto | El guardado se bloquea con el mensaje del período permitido. |
 | Programar evento el último día del proyecto | Se permite cualquier hora de ese día. |
-| Elegir perfil demo por rol | Se listan al menos dos perfiles del rol seleccionado. |
 | Asignar y quitar responsables | La tarjeta refleja el equipo actual y el historial registra ambos movimientos. |
 | Escanear QR dentro del radio | Asistencia `VALIDADA`. |
 | Escanear QR fuera del radio | Bloqueo con distancia y radio. |
@@ -141,12 +141,16 @@ Resultado actual:
 
 - Pruebas instrumentadas de cámara y GPS.
 - Pruebas de integración con Supabase real.
-- Pruebas end-to-end de sincronización con backend disponible.
+- Pruebas E2E de la cola offline (asistencia/encuesta) contra backend real.
+  La prueba web → Android ya está registrada en
+  `docs/comun/evidencias/android-1.11.0/e2e-web-android.md`.
 - Pruebas de accesibilidad y tamaños de pantalla.
 
 ## 6. Uso de inteligencia artificial
 
 La IA se usó como **asistente de apoyo**, no como sustituto del criterio técnico.
+La auditoría central de controles y hallazgos está en
+[`docs/comun/USO_IA.md`](../../docs/comun/USO_IA.md).
 
 ### 6.1 Usos permitidos y aplicados
 
@@ -158,7 +162,7 @@ La IA se usó como **asistente de apoyo**, no como sustituto del criterio técni
 
 ### 6.2 Controles aplicados
 
-1. **Verificación contra el código real:** cada afirmación de la documentación se contrastó con archivos y versiones del proyecto.
+1. **Verificación contra el código real:** cada afirmación se contrasta con archivos y versiones del proyecto. En la revisión del 2026-12-04 se corrigieron cifras/versiones desalineadas y una dependencia incorrecta en el diagrama C3.
 2. **Compilación obligatoria:** ningún cambio se aceptó sin `assembleDebug`.
 3. **Pruebas ejecutables:** las propuestas de lógica se convirtieron en tests JUnit.
 4. **Datos ficticios:** no se incorporó información personal real.
@@ -167,10 +171,18 @@ La IA se usó como **asistente de apoyo**, no como sustituto del criterio técni
 
 ### 6.3 Evidencia de no alucinación
 
-- Las versiones documentadas provienen de `libs.versions.toml` y `app/build.gradle.kts`.
+- Las versiones documentadas provienen de `libs.versions.toml`, `app/build.gradle.kts` y `package.json`.
 - Los porcentajes de cobertura provienen del XML generado por JaCoCo.
 - Los estados de la rúbrica se contrastaron con el código y se marcaron honestamente como parciales/pendientes.
-- El backend Spring Boot sí está en `backend/`; no se documentó como verificado el origen EC2 porque no hay evidencia directa desde el repositorio. El API Gateway desplegado responde `401` sin token, lo que confirma que el endpoint está protegido.
+- La EC2 está documentada con capturas en `docs/comun/evidencias/` (instancia y
+  proceso `cursos-0.1-SNAPSHOT.jar`); el health del servicio desplegado sigue
+  pendiente (P-05). El API Gateway responde `401` sin token.
+- Las capturas y logs de la entrega se generaron desde el emulador/backend
+  local; no se inventaron evidencias ni se usaron datos personales reales.
+- Las secciones históricas de `archivo/AVANCES.md`, `REGISTRO.md` y las
+  entradas antiguas de `CAMBIOS.md` conservan cifras de su fecha. El estado
+  vigente está en `README.md`, `CAMBIOS.md` (sección 1.11.0) y
+  `docs/comun/PENDIENTES.md`.
 
 ## 7. Gestión de riesgos
 
@@ -187,8 +199,10 @@ La IA se usó como **asistente de apoyo**, no como sustituto del criterio técni
 
 ## 8. Control de versiones y reproducibilidad
 
-- El proyecto se mantiene en el directorio `SyncPass-Movil`.
-- El directorio actual **no está inicializado como repositorio Git**; se recomienda `git init`, un `.gitignore` para `local.properties`, `build/`, `.gradle/` y llaves, y commits atómicos por iteración.
+- El proyecto vive en el monorepositorio `SyncPass-EVA3`, con ramas `main`
+  (estable) y `develop` (integración), remoto `origin` y tags de release.
+- El control de versiones usa `.gitignore` para `local.properties`, `build/`,
+  `.gradle/`, llaves y credenciales; los commits son atómicos por iteración.
 - El build usa Gradle Wrapper y dependencias fijadas en `libs.versions.toml`.
 - Las credenciales se inyectan por `local.properties` o variables de entorno.
 

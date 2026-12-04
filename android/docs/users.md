@@ -1,14 +1,15 @@
-# Usuarios, roles y acceso a la demo
+# Usuarios, roles y login
 
 > **Documento interno de evaluación.**
 > Todas las cuentas, nombres, correos y datos asociados son **ficticios**. No corresponden a personas reales ni deben usarse fuera del contexto académico.
 >
-> **Última actualización:** 2026-12-02
+> **Última actualización:** 2026-12-04
 >
 > **Cuentas Cognito:** no se versionan por seguridad. Se entregan por canal
 > privado; ver la sección “Credenciales” de
 > [`docs/comun/README.md`](../../docs/comun/README.md#credenciales).
-> Los correos `@syncpass.cl` de este documento son perfiles del **acceso rápido local**, no cuentas Cognito.
+> Los correos `@syncpass.cl` son el **dataset local de respaldo**; no son
+> cuentas Cognito y ya no se eligen desde el login.
 
 ---
 
@@ -18,14 +19,17 @@
 > privado y no debe subirse al repositorio. Ver
 > [`docs/comun/README.md#credenciales`](../../docs/comun/README.md#credenciales).
 
-El **acceso rápido demo** de la app no solicita contraseña: crea una sesión
-local con el rol seleccionado.
+El login de la app funciona **solo con Cognito**. Si la API no responde, el
+correo autenticado se asocia a un perfil local (`demoAlias`) para que la app
+pueda seguir operando con Room; no hay un selector de perfiles en la pantalla
+de login.
 
 ---
 
-## 2. Cuentas de demostración
+## 2. Dataset local de respaldo
 
-El acceso rápido permite elegir un **rol** y luego uno de sus **perfiles ficticios**. Hay al menos dos perfiles por rol.
+Estos perfiles viven en Room y se usan cuando no hay backend disponible. No
+aparecen como accesos directos en el login; el acceso es siempre con Cognito.
 
 | Rol | Perfiles disponibles | Uso principal |
 | --- | --- | --- |
@@ -51,9 +55,9 @@ Perfiles y correos corporativos:
 | Beneficiario | Bruno Silva | `bruno.silva@syncpass.cl` |
 | Beneficiario | Carla Méndez | `carla.mendez@syncpass.cl` |
 
-> Todos los perfiles demo usan el dominio corporativo `@syncpass.cl` y se muestran como **Rol - Nombre Apellido** en el acceso rápido.
->
-> Los perfiles adicionales (por ejemplo, beneficiarios de otros talleres) se crean automáticamente en Room al entrar por primera vez con ellos.
+> Todos los perfiles demo usan el dominio `@syncpass.cl` y sirven como
+> respaldo local. Los perfiles adicionales (por ejemplo, beneficiarios de otros
+> talleres) se crean automáticamente en Room si el backend no está disponible.
 
 ## 2.1 Perfiles, responsables y voluntarios
 
@@ -66,29 +70,14 @@ Perfiles y correos corporativos:
 
 ## 3. Cómo entrar
 
-### 3.1 Acceso rápido local (recomendado para la demo)
-
-1. Abrir la app sin credenciales de Supabase configuradas.
-2. En la pantalla de login, bajar hasta **“Acceso rápido de demostración”**.
-3. Elegir el rol en la fila de botones. Por defecto aparece **Administrador**.
-4. Elegir uno de los perfiles listados para ese rol.
-5. La app abre el panel correspondiente con datos ficticios locales.
-
-Este acceso:
-
-- No requiere internet, Cognito ni Supabase.
-- Permite probar distintos docentes y voluntarios sin crear cuentas.
-- Sirve para recorrer todos los flujos del MVP.
-- No reemplaza el login institucional; solo se muestra cuando Supabase no está configurado.
-
-### 3.2 Login institucional con Cognito
-
 Solicitar las cuentas Cognito por canal privado; no están versionadas
 ([`docs/comun/README.md#credenciales`](../../docs/comun/README.md#credenciales)).
 
 1. Escribir el correo y la contraseña entregados por el responsable.
 2. Si es el primer ingreso, Cognito puede pedir cambio de contraseña y datos adicionales.
 3. Al autenticar, la app lee los grupos `cognito:groups` del token y abre el panel del rol.
+4. Si el backend no responde, la app mantiene la sesión y usa Room con el
+   perfil local asociado al correo; se muestra “Sin conexión · Room”.
 
 Si el rol no está reconocido, la app muestra “No se reconoció tu rol. Contacta al administrador.”
 
@@ -118,14 +107,14 @@ La base local se siembra automáticamente **solo si Room está vacía**.
 
 ### Administrador
 
-1. Entrar con el botón de Administrador.
+1. Entrar con la cuenta Cognito del grupo `Administrador`.
 2. Revisar **Usuarios**: editar un usuario y guardar.
 3. Cambiar a las pestañas Docente, Voluntario y Beneficiario para mostrar que el administrador puede supervisar todo.
 
 ### Docente
 
-1. Entrar como Docente y elegir el perfil **Andrés Morales**.
-2. Ir a **Proyectos** y editar “Alfabetización Digital para Vecinos”.
+1. Entrar con una cuenta Cognito del grupo `Docente`.
+2. Ir a **Proyectos** y editar el proyecto asignado (por ejemplo, “Alfabetización Digital para Vecinos”).
 3. Verificar docentes y voluntarios a cargo; agregar o quitar un voluntario.
 4. Abrir **Historial de responsables** y mostrar la alta o baja registrada.
 5. Ir a **Eventos** y editar “Trámites Digitales en Línea”.
@@ -137,14 +126,14 @@ La base local se siembra automáticamente **solo si Room está vacía**.
 
 ### Beneficiario
 
-1. Entrar con el botón de Beneficiario.
+1. Entrar con una cuenta Cognito del grupo `Beneficiario`.
 2. Ir a **Eventos** e inscribirse en “Trámites Digitales en Línea”.
 3. Abrir **“Mostrar QR”** o la pestaña **Mi pase QR**.
 4. Compartir el QR para que el voluntario lo escanee.
 
 ### Voluntario
 
-1. Entrar con el botón de Voluntario.
+1. Entrar con una cuenta Cognito del grupo `Voluntario`.
 2. Abrir **Escanear QR** en “Trámites Digitales en Línea”.
 3. Verificar la tarjeta GPS: distancia, precisión y estado.
 4. Escanear el QR del beneficiario.
@@ -167,11 +156,13 @@ La base local se siembra automáticamente **solo si Room está vacía**.
 
 ## 7. Preguntas frecuentes
 
-**¿Por qué no veo el bloque de acceso demo?**
-Porque `SUPABASE_URL` y `SUPABASE_ANON_KEY` están configurados. En ese caso se usa el login Cognito y, si el backend responde, el flujo remoto.
+**¿Dónde está el acceso rápido demo?**
+Se retiró en la versión 1.11.0. El login es solo con Cognito; los perfiles
+`@syncpass.cl` quedan como respaldo local cuando la API no responde.
 
-**¿Puedo usar el login demo con Supabase configurado?**
-No. El acceso demo se oculta a propósito para no mezclar una sesión local con datos remotos.
+**¿Qué pasa si el backend está caído?**
+La app detecta el health, sigue con la sesión Cognito y usa Room; muestra el
+aviso “Sin conexión · Room”. Las asistencias y encuestas quedan en cola.
 
 **¿Qué pasa si escaneo un QR de otro evento?**
 La app lo rechaza con “El QR no corresponde a este evento”.
@@ -192,7 +183,7 @@ No. Room conserva los datos locales. Las operaciones pendientes quedan en `pendi
 En cada tarjeta de proyecto o evento, botón **“Historial de responsables”**.
 
 **¿Puedo entrar con otro voluntario?**
-Sí. En el acceso demo elige el rol **Voluntario** y luego el perfil que quieras probar.
+Sí, usando otra cuenta Cognito del grupo `Voluntario`.
 
 ---
 

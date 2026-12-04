@@ -97,10 +97,12 @@ desactivado junto con Cognito para poder probar el contrato sin credenciales.
 | POST | `/supabase/asistencias` | Registrar asistencia (idempotente). |
 | GET | `/supabase/encuestas/evento/{id}` | Encuestas del evento. |
 | POST | `/supabase/encuestas` | Guardar/actualizar encuesta. |
-| POST | `/supabase/sync/lote` | Lote de acciones offline de Android. |
+| POST | `/supabase/sync/lote` | Lote de acciones mixtas (endpoint disponible). |
+| GET | `/actuator/health` | Health usado por Android para decidir online/Room. |
 
-La app Android usa además los alias `POST /supabase/sync/asistencias` y
-`POST /supabase/sync/encuestas`.
+La app Android usa los alias idempotentes `POST /supabase/sync/asistencias` y
+`POST /supabase/sync/encuestas`; el endpoint de lote queda disponible para
+clientes que agrupen varias acciones.
 
 ### Coordinación con la web
 

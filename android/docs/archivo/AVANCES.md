@@ -1,5 +1,9 @@
 # Avances del proyecto
 
+> **Documento histórico.** Conserva el estado de las sesiones hasta `1.9.x`/`1.10.x`
+> (incluidas sus cifras de pruebas y cobertura). El estado vigente está en
+> `../README.md`, `../CAMBIOS.md` (sección `1.11.0`) y `../../../docs/comun/PENDIENTES.md`.
+>
 > **Última actualización:** 2026-12-02
 > **Registro rápido de sesiones:** [`../REGISTRO.md`](../REGISTRO.md).
 > **Estado:** MVP `1.9.0` con backend Spring Boot, web React, Login MVVM y AAB firmado; pruebas unitarias en verde.

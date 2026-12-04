@@ -1,5 +1,10 @@
 # Guía · Propuesta de arquitectura AI-ready
 
+> **Importante:** este documento es la **propuesta del PDF del curso**, no el
+> estado real de SyncPass-EVA3. Lo que está implementado se contrasta en
+> [`ESTADO_ACTIVIDADES.md`](ESTADO_ACTIVIDADES.md) y en
+> [`../comun/USO_IA.md`](../comun/USO_IA.md).
+>
 > **Fuente:** `guias-androidkotlin/guia-login.pdf (PROPUESTA_ARQUITECTURA_IA.md)`.
 > **Transcripción:** automática (PDF/OCR) para facilitar la lectura y la búsqueda.
 > Puede contener errores de reconocimiento; el archivo original es la referencia.

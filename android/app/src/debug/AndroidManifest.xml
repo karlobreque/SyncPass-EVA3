@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Solo en builds debug: permite HTTP para el backend local
+      (http://10.0.2.2:8081 desde el emulador). Los builds release deben usar
+      HTTPS (EC2/API Gateway).
+    -->
+    <application android:usesCleartextTraffic="true" />
+
+</manifest>
