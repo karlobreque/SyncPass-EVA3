@@ -2,7 +2,7 @@
 
 > **Ubicación:** carpeta `mockups/` en la raíz del monorepositorio, fuera de
 > `android/` y `web/`, para que ambas aplicaciones compartan el mismo material.
-> **Actualización:** 2026-12-03 · Android `1.10.2` · web React implementada.
+> **Actualización:** 2026-12-04 · Android `1.11.0` · web React implementada.
 > **Modo oscuro:** la presentación incluye toggle ☾/☀ con la paleta oscura de Android y es responsiva.
 > **Propósito:** documentar la estructura de todas las vistas del MVP y su correspondencia con el código Compose (Android) y React (web).
 > **Naturaleza:** wireframes de baja fidelidad que representan la interfaz **implementada**, no un diseño gráfico separado.
@@ -65,13 +65,6 @@ Componentes reutilizables principales:
 │                                          │
 │                                          │
 │                                          │
-│ Acceso rápido de demostración            │
-│ Elige un rol y luego un perfil:          │
-│ [Admin] [Docente] [Voluntario] [Benef.]  │
-│ 3 perfiles para Voluntario               │
-│ [ Voluntario Demo · correo ]             │
-│ [ Voluntaria Acreditación · correo]      │
-│ [ Voluntario de Huerto · correo ]        │
 │                                          │
 │                                          │
 │ Acceso seguro mediante AWS Cognito       │
@@ -86,9 +79,8 @@ Componentes reutilizables principales:
 | Contraseña temporal | Formulario de cambio obligatorio. |
 | Atributos faltantes | Solicita nombre y teléfono. |
 | Login exitoso | Muestra tokens y botón “Continuar”. |
-| Supabase configurado | Oculta la tarjeta de acceso demo. |
 
-**Trazabilidad:** `DemoAuth.accountsFor(role)` alimenta la lista de perfiles; `MainActivity` convierte la cuenta elegida en `UserSession`.
+**Trazabilidad:** `LoginViewModel` y `AuthRepository` (Cognito) entregan la sesión que `MainActivity` guarda como `UserSession`. El acceso rápido demo se retiró en 1.11.0.
 
 ---
 
@@ -705,9 +697,9 @@ Componentes reutilizables principales:
 | # | Vista | Archivo / composable | Estado | Evidencia |
 | --- | --- | --- | --- | --- |
 | 1 | Login institucional | `ui/login/LoginScreen.kt` + `LoginViewModel.kt` + `AuthRepository.kt` | Implementado | `LoginViewModelTest`; Cognito real verificado. |
-| 2 | Acceso demo | `LoginScreen` → `DemoAccessCard` | Implementado | `DemoAuthTest`. |
+| 2 | Acceso demo | `LoginScreen` → `DemoAccessCard` | Retirado | Retirado en 1.11.0; `DemoAuth` y `DemoAuthTest` eliminados. |
 | 3 | Shell del dashboard | `ui/dashboard/DashboardScreen.kt` | Implementado | Reloj en vivo; manual. |
-| 4 | Sincronización manual | `DashboardScreen` + `DashboardViewModel` | Implementado | Manual. |
+| 4 | Sincronización manual y automática | `DashboardScreen` + `DashboardViewModel` + `SyncScheduler` | Implementado | Manual; automática cada 15 min. |
 | 5 | Admin — Usuarios | `ui/panels/AdminPanel.kt` | Implementado | Local + manual. |
 | 6 | Admin — pestañas embebidas | `AdminPanel` | Implementado | Reutiliza paneles. |
 | 7 | Docente — Resumen | `DocentePanel` → `ResumenTab` | Implementado | Métricas locales. |
@@ -726,10 +718,8 @@ Componentes reutilizables principales:
 | 20 | Docente — Nuevo evento | `DocentePanel` → `EventoForm` | Implementado | Validaciones + manual. |
 | 21 | Docente — QR del evento | `DocentePanel` → QR del evento | Implementado | QR ZXing. |
 | 22 | Docente — Responsables | `DocentePanel` → responsables/historial | Implementado | `ResponsablesTest`. |
-| 23 | Beneficiario — Mi información | `BeneficiarioPanel` → `InfoTab` | Implementado | Manual. |
-| 24 | Voluntario — Asistencia registrada | `VoluntarioPanel` → resultado del escaneo | Implementado | `LocationValidatorTest`. |
-| 25 | Administrador — Roles | `AdminPanel` → catálogo de roles | Implementado | CRUD local + API. |
-| 26 | Docente — Ubicación del evento | `UbicacionEventoDialog` | Implementado | `UbicacionEventoTest`. |
+| 23 | Voluntario — Asistencia registrada | `VoluntarioPanel` → resultado del escaneo | Implementado | `LocationValidatorTest`. |
+| 24 | Administrador — Roles | `AdminPanel` → catálogo de roles | Implementado | CRUD local + API. |
 
 ### 16.1 Trazabilidad de la web
 
@@ -748,7 +738,7 @@ Componentes reutilizables principales:
 | W11 | Beneficiario · Encuesta | `BeneficiarioPanel` → encuesta | Implementado | Calificación y comentarios |
 
 La web comparte backend Spring Boot y base Supabase con Android. Ver
-`../../web/docs/INTEGRACION_BACKEND.md`.
+`../web/docs/INTEGRACION_BACKEND.md`.
 
 ---
 
@@ -770,7 +760,7 @@ La web comparte backend Spring Boot y base Supabase con Android. Ver
 > También existe una versión interactiva en HTML: [`index.html`](index.html), con toggle Android/Web y QR generados en el navegador.
 
 1. Compilar e instalar el APK.
-2. Entrar con cada cuenta demo.
+2. Entrar con Cognito usando una cuenta de cada rol.
 3. Recorrer todas las pestañas y comparar con este documento.
 4. Verificar los estados de GPS con y sin coordenadas.
 5. Revisar que los banners de modo local aparezcan en Admin, Docente, Voluntario y Beneficiario.
