@@ -66,6 +66,16 @@ Llamadas a la API desde el navegador (los `204` son los preflight CORS):
 | Archivo | Qué demuestra |
 | --- | --- |
 | `vercel-panel-docente.png` | Web en producción con sesión iniciada y proyecto real del backend. |
+| `android-evento-web.png` | Evento creado en la web, visible en el panel del docente de Android. |
+| `android-voluntario-evento.png` | Evento con responsable voluntario, visible en el panel del voluntario. |
+
+Documentos de la prueba:
+
+| Archivo | Qué demuestra |
+| --- | --- |
+| `e2e-web-android-completo.md` | Flujo completo web ↔ Android con docente y voluntario. |
+| `formulario-y-edicion-2026-12-04.md` | Formulario de eventos equivalente al móvil, edición de responsables/ubicación y fix del 500 del backend. |
+
 
 ## 5. Problemas encontrados y resueltos durante el despliegue
 
