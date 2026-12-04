@@ -19,6 +19,51 @@
 
 ---
 
+## Sesión 2026-12-04 — Backend EC2 con responsables y E2E completo web ↔ Android
+
+### Objetivo
+
+Desplegar en la EC2 el backend real (proyecto `fs2-api`, `com.duoc.cursos`) con
+la feature de responsables que faltaba, y cerrar la prueba E2E completa contra
+el despliegue real (web en Vercel → API Gateway → EC2 → Supabase).
+
+### Cambios
+
+**Backend (`fs2-api`, desplegado en la EC2)**
+
+| Cambio | Detalle |
+| --- | --- |
+| Tablas | `proyecto_responsable` y `evento_responsable` (las crea Hibernate con `ddl-auto: update`) |
+| Contrato | `Proyecto.docentes` / `Proyecto.voluntarios` y `Evento.responsables` con `id_usuario`, `nombre`, `correo`, `rol` |
+| Entrada | `docentes_ids` y `voluntarios_ids` al crear o actualizar |
+| Herencia | Un evento sin responsables hereda los de su proyecto; un proyecto sin ids deja al coordinador como docente responsable |
+| Control de versiones | El backend estaba fuera de Git: se inicializó el repo con `.gitignore` que excluye `.env`, `*.pem` y secretos |
+
+**Android (`SyncPass-EVA3`)**
+
+| Cambio | Detalle |
+| --- | --- |
+| `DefaultSyncPassRepository` | El alta y la edición de proyectos y eventos ahora envían `docentes_ids` y `voluntarios_ids`. Antes solo se guardaban en Room y el backend nunca recibía los responsables |
+
+### Verificación (contra el despliegue real)
+
+| Flujo | Resultado |
+| --- | --- |
+| Android crea proyecto con voluntario | ✅ `POST /api/supabase/proyectos` 200; el backend guarda `docentes` y `voluntarios` |
+| El proyecto se ve en la web de Vercel | ✅ |
+| La web crea un evento en ese proyecto | ✅ hereda el voluntario (`resp=[docente(DOCENTE), voluntario(VOLUNTARIO)]`) |
+| El voluntario lo ve en Android | ✅ panel Voluntario con el evento |
+| Pruebas | ✅ Android 81/81 · Web 35/35 |
+
+Dos detalles que conviene no repetir: los ids de entrada no pueden llevar
+`@JsonIgnore` (Jackson deja de deserializarlos) y con `orphanRemoval` la
+colección del padre debe sincronizarse con las filas nuevas o Hibernate las
+borra al hacer flush.
+
+Detalle y capturas: `docs/comun/evidencias/vercel-web/e2e-web-android-completo.md`.
+
+---
+
 ## Sesión 2026-12-04 — E2E web (Vercel) ↔ Android con docente y voluntario
 
 ### Objetivo
