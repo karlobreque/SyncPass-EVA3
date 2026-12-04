@@ -11,9 +11,13 @@
 | Archivo | Qué demuestra |
 | --- | --- |
 | `android-login.png` | Login móvil solo con Cognito; ya no muestra el bloque de acceso rápido. |
-| `android-online.png` | Dashboard con backend disponible, 3 proyectos y el proyecto `ProjectBeta1` creado desde la web. |
+| `android-online.png` | Dashboard con backend disponible y 5 proyectos del docente. |
+| `android-projects-web.png` | Lista Android con `Proyecto Web E2E 0309` y “2 eventos creados”. |
+| `android-events-web.png` | Evento `Evento Web E2E 0309-1` creado desde la web y visible en Android. |
+| `web-e2e.png` | Web después de crear el proyecto y evento. |
 | `android-offline.png` | Dashboard con la API no alcanzable: aviso “Sin conexión · Room” y datos del seed local. |
 | `cross-check-web-android.txt` | Proyectos del backend y logs Android que confirman la lectura compartida. |
+| `e2e-web-android.md` | Registro completo de la prueba Web → Android. |
 | `logs-online.txt` | Peticiones reales al health y a `/api/supabase/...` con respuestas 200. |
 | `logs-offline.txt` | Fallo de health (`SocketException`) y login Cognito que continúa con Room. |
 | `backend-health.json` | Respuesta `{"status":"UP"}` de `/api/actuator/health`. |

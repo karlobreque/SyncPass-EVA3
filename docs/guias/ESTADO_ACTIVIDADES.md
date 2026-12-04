@@ -159,6 +159,7 @@ Dashboard y documentar 2–3 ADR.
 | `./gradlew :app:jacocoDebugUnitTestReport` | ✅ 82,4% instrucciones · 94,0% líneas |
 | Backend arriba + health | ✅ 200 y lecturas de usuarios/proyectos/eventos |
 | Backend detenido | ✅ Room + aviso “Sin conexión · Room” |
+| Web → Android | ✅ 2 proyectos y 3 eventos creados en web visibles en Android |
 | `./gradlew :app:bundleRelease` | ✅ AAB firmado (1.10.2; pendiente regenerar para 1.11.0) |
 | `jarsigner -verify app-release.aab` | ✅ `jar verified` |
 | `keytool -printcert -jarfile app-release.aab` | ✅ `CN=SyncPass EVA3` |
