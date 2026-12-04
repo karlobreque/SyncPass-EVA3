@@ -112,6 +112,9 @@ El MVP se considera aceptado cuando:
 
 ## 8. Roadmap posterior al MVP
 
+> Registro central y priorizado:
+> [`../../docs/comun/PENDIENTES.md`](../../docs/comun/PENDIENTES.md).
+
 | Prioridad | Actividad | Resultado esperado |
 | --- | --- | --- |
 | Alta | Desplegar el backend Spring Boot en la EC2 definitiva y alinear `RolesFilter`. | Cumplir el contenedor backend y la seguridad por rol. |

@@ -172,3 +172,6 @@ Dashboard y documentar 2–3 ADR.
 > Para la defensa: poder explicar **por qué** se usó Cognito en vez de un
 > `/api/auth/login` propio, y **cómo** funciona la sincronización offline, vale
 > más que aplicar toda la propuesta de arquitectura.
+>
+> **Pendientes centralizados:** ver
+> [`../../docs/comun/PENDIENTES.md`](../../docs/comun/PENDIENTES.md).
