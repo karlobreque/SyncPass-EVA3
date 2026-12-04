@@ -77,10 +77,12 @@ instancia `i-075e326db78dd0985`:
 34.227.221.114:8080/api/usuarios
 ```
 
-> **Ojo:** el backend del repositorio usa el puerto `8081`
-> (`server.port: ${PORT:8081}`) y `spring.application.name: syncpass-api`. Si el
-> proceso desplegado escucha en `8080` y `/api/health` responde `cursos-api`,
-> hay que confirmar qué jar está corriendo y desplegar el backend correcto.
+> **Nombre y puerto:** el jar desplegado se llama `cursos-0.1-SNAPSHOT.jar` y su
+> health responde `cursos-api`. **`cursos-api` es el nombre histórico del
+> backend que creamos**; en este repositorio se renombró a `syncpass-api`. El
+> puerto desplegado es `8080` (el repo usa `8081` por defecto, pero se puede
+> sobrescribir con `PORT=8080`). No es un error funcional: solo hay que
+> documentar el nombre histórico y capturar el health.
 
 ### 2.4 Alternativa con AWS CLI
 
@@ -224,7 +226,7 @@ conteos de Supabase.
 | --- | --- | --- |
 | API Gateway protegido (`401` sin token) | ✅ Verificado 2026-12-03 | `api-gateway-sin-token.txt` |
 | Instancia EC2 (`i-075e326db78dd0985`, `t3.micro`, `us-east-1c`) | ✅ Verificado 2026-12-03 | `ec2-instancia.png`, `ec2-listado.png` |
-| Servicio Spring Boot en EC2 | 🟡 Host `running` y 0 unidades fallidas, pero falta el servicio/jar y el health | `ec2-systemstatus.png` |
+| Servicio Spring Boot en EC2 | 🟡 Proceso `cursos-0.1-SNAPSHOT.jar` (PID 2345) activo en `:8080`; falta captura del health | `ec2-systemstatus.png`, `ec2-proceso-java.png` |
 | Rutas API Gateway con JWT Authorizer | ✅ Verificado 2026-12-03 | `api-gateway-rutas-jwt.png`, `api-gateway-autorizacion-proxy.png` |
 | Integración API Gateway → EC2 | ✅ Verificado 2026-12-03; integraciones a `34.227.221.114:8080` | `api-gateway-integraciones-ec2.png` |
 | Tablas Supabase | 🟡 Verificado 2026-12-03: 11 tablas, **0 filas**; faltan `proyecto_responsable` y `evento_responsable` | `supabase-tablas.png` |
@@ -234,20 +236,21 @@ conteos de Supabase.
 | Cobertura Android (JaCoCo) | ✅ Verificado 2026-12-03; 82% instrucciones · 94,1% líneas | `cobertura-android.png` |
 
 > **Hallazgo 2026-12-03:** las integraciones de API Gateway apuntan a la IP
-> pública correcta (`34.227.221.114`), pero en el puerto **8080**, mientras el
-> backend del repositorio usa `8081` (`server.port: ${PORT:8081}`). Además,
-> `GET /api/health` responde `{"service":"cursos-api","status":"UP"}`, pero
-> `spring.application.name` es `syncpass-api`. Hay que confirmar qué jar está
-> corriendo en la instancia (por ejemplo `ps aux | grep '[j]ava'` y
-> `systemctl cat <servicio>`) y desplegar el backend correcto o corregir la
-> ruta/integración. La evidencia de integración está en
-> `api-gateway-integraciones-ec2.png`.
+> pública correcta (`34.227.221.114`) en el puerto **8080**. El proceso
+> desplegado es `java -jar cursos-0.1-SNAPSHOT.jar` (PID 2345), que es el
+> **nombre histórico del backend que creamos**; en el repositorio se llama
+> `syncpass-api` y su puerto por defecto es `8081`. El health `/api/health`
+> responde `cursos-api` por ese nombre histórico: no es un error funcional.
+> La evidencia de integración está en `api-gateway-integraciones-ec2.png`.
 >
-> **systemstatus.png:** es un `systemctl status` general (sin nombre de
-> servicio). Confirma que el host está `running` y sin unidades fallidas, pero
-> no identifica el API. Para cerrar el ítem falta capturar el servicio concreto:
-> `systemctl status <servicio>`, `ps aux | grep '[j]ava'`,
-> `ss -lntp | grep 8080` y `curl -s http://localhost:8080/api/health`.
+> **systemstatus.png:** `systemctl status` general (sin nombre de servicio):
+> host `running` y 0 unidades fallidas.
+>
+> **ec2-proceso-java.png (2026-12-03):** `ps` y `ss` confirman el proceso
+> `cursos-0.1-SNAPSHOT.jar` (PID 2345) escuchando en `*:8080`. No hay unidad
+> systemd; se levanta manualmente. Para cerrar el ítem falta capturar
+> `curl -s http://localhost:8080/api/health` y, opcionalmente, crear la unidad
+> `syncpass-api.service` para tener `systemctl status`.
 >
 > La captura `ec2-instancia.png` conserva ID, tipo, estado, IP y DNS; el ARN con
 > el ID de cuenta fue redactado.

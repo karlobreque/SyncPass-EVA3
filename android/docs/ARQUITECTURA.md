@@ -751,9 +751,9 @@ La evolución ya está implementada en el repositorio:
 4. ✅ Contrato JSON y cola offline conservados.
 5. ✅ Token de Cognito adjunto en cada request.
 6. ✅ API Gateway desplegado; responde `401` sin token e integra a la EC2.
-7. 🟡 Instancia EC2 confirmada (`i-075e326db78dd0985`, `34.227.221.114`); falta
-   capturar `systemctl status` + health del servicio y confirmar el jar
-   desplegado. El gateway usa el puerto `8080` y `/api/health` responde
-   `cursos-api`, mientras el repo declara `syncpass-api` en `8081`.
+7. 🟡 Instancia EC2 confirmada (`i-075e326db78dd0985`, `34.227.221.114`) y
+   proceso `cursos-0.1-SNAPSHOT.jar` activo en `:8080`; `cursos-api` es el
+   nombre histórico del backend (el repo lo renombra a `syncpass-api`). Falta
+   capturar `curl /api/health` y, opcionalmente, dejarlo como servicio systemd.
 
 La separación por `DataSource` mantiene acotado cualquier cambio de endpoint.

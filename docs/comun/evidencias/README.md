@@ -12,6 +12,7 @@ redactado.
 | `ec2-instancia.png` | Instancia `i-075e326db78dd0985`, `t3.micro`, `Running`, IP/DNS y región. |
 | `ec2-listado.png` | Listado de instancias en ejecución. |
 | `ec2-systemstatus.png` | Host EC2 `running`, 307 unidades cargadas y 0 fallidas (no identifica aún el servicio Spring Boot). |
+| `ec2-proceso-java.png` | `ps`/`ss`: proceso `cursos-0.1-SNAPSHOT.jar` (PID 2345) en `:8080`; nombre histórico, el repo lo llama `syncpass-api`. |
 | `api-gateway-rutas.png` | Árbol de rutas del API `syncpass`. |
 | `api-gateway-rutas-proxy.png` | Rutas `/{proxy+}` y `/health`. |
 | `api-gateway-rutas-jwt.png` | Rutas con authorizer JWT. |

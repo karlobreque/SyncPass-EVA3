@@ -204,8 +204,9 @@ La IA se usó como **asistente de apoyo**, no como sustituto del criterio técni
 
 ## 10. Próximos pasos metodológicos
 
-1. Confirmar el servicio desplegado en la EC2 (`systemctl status` + health) y
-   alinear el puerto/nombre con el gateway; validar el `RolesFilter` en producción.
+1. Capturar el health del servicio en la EC2 (`cursos-0.1-SNAPSHOT.jar`,
+   `:8080`), documentar el nombre histórico y, si se quiere, crear la unidad
+   `syncpass-api.service`; validar el `RolesFilter` en producción.
 2. Validar Supabase con credenciales reales, aplicar la migración y ejecutar
    pruebas de integración.
 3. Añadir pruebas instrumentadas de GPS y cámara.
