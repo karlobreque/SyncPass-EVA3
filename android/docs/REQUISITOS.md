@@ -44,7 +44,7 @@ Prioridad: **M** = Must, **S** = Should, **C** = Could.
 | RF-26 | Generar un informe textual consolidado por proyecto. | C | Parcial (resumen en pantalla) |
 | RF-27 | Exportar informes a PDF/CSV. | C | Pendiente |
 | RF-28 | Notificar recordatorios de eventos. | C | Pendiente |
-| RF-29 | Integrar una API Spring Boot desplegada en EC2. | M según rúbrica | Pendiente (fuera de este repositorio) |
+| RF-29 | Integrar una API Spring Boot desplegada en EC2. | M según rúbrica | Implementado en `backend/`; API Gateway desplegado y protegido (401 sin token). Confirmar origen EC2. |
 | RF-30 | Gestionar roles y permisos desde Cognito Groups. | M | Implementado |
 | RF-31 | Elegir fecha y hora mediante selectores de calendario y reloj, sin texto libre. | M | Implementado |
 | RF-32 | Validar que la fecha de término no sea anterior a la de inicio en proyectos y eventos. | M | Implementado |
@@ -211,5 +211,5 @@ Prioridad: **M** = Must, **S** = Should, **C** = Could.
 | RF-31, RF-32 | `DateField`, `DateTimeField`, `FechaValidator` | `FechaValidatorTest` (12 casos), `DateTimeUtilsTest` (7 casos). |
 | RF-35 | Campos `creadoPor`/`creadoEn` y `asistenciaRegistradoPor`/`asistenciaFecha` | `MappersTest` (7 casos). |
 | RF-36 | `LiveClock` en `DashboardScreen` | Manual. |
-| RF-29 | Pendiente: API Spring Boot/EC2 | Documentado en `ALCANCE.md`. |
+| RF-29 | Implementado en `backend/`; API Gateway verificado | Ver `ALCANCE.md` y `../backend/README.md`. |
 | RNF-13 | JaCoCo en `app/build.gradle.kts` | Reporte 82,6% instrucciones / 94,1% líneas. |

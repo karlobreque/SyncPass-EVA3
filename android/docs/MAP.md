@@ -242,7 +242,7 @@ Reglas:
 5. Los mockups se abren con `../../mockups/index.html`; la trazabilidad está en
    `../../mockups/MOCKUPS.md`.
 6. La sección **Web** de los mockups es una propuesta visual; los paneles reales
-   están en `../../web/src/components/panels/`.
+   están en `../../web/src/components/organisms/`.
 
 ---
 

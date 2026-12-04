@@ -2,7 +2,7 @@
 
 > **Ubicación:** carpeta `mockups/` en la raíz del monorepositorio, fuera de
 > `android/` y `web/`, para que ambas aplicaciones compartan el mismo material.
-> **Actualización:** 2026-12-02 · Android `1.9.0` · web React implementada.
+> **Actualización:** 2026-12-03 · Android `1.10.2` · web React implementada.
 > **Modo oscuro:** la presentación incluye toggle ☾/☀ con la paleta oscura de Android y es responsiva.
 > **Propósito:** documentar la estructura de todas las vistas del MVP y su correspondencia con el código Compose (Android) y React (web).
 > **Naturaleza:** wireframes de baja fidelidad que representan la interfaz **implementada**, no un diseño gráfico separado.
@@ -736,15 +736,15 @@ Componentes reutilizables principales:
 | # | Vista del mockup | Archivo React | Estado | Evidencia |
 | --- | --- | --- | --- | --- |
 | W1 | Acceso institucional | `web/src/pages/Home.tsx` + `src/auth/` | Implementado | Login Cognito (OIDC) |
-| W2 | Resumen docente | `web/src/components/panels/DocentePanel.tsx` | Implementado | Métricas y proyectos |
+| W2 | Resumen docente | `web/src/components/organisms/DocentePanel.tsx` | Implementado | Métricas y proyectos |
 | W3 | Proyectos | `DocentePanel` → tab de proyectos | Implementado | CRUD contra la API |
 | W4 | Evento + QR | `DocentePanel` / `VoluntarioPanel` | Implementado | QR y asistencias |
 | W5 | Informe de impacto | `DocentePanel` → informes | Implementado | Encuestas y métricas |
-| W6 | Administrador · Usuarios | `web/src/components/panels/AdminPanel.tsx` | Implementado | CRUD de usuarios |
+| W6 | Administrador · Usuarios | `web/src/components/organisms/AdminPanel.tsx` | Implementado | CRUD de usuarios |
 | W7 | Administrador · Roles | `AdminPanel` → catálogo de roles | Implementado | Roles y permisos |
-| W8 | Voluntario · Eventos | `web/src/components/panels/VoluntarioPanel.tsx` | Implementado | Eventos asignados |
+| W8 | Voluntario · Eventos | `web/src/components/organisms/VoluntarioPanel.tsx` | Implementado | Eventos asignados |
 | W9 | Voluntario · Asistencia | `VoluntarioPanel` → inscritos/QR | Implementado | Registro de asistencia |
-| W10 | Beneficiario · Eventos | `web/src/components/panels/BeneficiarioPanel.tsx` | Implementado | Inscripción y QR |
+| W10 | Beneficiario · Eventos | `web/src/components/organisms/BeneficiarioPanel.tsx` | Implementado | Inscripción y QR |
 | W11 | Beneficiario · Encuesta | `BeneficiarioPanel` → encuesta | Implementado | Calificación y comentarios |
 
 La web comparte backend Spring Boot y base Supabase con Android. Ver

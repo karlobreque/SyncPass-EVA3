@@ -2,12 +2,15 @@
 
 > **Leyenda:** ✅ Hecho · 🟡 Adaptado/Parcial · ❌ Pendiente · ⚪ No aplica
 >
-> Fecha de revisión: 2026-12-02. Evidencia: código del monorepositorio
+> Fecha de revisión: 2026-12-03. Evidencia: código del monorepositorio
 > `SyncPass-EVA3`, no solo la documentación.
 >
-> **Actualización 2026-12-02:** Login MVVM y firma AAB implementados en la rama
-> `feature/login-mvvm-aab`, con respaldo en `respaldo/pre-login-mvvm` y tag
-> `v1.9.0-pre-login`. La versión de la app queda en `1.9.0`.
+> **Actualización 2026-12-03:** app Android `1.10.2` (`versionCode 8`), web
+> `1.10.0` y repositorio/documentación `1.10.4`. Se sumaron el dataset demo
+> ampliado, las cuentas Cognito en el backend local, el flujo E2E por rol
+> (21/21) y la web con ruteo protegido, Atomic Design y 35 pruebas. También se
+> recolectaron evidencias de EC2, API Gateway y Supabase. La base de login MVVM
+> + AAB firmado sigue vigente (tag `v1.9.0`).
 
 ## 1. Guía 00a — Documentación del proyecto
 
@@ -147,16 +150,23 @@ Dashboard y documentar 2–3 ADR.
 | Baja | Multi-módulo `core/features` | Refactor grande, poca ganancia inmediata |
 | Baja | `AGENTS.md` + ADR | Mejora el trabajo con IA y la defensa |
 
-## 9. Verificación de esta iteración (2026-12-02)
+## 9. Verificación de esta iteración (2026-12-03)
 
 | Comando / evidencia | Resultado |
 | --- | --- |
-| `./gradlew :app:compileDebugKotlin --offline` | ✅ |
-| `./gradlew :app:testDebugUnitTest --offline` | ✅ incluye `LoginViewModelTest` |
+| `./gradlew :app:compileDebugKotlin` | ✅ |
+| `./gradlew :app:testDebugUnitTest` | ✅ 82 pruebas |
 | `./gradlew :app:bundleRelease` | ✅ AAB firmado |
 | `jarsigner -verify app-release.aab` | ✅ `jar verified` |
 | `keytool -printcert -jarfile app-release.aab` | ✅ `CN=SyncPass EVA3` |
-| Gitflow | `develop`, `feature/login-mvvm-aab`, tag `v1.9.0-pre-login` |
+| Backend `./gradlew test` + flujo por rol | ✅ 21/21 comprobaciones |
+| Web `npm test` | ✅ 35/35 pruebas en 10 archivos |
+| Web `npm run test:coverage` | ✅ 93,9% sentencias · 96,05% líneas |
+| Web `npm run build` / `npm run lint` | ✅ 82 módulos · 0 errores (3 advertencias) |
+| API Gateway sin token | ✅ `401 Unauthorized` |
+| Integraciones API Gateway → EC2 | ✅ `34.227.221.114:8080` |
+| Supabase (tablas/RLS) | ❌ 11 tablas con 0 filas; RLS desactivado |
+| Gitflow | `main` en `v1.10.3`; app Android `1.10.2`; web `1.10.0`; repo/docs `1.10.4` |
 
 > Para la defensa: poder explicar **por qué** se usó Cognito en vez de un
 > `/api/auth/login` propio, y **cómo** funciona la sincronización offline, vale

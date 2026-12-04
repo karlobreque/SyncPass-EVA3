@@ -2,7 +2,8 @@
 
 > **Formato:** basado en *Keep a Changelog* y versionado semántico adaptado a un entregable académico.
 > **Versión actual del MVP:** `1.10.2` — 2026-12-02.
-> **Última revisión documental:** 2026-12-02 (notificaciones de sincronización, WorkManager y backend).
+> **Versión del repositorio/documentación:** `1.10.4` — 2026-12-03.
+> **Última revisión documental:** 2026-12-03 (web `1.10.0` y evidencias de despliegue).
 > **Registro rápido de sesiones:** [`REGISTRO.md`](REGISTRO.md).
 > **Objetivo del registro:** explicar qué cambió, por qué, qué archivos se vieron afectados y cómo impacta la compatibilidad.
 
@@ -12,7 +13,10 @@
 
 | Versión | Fecha | Tipo | Resumen |
 | --- | --- | --- | --- |
+| `1.10.4` | 2026-12-03 | Parche | Web `1.10.0` (ruteo, Atomic Design, pruebas) y evidencias EC2/API Gateway/Supabase. |
+| `1.10.3` | 2026-12-02 | Parche | Dataset demo ampliado y flujo completo por rol (21/21). |
 | `1.10.2` | 2026-12-02 | Parche | CORS del backend, seed de cuentas Cognito y alias local en Android. |
+| `1.10.1` | 2026-12-02 | Seguridad | Credenciales y cuentas demo fuera de Git; documentación saneada. |
 | `1.10.0` | 2026-12-02 | Menor | Notificaciones locales de sincronización y reintento de WorkManager con API. |
 | `1.9.0` | 2026-12-02 | Menor | Login MVVM (`AuthRepository`, `UiState`, `ViewModel`), pruebas y AAB firmado. |
 | `1.8.1` | 2026-11-30 | Menor | Flow en DAO/ViewModels, Retrofit tipado, capa remota separada y primeros tests de ViewModel. |
@@ -35,8 +39,102 @@
 | `v2.0` | `master` | `1.7.0` | MVP demo, roles, modo oscuro, documentación y web hermano. |
 | `v3.0` | `v3` | `1.8.0` | Hilt, repositorio como interfaz y red inyectable. |
 | `v3.1` | `v3.1` | `1.8.1` | Flow en Room, Retrofit, capa remota separada y tests de ViewModel. |
+| `v1.9.0` | `main` | `1.9.0` | Login MVVM, pruebas y AAB firmado. |
+| `v1.10.0` | `main` | `1.10.0` | Notificaciones locales y reintento de WorkManager. |
+| `v1.10.1` | `main` | `1.10.0` | Credenciales y cuentas demo solo en local. |
+| `v1.10.2` | `main` | `1.10.2` | Datos locales con cuentas Cognito y CORS del backend. |
+| `v1.10.3` | `main` | `1.10.2` | Dataset demo ampliado y flujo E2E por rol. |
 
 > `master` se mantiene en `v2.0`; las versiones 3.x viven en ramas separadas para no alterar la entrega anterior.
+
+---
+
+## 1.10.4 — 2026-12-03 (web 1.10.0 y evidencias de despliegue)
+
+### Agregado
+
+| Cambio | Archivos | Motivo |
+| --- | --- | --- |
+| Ruteo protegido de la web | `web/src/App.tsx`, `web/src/routing/*` | URLs profundas y redirección por sesión/rol. |
+| Atomic Design | `web/src/components/{ui,atoms,molecules,organisms,templates}` | Separar primitivas, composiciones, paneles y layouts. |
+| Pruebas de la web | `web/src/**/*.test.tsx`, `web/src/test/*` | 35 pruebas con Vitest + Testing Library. |
+| Evidencias de despliegue | `docs/comun/EVIDENCIAS_DESPLIEGUE.md`, `docs/comun/evidencias/*` | Capturas de EC2, API Gateway, RLS y tablas Supabase. |
+| Script de evidencias | `tools/evidencias_despliegue.sh` | Recolectar salidas de AWS/Supabase sin exponer secretos. |
+
+### Verificación
+
+| Comando / evidencia | Resultado |
+| --- | --- |
+| `npm test` (web) | ✅ 35/35 pruebas, 10 archivos. |
+| `npm run test:coverage` (web) | ✅ 93,9% sentencias · 96,05% líneas. |
+| `npm run build` (web) | ✅ 82 módulos. |
+| `npm run lint` (web) | ✅ 0 errores; 3 advertencias preexistentes. |
+| API Gateway sin token | ✅ `401 Unauthorized`. |
+| Integraciones API Gateway → EC2 | ✅ `34.227.221.114:8080` (instancia `i-075e326db78dd0985`). |
+
+### Pendiente
+
+- Captura de `systemctl status` + health del servicio en EC2.
+- Supabase: aplicar esquema/seed (11 tablas con 0 filas), alinear
+  `proyecto_responsable`/`evento_responsable` y habilitar RLS con políticas.
+- Confirmar el jar desplegado: el gateway usa el puerto `8080` y `/api/health`
+  responde `cursos-api`, mientras el repo declara `syncpass-api` en `8081`.
+
+> La app Android permanece en `1.10.2` (`versionCode 8`); la web pasa a
+> `1.10.0` y `1.10.4` es la versión del repositorio/documentación.
+
+---
+
+## 1.10.3 — 2026-12-02 (dataset y flujo completo)
+
+### Agregado
+
+| Cambio | Archivos | Motivo |
+| --- | --- | --- |
+| Dataset demo ampliado | `backend/src/main/resources/data.sql` | 3 proyectos, 5 eventos, responsables, inscripciones, asistencia y encuesta para probar todos los roles. |
+| Documentación del dataset | `backend/README.md` | Explicar qué ve cada cuenta Cognito en el perfil `local`. |
+
+### Cambiado
+
+| Cambio | Antes | Ahora | Impacto |
+| --- | --- | --- | --- |
+| Prueba de integración | Esperaba un orden fijo de eventos. | Tolera el nuevo orden del dataset. | La suite del backend sigue siendo estable al ampliar datos. |
+| Flujo E2E por rol | Cobertura parcial. | 21/21 comprobaciones PASS (admin, docente, docente2, voluntario y beneficiario). | Evidencia de funcionamiento de extremo a extremo. |
+
+### Nota de versión
+
+La app Android permanece en `1.10.2` (`versionCode 8`); `1.10.3` es la versión
+del repositorio y de la documentación que acompaña el dataset demo.
+
+---
+
+## 1.10.2 — 2026-12-02 (datos locales con cuentas Cognito)
+
+### Corregido
+
+| Problema | Causa | Corrección |
+| --- | --- | --- |
+| Los paneles no mostraban datos tras el login Cognito. | Las cuentas reales no existían en el seed H2. | Se agregaron usuarios, proyecto, evento e inscripción en `data.sql`. |
+| El backend no aceptaba las llamadas desde la web con `context-path /api`. | CORS cubría `/api/**` y no `/supabase/**`. | Se amplió a `/**`. |
+| Android no relacionaba la cuenta Cognito con los perfiles demo de Room. | Los correos no coincidían. | Alias local: `docente@duocuc.cl` → `andres.morales@syncpass.cl`, etc. |
+
+### Verificación
+
+- Web local: 9 usuarios, 1 proyecto docente y 1 inscripción de beneficiario.
+- Android: login `docente@duocuc.cl` muestra 2 proyectos y 3 eventos.
+- Notificaciones, WorkManager y canal de sincronización siguen activos.
+
+---
+
+## 1.10.1 — 2026-12-02 (credenciales solo en local)
+
+### Cambiado
+
+| Cambio | Antes | Ahora | Impacto |
+| --- | --- | --- | --- |
+| Credenciales de demostración | Aparecían en documentos versionados. | Solo en `docs/comun/CREDENCIALES.md` local, incluido en `.gitignore`. | El repositorio no expone contraseñas. |
+| Cuentas compartidas | `docs/comun/CUENTAS_DEMO.md` versionado. | Eliminado; se enlaza a la sección local de credenciales. | Menor superficie de exposición. |
+| Prueba de Login | Usaba una contraseña real en el código. | Usa un valor ficticio de prueba. | La suite no depende de secretos. |
 
 ---
 

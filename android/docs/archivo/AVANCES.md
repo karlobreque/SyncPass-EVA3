@@ -1,7 +1,7 @@
 # Avances del proyecto
 
 > **Última actualización:** 2026-12-02
-> **Registro rápido de sesiones:** [`REGISTRO.md`](REGISTRO.md).
+> **Registro rápido de sesiones:** [`../REGISTRO.md`](../REGISTRO.md).
 > **Estado:** MVP `1.9.0` con backend Spring Boot, web React, Login MVVM y AAB firmado; pruebas unitarias en verde.
 > **Alcance de este informe:** qué se encontró, qué se implementó, cómo se verificó y qué queda pendiente para la entrega y la defensa.
 
