@@ -17,6 +17,7 @@ public class EventoService {
     private final EventoRepository eventoRepo;
     private final ProyectoRepository proyectoRepo;
     private final ResponsableService responsableService;
+    private final BorradoService borradoService;
 
     public List<Evento> listar() {
         return eventoRepo.findAll();
@@ -91,6 +92,8 @@ public class EventoService {
 
     @Transactional
     public void eliminar(Long id) {
-        eventoRepo.deleteById(id);
+        // Cascada: el evento puede tener responsables, inscripciones, asistencias
+        // y encuestas; las claves foraneas impedian el borrado directo (500).
+        borradoService.eliminarEvento(id);
     }
 }
