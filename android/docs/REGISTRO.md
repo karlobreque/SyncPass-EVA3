@@ -48,8 +48,9 @@ evidencias de EC2, API Gateway y Supabase para la rúbrica.
 - Captura de `systemctl status` + health del servicio en EC2.
 - Supabase: 11 tablas con 0 filas y RLS desactivado; aplicar esquema/seed,
   alinear `proyecto_responsable`/`evento_responsable` y crear políticas.
-- Confirmar el jar desplegado (el gateway usa `8080` y `/api/health` responde
-  `cursos-api`).
+- Capturar el health del servicio en EC2: el proceso es
+  `cursos-0.1-SNAPSHOT.jar` (PID 2345, puerto `8080`), nombre histórico del
+  backend; el repo lo llama `syncpass-api`.
 
 ---
 

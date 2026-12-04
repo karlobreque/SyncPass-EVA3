@@ -77,8 +77,9 @@
 - Captura de `systemctl status` + health del servicio en EC2.
 - Supabase: aplicar esquema/seed (11 tablas con 0 filas), alinear
   `proyecto_responsable`/`evento_responsable` y habilitar RLS con políticas.
-- Confirmar el jar desplegado: el gateway usa el puerto `8080` y `/api/health`
-  responde `cursos-api`, mientras el repo declara `syncpass-api` en `8081`.
+- Capturar el health del servicio en EC2. El jar desplegado es
+  `cursos-0.1-SNAPSHOT.jar` (PID 2345, puerto `8080`), nombre histórico del
+  backend; el repo lo llama `syncpass-api` y usa `8081` por defecto.
 
 > La app Android permanece en `1.10.2` (`versionCode 8`); la web pasa a
 > `1.10.0` y `1.10.4` es la versión del repositorio/documentación.
